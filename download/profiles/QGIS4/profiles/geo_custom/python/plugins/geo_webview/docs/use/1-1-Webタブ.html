@@ -24,7 +24,7 @@
 <h3 id="エクスポート">エクスポート・出力設定</h3>
 <ul>
 <li><code>Export</code> — 出力先へ <code>.kasc</code>+<code>canvas_data/</code>+<code>&lt;engine&gt;.html</code>+<code>index.html</code> を書き出す（起動・登録・ZIP 生成はしない）</li>
-<li><code>ZIP</code> — エクスポート一式を <code>kasugai_canvas_&lt;チャンネル&gt;.zip</code> としてブラウザダウンロード（要 HTTP サーバー稼働）</li>
+<li><code>ZIP</code> — エクスポート一式を <code>kasugai_canvas_&lt;チャンネル&gt;.zip</code> としてブラウザダウンロード（要 HTTP サーバー稼働）。ZIP には <code>index.html</code> と6エンジンの <code>&lt;engine&gt;.html</code> を必ず含める</li>
 <li>出力先 — フォルダ名ボタン（クリックで選択、<code>↺</code> で既定リセット、<code>📁</code> で開く）</li>
 <li><strong>Format:</strong> — ベクター出力形式 <code>native</code>/<code>recommended</code>/<code>geojson</code></li>
 <li><strong>Visible data only</strong> — チェック時は現在の表示範囲の地物のみ出力</li>
@@ -85,7 +85,7 @@
 <tr>
   <td>パネルボタン</td>
   <td><code>ZIP</code> ボタン (<code>plugin.py: on_kasugai_zip_clicked</code>)</td>
-  <td>エクスポート物一式を <code>kasugai_canvas_&lt;チャンネル&gt;.zip</code> としてブラウザダウンロード。<code>/export-data/</code> がオンデマンドで ZIP を生成して返す（要 HTTP サーバー稼働）。CDN コンボのチャンネルがファイル名に反映される</td>
+  <td>エクスポート物一式を <code>kasugai_canvas_&lt;チャンネル&gt;.zip</code> としてブラウザダウンロード。<code>/export-data/</code> がオンデマンドで ZIP を生成して返す（要 HTTP サーバー稼働）。ZIP には <code>index.html</code> と6エンジンの <code>&lt;engine&gt;.html</code> を必ず含め、エクスポート処理との競合で途中状態を固めないよう直列化する。CDN コンボのチャンネルがファイル名に反映される</td>
 </tr>
 <tr>
   <td>HTTP</td>
@@ -174,12 +174,12 @@
     class D1,D2 fmt;</code></pre>
 <p>形式選択（<code>vector_format</code>）は全ルート共通の単一経路で <code>.kasc</code>+<code>canvas_data/</code> の中身を決め、CDN モード（エンジン供給元）とは独立 — どのモードでも同じ形式が効く。route 変換だけがモード依存。</p>
 <h3 id="出力フォルダ構成">出力フォルダ構成</h3>
+<p>通常のエクスポート物は<strong>静的配信専用</strong>で、<code>.kasc</code> に <code>live:</code> 行や <code>live.json</code> は出力されません。ライブ連携は Live タブの <code>Open Live View</code> が使う <code>/live/kasc</code> 経路だけに限定されます。</p>
 <pre><code>&lt;out_dir&gt;/                    # 既定: &lt;ドキュメント&gt;/kasugai_canvas_qgis
 ├─ kasugai_canvas.kasc        # インスペクタ設定(外部プロジェクト登録対象)
 ├─ project.json               # {&quot;title&quot;: ...}
-├─ index.html + &lt;engine&gt;.html # 起動ランチャ(emit_launchers 時)
+├─ index.html + &lt;engine&gt;.html # 起動ランチャ(emit_launchers 時。ZIP には常に同梱)
 ├─ bookmarks.xml              # qgis_bookmarks 形式(emit_bookmarks 時)
-├─ live.json                  # live 連携マニフェスト(live_sync 時)
 └─ canvas_data/
    ├─ *.geojson               # geojson モード変換 / 変換失敗時の最終フォールバック(EPSG:4326)
    ├─ *.fgb                   # recommended 変換 / ネイティブ参照の FGB(複製)

@@ -97,6 +97,7 @@ Canvas アプリで再生する。出力物＋エンジンを静的ホストへ�
     RT --&gt;|"canvas"| K[":8510 /＜engine＞/&lt;br/&gt;（稼働中 Canvas アプリ）"]
     H &amp; L &amp; K --&gt; APP["＜engine＞/?kasc=＜url＞"]
     APP --&gt;|".kasc＋canvas_data/ 取得"| D[":8089 /export-data/"]</code></pre>
+<p><strong>配信モードの分離（v4.36.0）</strong> — 通常の Export / ▶ WebView が作る <code>.kasc</code> は静的配信専用で、<code>live:</code> 行と <code>live.json</code> を含みません。双方向連携に入るのは Live タブや bridge <code>liveView</code> が開く <code>/live/kasc</code> 経路だけです（旧 <code>kasugai_live_sync</code> による exported WebView の自動 Live 化は廃止）。</p>
 <p><strong>図C. Canvas Live View フロー</strong> — 起動はブラウザで
 <code>&lt;engine&gt;/?kasc=&lt;base&gt;/live/kasc</code> を開くだけ。以後は rev
 ポーリングで編集を検出して再生成（QGIS→Canvas）、POST で視点・選択・作図を書き戻す
@@ -136,7 +137,7 @@ Canvas アプリで再生する。出力物＋エンジンを静的ホストへ�
 <ul>
 <li>GET <code>/kasugai</code> — <code>.kasc</code>+<code>canvas_data/</code> エクスポート＋Canvas 登録。<code>engine=</code>（cesium|maplibre|openlayers|leaflet|gsimaps|navara、既定 cesium）・<code>install=1</code>（未検出時に配布ZIP取得）を受け付ける。応答 JSON <code>{ok,url,via,dir,layers,tiles,engine}</code>（<a href="use/1-1-Webタブ.html#web-タブ">§1</a>）。</li>
 <li>GET <code>/live/*</code> — Live View 連携 API（<code>/live/kasc</code> <code>/live/features</code> <code>/live/file/</code>（レイヤソース原本＋QML シンボル画像）<code>/live/style</code> <code>/live/render</code> <code>/live/live.json</code> <code>/live/state</code> <code>/live/controls</code> <code>/live/camera</code> <code>/live/selection</code> <code>/live/writeback</code> <code>/live/mcp-discover</code> <code>/live/mcp</code>。<a href="use/1-2-Liveタブ.html#live-タブ">§2</a>）。</li>
-<li>GET <code>/export-data/&lt;rel&gt;</code> — 直近エクスポート出力先配下のファイル配信（.kasc/canvas_data/・起動HTML・xyz_tiles/ 等）。</li>
+<li>GET <code>/export-data/&lt;rel&gt;</code> — 直近エクスポート出力先配下のファイル配信（.kasc/canvas_data/・起動HTML・xyz_tiles/ 等）。ZIP 要求では <code>index.html</code> と6エンジンの <code>&lt;engine&gt;.html</code> を不足時に補完して同梱し、エクスポート処理と ZIP 生成は排他化される。</li>
 <li>GET <code>/&lt;engine&gt;/...</code> — インストール済み KASUGAI Canvas の <code>web/</code> を静的配信（エンドポイント不一致パスのフォールバック解決）。</li>
 <li>GET <code>/present</code> <code>/present/state</code> <code>/screenshot</code> — 画面共有ページ・キャンバス状態 JSON・キャンバス PNG（<a href="use/1-6-Otherタブ.html#other-タブ">§6</a> 共有グループ）。</li>
 <li>GET <code>/layouts</code> — プロジェクトの印刷レイアウト一覧 JSON <code>{ok,layouts:[{name,pages,w_mm,h_mm}]}</code>（KASUGAI Canvas 印刷ダイアログが参照）。</li>
@@ -156,7 +157,7 @@ Canvas アプリで再生する。出力物＋エンジンを静的ホストへ�
 <hr />
 <h2 id="セキュリティ運用上の注意">セキュリティ・運用上の注意</h2>
 <ul>
-<li>デフォルトで外部アクセスを許す設計だが、公開環境ではファイアウォールやプロキシでアクセス制御を厳格に行うこと（Share グループの MAC 認証も利用可、<a href="use/1-6-Otherタブ.html#other-タブ">§6</a>）。</li>
+<li>デフォルトで外部アクセスを許す設計だが、公開環境ではファイアウォールやプロキシでアクセス制御を厳格に行うこと（Share グループ/設定ダイアログの MAC 認証も利用可、<a href="use/1-6-Otherタブ.html#other-タブ">§6</a>）。MAC 認証有効時も <code>mac_auth_allow_loopback</code>（既定ON）により同一マシンからの loopback 接続は許可され、外部クライアントのみ許可 MAC 登録が必要。</li>
 <li><code>External Control</code> を有効にしていると任意の外部URLで QGIS の表示が書き換わるため、信頼できるネットワーク内または追加の承認フローを用いることを強く推奨。</li>
 <li>ログを適切に出力し、受信元IP・タイムスタンプ・実行アクションを残す運用を推奨。</li>
 </ul>

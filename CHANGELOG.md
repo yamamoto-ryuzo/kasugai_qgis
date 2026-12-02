@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.9.2] - 2026-12-02
+
+### Changed
+- 同梱 geo_custom プロファイルの geo_webview を 4.35.3 → 4.36.0 へ更新（通常 WebView/Export と Live View の完全分離により、Live モード未使用時にエクスポート済み WebView が QGIS キャンバスへ追従して画面が勝手に移動する問題を構造的に防止。旧 exported WebView live sync 廃止、follow/qgis_follow カメラ双方向追従の排他化）。プロファイル同梱物の変更のため本リリースは full update（update.json `full=true`）
+
 ## [2.9.1] - 2026-12-02
 
 ### Fixed

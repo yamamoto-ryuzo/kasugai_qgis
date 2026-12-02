@@ -21,7 +21,9 @@ under QGIS 4.x, so the view is external-browser-only.)
 It also exports the project as a `.kasc`+`canvas_data/` package playable
 on the KASUGAI Canvas multi-engines (Cesium / MapLibre / OpenLayers /
 Leaflet / GSI Maps / Navara) — the legacy serverless web distribution,
-whose output runs on plain static hosting with no server-side code.
+whose output runs on plain static hosting with no server-side code. Static
+exports never enter live mode; live sync is exclusive to the explicit Live
+View.
 
 ## Features
 

@@ -367,7 +367,8 @@ class GeoWebViewBridge:
                 "設定を変更する。対応キー: kasugai_output_path /"
                 " kasugai_install_path / kasugai_port /"
                 " kasugai_hosted_channel / kasugai_engine /"
-                " mac_auth_enabled / mac_auth_allowed / port。",
+                " mac_auth_enabled / mac_auth_allow_loopback /"
+                " mac_auth_allowed / port。",
             "example": {"method": "setSettings",
                         "args": [{"kasugai_port": 8510}]},
         },
@@ -400,7 +401,8 @@ class GeoWebViewBridge:
         "macAuth": {
             "description":
                 "MACアドレス認証を取得/設定する。enabled=True/False、"
-                "allowed=許可MACアドレス文字列。",
+                "allowed=許可MACアドレス文字列、"
+                "allow_loopback=localhostをMAC認証なしで許可(既定True)。",
             "example": {"method": "macAuth",
                         "args": [True, "AA-BB-CC-00-11-22"]},
         },
@@ -1223,18 +1225,8 @@ class GeoWebViewBridge:
                 except Exception:  # nosec B110  # 設計上の許容
                     pass
             else:
-                # ライブ連携有効時は .kasc に live: 行を出して
-                # live.json マニフェストを同梱する
-                live_url = None
-                try:
-                    from . import live_sync as _live_mod
-                    srv_live = self._server()
-                    live_port = (srv_live.get_server_port() if srv_live
-                                 and srv_live.is_server_running() else None)
-                    if live_port and _live_mod.live_enabled():
-                        live_url = 'http://127.0.0.1:{0}'.format(live_port)
-                except Exception:  # nosec B110  # 設計上の許容
-                    live_url = None
+                # 通常の WebView/Export は静的配信専用。live 行は
+                # 明示的な Live View(/live/kasc)だけが利用する。
                 result = kasugai_export.export_kasugai_project(
                     self._plugin.iface, out_dir=target_dir or None,
                     native_formats=bool(native_formats),
@@ -1244,7 +1236,6 @@ class GeoWebViewBridge:
                     emit_launchers=bool(emit_launchers),
                     emit_zip=bool(emit_zip),
                     emit_atlas=bool(emit_atlas),
-                    live_url=live_url,
                     fields=fields, where=where, limit=limit,
                     link_files=bool(link_files),
                     vector_format=vector_format,
@@ -1710,6 +1701,8 @@ class GeoWebViewBridge:
                 kasugai_export.hosted_engine_base(),
             "kasugai_engine": s.value("kasugai_engine", "cesium"),
             "mac_auth_enabled": s.value("mac_auth_enabled", "false"),
+            "mac_auth_allow_loopback": s.value(
+                "mac_auth_allow_loopback", "true"),
             "mac_auth_allowed": s.value("mac_auth_allowed", ""),
             "preferred_port": getattr(server, "preferred_port", None),
             "plugin_dir": getattr(self._plugin, "plugin_dir", None),
@@ -1732,7 +1725,8 @@ class GeoWebViewBridge:
         settings = dict(settings or {})
         allowed = {"port", "kasugai_output_path", "kasugai_port",
                    "kasugai_install_path", "kasugai_hosted_channel",
-                   "kasugai_engine", "mac_auth_enabled", "mac_auth_allowed"}
+                   "kasugai_engine", "mac_auth_enabled",
+                   "mac_auth_allow_loopback", "mac_auth_allowed"}
         unknown = [k for k in settings if k not in allowed]
         if unknown:
             return self._err(f"unknown keys: {unknown} "
@@ -1777,6 +1771,26 @@ class GeoWebViewBridge:
                 try:
                     cb.blockSignals(True)
                     cb.setChecked(applied["mac_auth_enabled"])
+                except Exception:  # nosec B110  # 設計上の許容
+                    pass
+                finally:
+                    try:
+                        cb.blockSignals(False)
+                    except Exception:  # nosec B110  # 設計上の許容
+                        pass
+        if "mac_auth_allow_loopback" in settings:
+            v = ('true' if bool(settings["mac_auth_allow_loopback"])
+                 else 'false')
+            s.setValue("mac_auth_allow_loopback", v)
+            applied["mac_auth_allow_loopback"] = bool(
+                settings["mac_auth_allow_loopback"])
+            panel = self._panel()
+            cb = getattr(panel, "checkBox_mac_auth_loopback", None) \
+                if panel else None
+            if cb is not None:
+                try:
+                    cb.blockSignals(True)
+                    cb.setChecked(applied["mac_auth_allow_loopback"])
                 except Exception:  # nosec B110  # 設計上の許容
                     pass
                 finally:
@@ -1882,7 +1896,7 @@ class GeoWebViewBridge:
                "command": result.get("command")}
         return json.dumps(out, ensure_ascii=False)
 
-    def macAuth(self, enabled=None, allowed=None):
+    def macAuth(self, enabled=None, allowed=None, allow_loopback=None):
         """MACアドレス認証を取得/設定する。"""
         from qgis.PyQt.QtCore import QSettings
         s = QSettings('GeoWebView', 'geo_webview')
@@ -1903,6 +1917,23 @@ class GeoWebViewBridge:
                         cb.blockSignals(False)
                     except Exception:  # nosec B110  # 設計上の許容
                         pass
+        if allow_loopback is not None:
+            s.setValue('mac_auth_allow_loopback',
+                       'true' if bool(allow_loopback) else 'false')
+            panel = self._panel()
+            cb = getattr(panel, "checkBox_mac_auth_loopback", None) \
+                if panel else None
+            if cb is not None:
+                try:
+                    cb.blockSignals(True)
+                    cb.setChecked(bool(allow_loopback))
+                except Exception:  # nosec B110  # 設計上の許容
+                    pass
+                finally:
+                    try:
+                        cb.blockSignals(False)
+                    except Exception:  # nosec B110  # 設計上の許容
+                        pass
         if allowed is not None:
             s.setValue('mac_auth_allowed', str(allowed))
             panel = self._panel()
@@ -1915,8 +1946,12 @@ class GeoWebViewBridge:
                     pass
         cur_enabled = str(s.value(
             'mac_auth_enabled', 'false')).lower() in ('1', 'true', 'yes', 'on')
+        cur_loopback = str(s.value(
+            'mac_auth_allow_loopback', 'true')).lower() in (
+                '1', 'true', 'yes', 'on')
         return self._ok({
             "enabled": cur_enabled,
+            "allow_loopback": cur_loopback,
             "allowed": str(s.value('mac_auth_allowed', '') or '')})
 
     # ---------- ライブ双方向連携 ----------
@@ -1924,46 +1959,51 @@ class GeoWebViewBridge:
     def liveSyncStatus(self):
         """ライブ連携の状態を返す。
 
-        enabled(QSettings)/attached(監視中)/running(出力中)/
+        enabled(監視有効)/attached(監視中)/running(更新中)/
         pending(保留変更数)/live(サーバ側 rev・直近camera/selection)。
+        通常エクスポートは静的で、監視は明示的な Live View 専用。
         """
-        from . import live_sync as _live_mod
         ctl = getattr(self._plugin, '_live_sync', None)
         st = ctl.status() if ctl is not None else {
-            'enabled': _live_mod.live_enabled(), 'attached': False}
+            'enabled': False, 'attached': False}
         srv = self._server()
         if srv is not None:
             st['live'] = dict(srv._live)
         return self._ok(st)
 
     def liveSyncStart(self):
-        """ライブ双方向連携を有効化して監視を開始する。
+        """明示的な Live View 用の変更監視を開始する。
 
-        以後レイヤ編集・スタイル変更が最後のエクスポート先へ
-        差分出力され、稼働中の Canvas へ liveSync 通知される。
+        通常のエクスポート済み WebView を Live 化することはない。
+        監視は /live/kasc を使う Live View の rev 更新専用。
         """
-        from qgis.PyQt.QtCore import QSettings
-        from . import live_sync as _live_mod
-        QSettings('GeoWebView', 'geo_webview').setValue(
-            _live_mod.SETTINGS_KEY, True)
         ctl = getattr(self._plugin, '_live_sync', None)
         if ctl is not None:
-            ctl.attach()
+            ctl.set_view_active(True)
+        panel = self._panel()
+        if panel is not None:
+            try:
+                panel.sync_live_controls()
+            except Exception:  # nosec B110  # 設計上の許容
+                pass
         return self.liveSyncStatus()
 
     def liveSyncStop(self):
-        """ライブ双方向連携を無効化して監視を停止する。"""
-        from qgis.PyQt.QtCore import QSettings
-        from . import live_sync as _live_mod
-        QSettings('GeoWebView', 'geo_webview').setValue(
-            _live_mod.SETTINGS_KEY, False)
+        """明示的な Live View 用の変更監視を停止する。"""
         ctl = getattr(self._plugin, '_live_sync', None)
         if ctl is not None:
+            ctl.set_view_active(False)
             ctl.detach()
+        panel = self._panel()
+        if panel is not None:
+            try:
+                panel.sync_live_controls()
+            except Exception:  # nosec B110  # 設計上の許容
+                pass
         return self.liveSyncStatus()
 
     def liveSyncFlush(self):
-        """保留中の変更を即時差分エクスポート+通知する。"""
+        """保留中の変更を即時 Live rev 更新+通知する。"""
         ctl = getattr(self._plugin, '_live_sync', None)
         if ctl is None:
             return self._err('live sync controller not initialized')
@@ -1977,7 +2017,7 @@ class GeoWebViewBridge:
         "where": "<subsetString>"}], "theme": "<マップテーマ名>"}。
         theme は同名のマップテーマがあれば visibility+スタイルを一括
         適用。layers の where はキーがある時のみ subsetString を更新
-        (空文字=解除)。適用中は live_sync の再エクスポートを抑止する。
+        (空文字=解除)。適用中は live_sync の rev 往復更新を抑止する。
         """
         srv = self._server()
         if srv is None:

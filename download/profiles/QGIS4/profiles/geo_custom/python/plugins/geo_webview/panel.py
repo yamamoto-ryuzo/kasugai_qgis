@@ -197,6 +197,7 @@ class GeoWebViewPanel(QDockWidget):
         self.pushButton_present = None
         self.comboBox_received = None
         self.checkBox_mac_auth = None
+        self.checkBox_mac_auth_loopback = None
         self.lineEdit_mac_auth = None
         try:
             self._build_sharing_group()
@@ -1933,6 +1934,14 @@ class GeoWebViewPanel(QDockWidget):
             'When enabled, only registered client MAC addresses may access '
             'the HTTP server.'))
         vbox.addWidget(self.checkBox_mac_auth)
+        self.checkBox_mac_auth_loopback = QCheckBox(
+            tr('geo_webview', 'Allow localhost without MAC authentication'))
+        self.checkBox_mac_auth_loopback.setToolTip(tr(
+            'geo_webview',
+            'Allow browsers and tools running on this machine to access the '
+            'HTTP server even when MAC address authentication is enabled. '
+            'Remote clients still require a registered MAC address.'))
+        vbox.addWidget(self.checkBox_mac_auth_loopback)
         self.lineEdit_mac_auth = QLineEdit()
         self.lineEdit_mac_auth.setPlaceholderText(tr(
             'geo_webview',

@@ -1,27 +1,23 @@
 # -*- coding: utf-8 -*-
-"""QGIS → KASUGAI Canvas ライブ双方向連携の監視コントローラ。
+"""QGIS → KASUGAI Canvas Live View の変更監視コントローラ。
 
-QSettings ``kasugai_live_sync`` が有効なとき、レイヤ編集(地物追加/
-削除・ジオメトリ/属性変更)・スタイル変更・レイヤ追加/削除・
-ツリー可視性変更をデバウンスして検出し、最後のエクスポート先へ
-**差分エクスポート**(``export_kasugai_project(changed=…)`` で
-未変更レイヤのデータ/スタイル書き出しを省略)して
-``.kasc+canvas_data/+live.json`` を更新する。
+明示的な Live View(``/live/kasc`` を読む Canvas)が開かれた間だけ、
+レイヤ編集・スタイル変更・レイヤ追加/削除・ツリー可視性変更を
+デバウンスして検出し、``/live/live.json`` の rev を進める。
+Canvas 側は rev 変化をポーリング(または ``liveSync`` push)で検出し、
+``/live/kasc`` を再取得する。
 
-通知は2系統:
-- Canvas アプリ(:8510)稼働時 → ``/api/command`` の ``liveSync``
-  ツールをプッシュ(即時反映)
-- それ以外(qgis-http/hosted/?kasc= 経路) → Canvas 側が
-  プロジェクト内 ``live.json`` をポーリングして検出
+通常の WebView/Export は静的配信専用で、ここからエクスポート先へ
+差分再出力したり ``live:`` 行を埋め込んだりすることはない。
+旧 ``kasugai_live_sync`` による exported WebView 自動 Live 化は廃止。
 
 逆方向(Canvas → QGIS)は geo_webview 内蔵HTTPサーバの
 ``POST /live/camera``・``POST /live/selection``・
 ``POST /live/writeback``(表示/フィルタ/テーマ書き戻し)・
 ``POST /live/features``(GeoJSON→スクラッチレイヤ投入)が担う。
-``suppress()`` は書き戻し適用中の往復出力を抑止するために使う。
+``suppress()`` は書き戻し適用中の往復更新を抑止するために使う。
 """
 
-import os
 import time
 from contextlib import contextmanager
 
@@ -30,17 +26,6 @@ from qgis.core import QgsProject, QgsMessageLog, Qgis
 
 DEBOUNCE_MS = 1200
 SEL_DEBOUNCE_MS = 400
-SETTINGS_KEY = 'kasugai_live_sync'
-
-
-def live_enabled():
-    """ライブ双方向連携が有効か(QSettings)。"""
-    try:
-        on = QSettings('GeoWebView', 'geo_webview').value(
-            SETTINGS_KEY, False)
-        return str(on).lower() in ('true', '1', 'yes')
-    except Exception:  # nosec B110  # 設計上の許容
-        return False
 
 
 def _settings_bool(s, key, default):
@@ -57,28 +42,48 @@ def live_controls():
     される QGIS 側正の操作状態。follow=Canvas を QGIS キャンバスへ
     追従、selection=QGIS 側選択を Canvas でハイライト表示、
     qgis_follow=QGIS キャンバスを Canvas 視点へ追従(逆方向)。
+    follow と qgis_follow は双方向ループを避けるため排他で、
+    両方 ON が保存されていた場合は follow(QGIS → Canvas)を優先する。
     """
     try:
         s = QSettings('GeoWebView', 'geo_webview')
+        follow = _settings_bool(s, 'kasugai_live_follow', False)
+        qgis_follow = _settings_bool(
+            s, 'kasugai_live_qgis_follow', True)
+        if follow and qgis_follow:
+            qgis_follow = False
         return {
-            'follow': _settings_bool(s, 'kasugai_live_follow', False),
+            'follow': follow,
             'selection': _settings_bool(s, 'kasugai_live_selection', True),
-            'qgis_follow': _settings_bool(
-                s, 'kasugai_live_qgis_follow', True),
+            'qgis_follow': qgis_follow,
         }
     except Exception:  # nosec B110  # 設計上の許容
         return {'follow': False, 'selection': True, 'qgis_follow': True}
 
 
 def set_live_controls(follow=None, selection=None, qgis_follow=None):
-    """Canvas Live 制御フラグを更新(QSettings)して現在値を返す。"""
+    """Canvas Live 制御フラグを更新(QSettings)して現在値を返す。
+
+    follow と qgis_follow は反対方向のカメラ追従なので同時には ON に
+    しない。一方を ON にした場合は他方を自動的に OFF にし、双方向の
+    エコー変換でビューが振動・跳躍するのを防ぐ。
+    """
     s = QSettings('GeoWebView', 'geo_webview')
-    if follow is not None:
-        s.setValue('kasugai_live_follow', bool(follow))
+    cur = live_controls()
+    new_follow = cur['follow'] if follow is None else bool(follow)
+    new_qgis_follow = (
+        cur['qgis_follow'] if qgis_follow is None else bool(qgis_follow))
+    if new_follow and new_qgis_follow:
+        if follow is not None and bool(follow):
+            new_qgis_follow = False
+        elif qgis_follow is not None and bool(qgis_follow):
+            new_follow = False
+        else:
+            new_qgis_follow = False
+    s.setValue('kasugai_live_follow', new_follow)
     if selection is not None:
         s.setValue('kasugai_live_selection', bool(selection))
-    if qgis_follow is not None:
-        s.setValue('kasugai_live_qgis_follow', bool(qgis_follow))
+    s.setValue('kasugai_live_qgis_follow', new_qgis_follow)
     return live_controls()
 
 
@@ -109,11 +114,12 @@ _LAYER_SIGNALS = (
 
 
 class LiveSyncController(QObject):
-    """プロジェクト変更シグナルを監視し差分エクスポート+通知を行う。
+    """プロジェクト変更シグナルを監視し Live View へ rev 通知を行う。
 
-    全シグナルは GUI スレッドで発火する。エクスポートは既存の
-    kasugaiExport と同じく GUI スレッドで行い、_kasugai_lock で
-    /kasugai・bridge 経由の同時実行と直列化する。
+    全シグナルは GUI スレッドで発火する。ここではエクスポートを行わず、
+    /live/live.json の rev/changed だけを更新する。実データは Canvas 側が
+    rev 変化を検出して /live/kasc・/live/features・/live/style から
+    オンデマンド再取得する。
     """
 
     def __init__(self, plugin):
@@ -133,19 +139,18 @@ class LiveSyncController(QObject):
         self._suppress = 0  # /live/writeback 適用中の変更検出抑止
         self._suppress_until = 0.0  # 書き戻し直後の遅延シグナル抑止窓(epoch)
         # 3D Canvas View 等の live ネイティブセッション中は True。
-        # kasugai_live_sync 設定が OFF でも、エクスポート無しの
         # /live/kasc 経路で変更検出(rev 更新)を動かすためのゲート
         self.view_active = False
 
     def _enabled(self):
-        """変更検出の有効判定。live 設定 ON または live ビュー稼働中。"""
-        return live_enabled() or self.view_active
+        """変更検出の有効判定。明示的な live ビュー稼働中のみ。"""
+        return self.view_active
 
     def set_view_active(self, on):
         """live ネイティブビュー(/live/kasc 利用側)の稼働状態を切替。
 
-        on=True で監視を開始し、以後の変更はエクスポートの有無に
-        関わらず /live/live.json の rev を進める(Canvas 側が
+        on=True で監視を開始し、以後の変更は /live/live.json の
+        rev を進める(Canvas 側が
         rev 変化で /live/kasc を再取得する)。
         """
         self.view_active = bool(on)
@@ -173,7 +178,7 @@ class LiveSyncController(QObject):
 
     # ---- 接続管理 ----
     def attach(self):
-        """監視を開始する(live_enabled のとき呼ばれる)。"""
+        """監視を開始する(Live View 稼働時に呼ばれる)。"""
         if self._connected:
             return
         self._connected = True
@@ -257,7 +262,7 @@ class LiveSyncController(QObject):
             except Exception:  # nosec B110  # 設計上の許容
                 pass
         # QGIS → Canvas 選択同期: ベクターレイヤの選択変更を監視する
-        # (差分エクスポートは不要なため _LAYER_SIGNALS とは別系統)
+        # (rev 更新とは別系統のため _LAYER_SIGNALS とは分ける)
         sig = getattr(layer, 'selectionChanged', None)
         if sig is not None:
             try:
@@ -325,13 +330,12 @@ class LiveSyncController(QObject):
         self._attached_layers.clear()
         self._attach_all_layers()
 
-    # ---- 差分エクスポート + 通知 ----
+    # ---- Live rev 更新 + 通知 ----
     def _flush(self):
         if self._running or not self._connected or not self._enabled():
             return
         if not self._pending and not self._structural:
             return
-        from . import kasugai_export
         srv = getattr(self._plugin, 'server_manager', None)
         pending = self._pending
         self._pending = {}
@@ -347,81 +351,33 @@ class LiveSyncController(QObject):
             })
         self._running = True
         try:
-            # live ネイティブモード(3D Canvas View 等 /live/kasc 利用側が
-            # 稼働中で live エクスポート設定が無効)はエクスポートせず
-            # rev 更新のみ行う。Canvas 側が /live/live.json のポーリング
-            # で検出し /live/kasc を再取得する。
-            # live_enabled(設定ON)のときは従来通り差分エクスポート+通知
-            # で外部 Canvas アプリにも即時反映する。
-            if self.view_active and not live_enabled():
-                if srv is not None:
-                    try:
-                        srv.live_update(
-                            changed_titles, enabled=True,
-                            full=structural)
-                    except Exception:  # nosec B110  # 設計上の許容
-                        pass
-                return
-            out_dir = kasugai_export.last_export_dir()
-            kasc = os.path.join(out_dir or '', 'kasugai_canvas.kasc')
-            if not out_dir or not os.path.isfile(kasc):
-                # live ネイティブモード(エクスポート無し・/live/kasc 利用):
-                # rev を進めるだけで Canvas 側が /live/live.json の
-                # ポーリングで検出し /live/kasc を再取得する
-                if srv is not None:
-                    try:
-                        srv.live_update(
-                            changed_titles, enabled=True,
-                            full=structural)
-                    except Exception:  # nosec B110  # 設計上の許容
-                        pass
-                return
-            port = (srv.get_server_port()
-                    if srv and srv.is_server_running() else None)
-            live_url = ('http://127.0.0.1:{0}'.format(port)
-                        if port else None)
-            # 構造変更は全再出力(added/removed の slug ずれ回避)、
-            # レイヤ単位変更は差分(未変更レイヤの書き出しを省略)
-            changed = None if structural else dict(pending)
-            if not structural and not changed:
-                return
-            if srv is not None:
-                with srv._kasugai_lock:
-                    kasugai_export.export_kasugai_project(
-                        self._plugin.iface, out_dir=out_dir,
-                        changed=changed, live_url=live_url)
-            else:
-                kasugai_export.export_kasugai_project(
-                    self._plugin.iface, out_dir=out_dir,
-                    changed=changed, live_url=live_url)
-            rev = int(time.time() * 1000)
+            rev = None
             if srv is not None:
                 try:
-                    srv.live_update(changed_titles, enabled=True,
-                                    full=structural)
+                    rev = srv.live_update(
+                        changed_titles, enabled=True, full=structural)
                 except Exception:  # nosec B110  # 設計上の許容
                     pass
             # 稼働中の Canvas アプリへ liveSync をプッシュ(即時反映)。
-            # 未稼働でも live.json ポーリングで追従するため失敗は無視
+            # 未稼働でも /live/live.json ポーリングで追従するため失敗は無視
             try:
-                if live_url and kasugai_export.detect_kasugai():
+                from . import kasugai_export
+                if kasugai_export.detect_kasugai():
                     kasugai_export.kasugai_command('liveSync', {
-                        'rev': rev,
+                        'rev': rev or int(time.time() * 1000),
                         'full': bool(structural),
                         'changed': [c['title'] for c in changed_titles],
-                        'src': live_url,
                     })
             except Exception:  # nosec B110  # 通知失敗は次回更新で追従
                 pass
             QgsMessageLog.logMessage(
-                'live sync exported: {0} ({1})'.format(
+                'live view updated: {0}'.format(
                     'full' if structural else
-                    ', '.join(c['title'] for c in changed_titles) or 'none',
-                    out_dir),
+                    ', '.join(c['title'] for c in changed_titles) or 'none'),
                 'geo_webview', Qgis.MessageLevel.Info)
         except Exception as e:
             QgsMessageLog.logMessage(
-                'live sync export failed: {0}'.format(e),
+                'live view update failed: {0}'.format(e),
                 'geo_webview', Qgis.MessageLevel.Warning)
         finally:
             self._running = False
@@ -486,7 +442,7 @@ class LiveSyncController(QObject):
 
     def status(self):
         return {
-            'enabled': live_enabled(),
+            'enabled': self._enabled(),
             'view_active': self.view_active,
             'attached': self._connected,
             'running': self._running,

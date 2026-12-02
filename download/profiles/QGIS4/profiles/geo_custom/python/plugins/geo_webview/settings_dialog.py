@@ -96,6 +96,44 @@ class SettingsDialog(QtWidgets.QDialog):
         hosted_group.setLayout(hosted_layout)
         layout.addWidget(hosted_group)
 
+        # HTTP server access control
+        auth_group = QtWidgets.QGroupBox(
+            QtCore.QCoreApplication.translate(
+                'geo_webview', "HTTP Server Access Control"))
+        auth_layout = QtWidgets.QVBoxLayout()
+        self.mac_auth_check = QtWidgets.QCheckBox(
+            QtCore.QCoreApplication.translate(
+                'geo_webview', "MAC address authentication"))
+        self.mac_auth_check.setToolTip(
+            QtCore.QCoreApplication.translate(
+                'geo_webview',
+                'When enabled, only registered client MAC addresses may access '
+                'the HTTP server.'))
+        self.mac_auth_check.toggled.connect(self._mac_auth_toggled)
+        auth_layout.addWidget(self.mac_auth_check)
+        self.mac_auth_loopback_check = QtWidgets.QCheckBox(
+            QtCore.QCoreApplication.translate(
+                'geo_webview', 'Allow localhost without MAC authentication'))
+        self.mac_auth_loopback_check.setToolTip(
+            QtCore.QCoreApplication.translate(
+                'geo_webview',
+                'Allow browsers and tools running on this machine to access the '
+                'HTTP server even when MAC address authentication is enabled. '
+                'Remote clients still require a registered MAC address.'))
+        self.mac_auth_loopback_check.toggled.connect(
+            self._mac_auth_loopback_toggled)
+        auth_layout.addWidget(self.mac_auth_loopback_check)
+        self.mac_auth_allowed_input = QtWidgets.QLineEdit()
+        self.mac_auth_allowed_input.setPlaceholderText(
+            QtCore.QCoreApplication.translate(
+                'geo_webview',
+                'Allowed MAC addresses (comma separated). Empty = deny all'))
+        self.mac_auth_allowed_input.editingFinished.connect(
+            self._mac_auth_allowed_changed)
+        auth_layout.addWidget(self.mac_auth_allowed_input)
+        auth_group.setLayout(auth_layout)
+        layout.addWidget(auth_group)
+
         # Basemap group names (.kasc export)
         bm_group = QtWidgets.QGroupBox(
             QtCore.QCoreApplication.translate('geo_webview', "Basemap Groups"))
@@ -312,6 +350,21 @@ class SettingsDialog(QtWidgets.QDialog):
                  or '').strip() or 'stable'
         self.kasugai_hosted_combo.setCurrentText(ch)
 
+        # HTTP server access control
+        mac_enabled = str(self.settings.value(
+            'mac_auth_enabled', 'false')).lower() in ('1', 'true', 'yes', 'on')
+        mac_loopback = str(self.settings.value(
+            'mac_auth_allow_loopback', 'true')).lower() in (
+                '1', 'true', 'yes', 'on')
+        self.mac_auth_check.blockSignals(True)
+        self.mac_auth_loopback_check.blockSignals(True)
+        self.mac_auth_check.setChecked(mac_enabled)
+        self.mac_auth_loopback_check.setChecked(mac_loopback)
+        self.mac_auth_check.blockSignals(False)
+        self.mac_auth_loopback_check.blockSignals(False)
+        self.mac_auth_allowed_input.setText(
+            str(self.settings.value('mac_auth_allowed', '') or ''))
+
         # Additional basemap group names
         self.kasugai_basemap_groups_input.setText(
             str(self.settings.value('kasugai_basemap_groups', '') or ''))
@@ -358,6 +411,44 @@ class SettingsDialog(QtWidgets.QDialog):
             self.kasugai_xyz_zmax.blockSignals(False)
         except Exception:  # nosec B110  # 設計上の許容
             pass
+
+    def _sync_parent_mac_ui(self):
+        """共有タブ側のMAC認証コントロールへ最新値を反映する。"""
+        panel = self.parent()
+        try:
+            cb = getattr(panel, 'checkBox_mac_auth', None)
+            if cb is not None:
+                cb.blockSignals(True)
+                cb.setChecked(self.mac_auth_check.isChecked())
+                cb.blockSignals(False)
+            cb_loop = getattr(panel, 'checkBox_mac_auth_loopback', None)
+            if cb_loop is not None:
+                cb_loop.blockSignals(True)
+                cb_loop.setChecked(self.mac_auth_loopback_check.isChecked())
+                cb_loop.blockSignals(False)
+            le = getattr(panel, 'lineEdit_mac_auth', None)
+            if le is not None:
+                le.setText(self.mac_auth_allowed_input.text() or '')
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+
+    def _mac_auth_toggled(self, checked):
+        """MAC認証の有効/無効を保存する。"""
+        self.settings.setValue(
+            'mac_auth_enabled', 'true' if checked else 'false')
+        self._sync_parent_mac_ui()
+
+    def _mac_auth_loopback_toggled(self, checked):
+        """localhost のMAC認証バイパスを保存する。"""
+        self.settings.setValue(
+            'mac_auth_allow_loopback', 'true' if checked else 'false')
+        self._sync_parent_mac_ui()
+
+    def _mac_auth_allowed_changed(self):
+        """許可MACアドレス一覧を保存する。"""
+        self.settings.setValue(
+            'mac_auth_allowed', self.mac_auth_allowed_input.text() or '')
+        self._sync_parent_mac_ui()
 
     def _vector_format_changed(self, index):
         """ベクター出力モード(native/recommended/geojson)を保存する。"""

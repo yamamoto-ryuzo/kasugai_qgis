@@ -38,7 +38,10 @@
 ブラウザで開き、URL をクリップボードへコピー（LAN IP 優先表示）</li>
 <li>受領パーマリンク履歴コンボ（最新10件）— 選択するとナビゲート欄へコピー</li>
 <li><code>MAC address authentication</code> チェック＋許可 MAC アドレス欄（カンマ区切り、
-空=全拒否）— 登録クライアントのみ HTTP サーバへアクセス可</li>
+空=全拒否）— 登録クライアントのみ HTTP サーバへアクセス可。
+<code>Allow localhost without MAC authentication</code>（既定ON）を有効にすると、
+同一マシン上のブラウザ/ツールからの loopback 接続は MAC 登録なしで許可され、
+外部クライアントのみ MAC 認証の対象になる</li>
 </ul>
 </section>
 <section>
@@ -95,7 +98,10 @@
 <li>受領パーマリンク履歴コンボ（<code>comboBox_received</code>、最新10件）—
 選択するとナビゲート欄へコピー。履歴本体は <code>GET /received</code>（<a href="../spec.html#api-リファレンス">仕様書「HTTP API リファレンス」</a>）</li>
 <li><code>MAC address authentication</code> チェック＋許可 MAC アドレス欄
-（カンマ区切り、空=全拒否）— 登録クライアントのみ HTTP サーバへアクセス可</li>
+（カンマ区切り、空=全拒否）— 登録クライアントのみ HTTP サーバへアクセス可。
+<code>Allow localhost without MAC authentication</code>（既定ON）を有効にすると、
+同一マシン上のブラウザ/ツールからの loopback 接続は MAC 登録なしで許可され、
+外部クライアントのみ MAC 認証の対象になる</li>
 </ul>
 <h4 id="レンダリングscreenshotとパフォーマンス">レンダリング（/screenshot）とパフォーマンス</h4>
 <p>契約（contract）:</p>

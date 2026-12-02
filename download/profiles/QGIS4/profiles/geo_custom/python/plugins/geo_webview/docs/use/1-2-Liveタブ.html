@@ -31,6 +31,7 @@
 </ul>
 <h3 id="双方向連携">双方向連携（追従・選択）</h3>
 <ul>
+<li><code>Follow QGIS canvas</code>（QGIS → Canvas）と <code>Follow Canvas view</code>（Canvas → QGIS）はカメラの往復ループを防ぐため排他。片方を ON にすると他方は自動 OFF になる</li>
 <li><code>Follow QGIS canvas</code> — Canvas カメラを QGIS キャンバスへ追従</li>
 <li><code>Show QGIS selection</code> — QGIS 選択地物を Canvas でハイライト</li>
 <li><code>Follow Canvas view</code> — QGIS キャンバスを Canvas 視点へ追従（既定 ON）</li>
@@ -77,7 +78,7 @@ POST は <code>/live/</code> 配下のみ受け付け、従来の CORS 許可リ
     classDef live fill:#fff3e0,stroke:#e65100,color:#bf360c;
     class BTN,ENG,KASC,F,LF,ST,RN live;</code></pre>
 <p><code>/live/style</code> が返す .qml 内のシンボル画像参照（svgmarker・rastermarker・svgfill 等）は、サーバ側で実ファイルへ解決したうえ <code>/live/file/&lt;encoded-abs-path&gt;</code> へ書き換えて出力される（エクスポート経路の canvas_data/ 複製に相当）。配信許可はレイヤソース原本に加え「QGIS SVG 検索パス・プロジェクト dir 配下」の実ファイルのみで、対象外パスは 403。</p>
-<p><strong>図7. QGIS → Canvas（編集・状態の配信）</strong> — 編集検出は LiveSyncController が 1.2s デバウンスで <code>live.json</code> の rev を更新し、Canvas はポーリングで変化を検出して <code>/live/kasc</code> を再取得。キャンバス状態・QGIS 選択は <code>/live/state</code> で公開される。<code>live.controls</code>（follow / selection / qgis_follow）の正は QSettings で、パネル Live タブ・<code>POST /live/controls</code>・bridge <code>liveControls</code>/<code>liveSetControls</code> が同じ状態を共有する。<code>kasugai_live_sync</code> 設定 ON のときは rev 更新ではなく差分再エクスポート＋<code>liveSync</code> 通知（従来モード）。</p>
+<p><strong>図7. QGIS → Canvas（編集・状態の配信）</strong> — 編集検出は LiveSyncController が 1.2s デバウンスで <code>live.json</code> の rev を更新し、Canvas はポーリングで変化を検出して <code>/live/kasc</code> を再取得。キャンバス状態・QGIS 選択は <code>/live/state</code> で公開される。<code>live.controls</code>（follow / selection / qgis_follow）の正は QSettings で、パネル Live タブ・<code>POST /live/controls</code>・bridge <code>liveControls</code>/<code>liveSetControls</code> が同じ状態を共有する。通常の WebView/Export 出力には <code>live:</code> 行を出さず、ライブ連携はこの explicit Live View 経路だけに限定される（v4.36.0 以降。旧 <code>kasugai_live_sync</code> による exported WebView 自動 Live 化は廃止）。</p>
 <pre><code class="language-mermaid">flowchart TB
     subgraph QGIS["QGIS 側"]
         EDIT["レイヤ編集・スタイル・&lt;br/&gt;ツリー変更"]

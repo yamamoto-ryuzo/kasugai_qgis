@@ -1,5 +1,18 @@
 # 変更履歴(Changelog)
 
+## 4.36.0
+
+- **通常 WebView/Export と Live View を完全分離** — 通常の `Export`・`▶ WebView`・bridge `kasugaiExport` が生成する `.kasc` は静的配信専用となり、`live:` 行と `live.json` を一切出力しなくなった。これにより、Live モードを開いていないのにエクスポート済み WebView が QGIS キャンバスへ追従し、画面が勝手に移動する問題を構造的に防止する。ライブ連携に入るのは `Open Live View` / bridge `liveView` が利用する `GET /live/kasc` 経路だけで、同経路は従来通り `live: <base> | follow` を出力する
+- **旧 exported WebView live sync を廃止** — v4.9.0 系の `kasugai_live_sync` 設定による「最後のエクスポート先へ差分再エクスポートして WebView を Live 化する」従来モードを廃止。起動時に残存設定キーを除去し、`LiveSyncController` は明示的な Live View 稼働中だけ `/live/live.json` の rev/changed を更新する（エクスポートファイルは書き換えない）。bridge `liveSyncStart/Stop/Status/Flush` は Live View 用監視の明示制御として残るが、通常エクスポートを Live 化することはない
+- **カメラ双方向追従を排他化** — `follow`(QGIS → Canvas)と `qgis_follow`(Canvas → QGIS)が同時 ON にならないよう `set_live_controls` で相互に OFF へ倒し、 Live タブ・`POST /live/controls`・bridge `liveSetControls` の全経路で双方向エコーによる振動・跳躍を抑止する
+- **docs/SPEC 更新** — 静的エクスポートと explicit Live View の責務分離、出力フォルダに `live.json` を含まない仕様、follow/qgis_follow の排他ルールを反映
+
+## 4.35.4
+
+- **MAC 認証有効時も localhost を既定で許可** — `mac_auth_allow_loopback`(既定ON)を追加し、同一マシンからの loopback 接続(127.0.0.0/8・::1)は許可 MAC 未登録でも HTTP サーバーへアクセス可能にした。外部クライアントは従来通り登録 MAC が必要。共有タブに `Allow localhost without MAC authentication` チェックを追加し、設定ダイアログにも HTTP Server Access Control(MAC 認証・localhost バイパス・許可 MAC)を追加。bridge `macAuth`/`setSettings` でも `allow_loopback`/`mac_auth_allow_loopback` を取得・設定可能
+- **エクスポート ZIP に起動 HTML を常に同梱** — オンデマンド ZIP 生成時に `index.html` と6エンジンの `<engine>.html` が不足していれば補完し、link_files モードや再エクスポート途中の状態でランチャーが抜けた ZIP が返る問題を修正。エクスポート処理と ZIP 生成を共通ロックで直列化し、途中状態をアーカイブしないようにした
+- **i18n/docs 更新** — 新規 UI 文字列を9言語カタログへ登録し、未登録だった2件のホスト/ローカルエンジン警告も補完。docs/spec/SPEC.md に MAC 認証と ZIP 同梱仕様を反映
+
 ## 4.35.3
 
 - plugins.qgis.org 再アップロード用バージョンバンプ(同一バージョン番号はサイト側で重複不可のため)。内容は 4.35.2 のスキャン対応修正と同一

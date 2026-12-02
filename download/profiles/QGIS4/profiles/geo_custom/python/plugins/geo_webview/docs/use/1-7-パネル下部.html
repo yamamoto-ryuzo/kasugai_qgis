@@ -30,6 +30,7 @@
 <h3 id="設定ダイアログ">設定ダイアログ（歯車ボタン）</h3>
 <ul>
 <li>パネル右下の歯車ボタンで開く設定画面。KASUGAI Canvas インストール先・ホスト版チャンネル・
+HTTP Server Access Control（MAC 認証・localhost バイパス・許可 MAC）・
 Basemap Groups・Vector Export Format（＋Visible data only）を管理</li>
 <li>いずれもパネル側の同名コントロールと同じ QSettings を読み書きする</li>
 </ul>
@@ -55,6 +56,8 @@ Basemap Groups・Vector Export Format（＋Visible data only）を管理</li>
 <li><code>settings_dialog.py</code> — パネル右下の歯車ボタンで開く設定画面。
 KASUGAI Canvas インストール先・ホスト版チャンネル
 （<code>kasugai_hosted_channel</code>/<code>kasugai_hosted_value</code>）・
+HTTP Server Access Control（<code>mac_auth_enabled</code>/
+<code>mac_auth_allow_loopback</code>/<code>mac_auth_allowed</code>）・
 Basemap Groups（<code>kasugai_basemap_groups</code>）・Vector Export Format
 （<code>kasugai_vector_format</code>＋Visible data only）を管理し、
 いずれもパネル側の同名コントロールと同じ QSettings を読み書きする。</li>

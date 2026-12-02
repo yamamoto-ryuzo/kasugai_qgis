@@ -28,12 +28,14 @@ EPSG:4326 で変換する。
 ネットワーク呼び出しは全て短いタイムアウト付きのベストエフォート。
 """
 
+import functools
 import json
 import math
 import os
 import re
 import shutil
 import subprocess  # nosec B404  # kasugai_canvas.exe の連携起動用
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -43,6 +45,18 @@ from .i18n_json import lang_code, translate_text
 
 # KASUGAI Canvas ローカルサーバーの既定ポート(run.py _get_port と同じ)
 DEFAULT_KASUGAI_PORT = 8510
+
+_EXPORT_LOCK = threading.RLock()
+
+
+def _synchronized_export(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        with _EXPORT_LOCK:
+            return func(*args, **kwargs)
+    return wrapper
+
+
 SETTINGS_KEY_OUTPUT = 'kasugai_output_path'
 SETTINGS_KEY_PORT = 'kasugai_port'
 
@@ -4613,6 +4627,16 @@ def _write_engine_launchers(out_dir, kasc_name):
     return written
 
 
+def _ensure_engine_launchers(out_dir, kasc_name='kasugai_canvas.kasc'):
+    """ZIP化前にルートのランチャーHTML群が揃っていることを確認する。"""
+    expected = ['{0}.html'.format(e) for e in _LAUNCHER_ENGINES]
+    expected.append('index.html')
+    if all(os.path.isfile(os.path.join(out_dir, name))
+           for name in expected):
+        return []
+    return _write_engine_launchers(out_dir, kasc_name)
+
+
 class ExportCancelled(Exception):
     """progress_cb からの中断要求。
 
@@ -4622,12 +4646,13 @@ class ExportCancelled(Exception):
     """
 
 
+@_synchronized_export
 def export_kasugai_project(iface, out_dir=None, visible_only=True,
                            native_formats=True, hidden_as_off=False,
                            emit_themes=True, emit_bookmarks=True,
                            emit_launchers=None, emit_zip=False,
                            emit_atlas=True,
-                           changed=None, live_url=None,
+                           changed=None,
                            fields=None, where=None, limit=None,
                            link_files=True, vector_format=None,
                            visible_data_only=None, progress_cb=None,
@@ -4821,10 +4846,9 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
     # custom-layer プラグインを canvas_data/ へ複製して plugin: 行を出す
     if site_control is None:
         site_control = get_site_control()
-    # ライブ差分エクスポート: {layer.id(): {'data':bool,'style':bool}}。
+    # 差分エクスポート: {layer.id(): {'data':bool,'style':bool}}。
     # changed 指定時は未変更レイヤのデータ/スタイル書き出しを
-    # 既存ファイルがある場合に限りスキップし、live.json に変更一覧を書く
-    live_changed = []
+    # 既存ファイルがある場合に限りスキップする
     detected_base = None  # 表示中の最下段 XYZ → base: 行
     group_bases = []      # ベースマップグループ内 XYZ の base: 行
     basemap_layer_ids = set()  # base: 行へ回したレイヤ(theme 行から除外)
@@ -4934,12 +4958,6 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
             continue
 
         kinds = changed.get(layer.id()) if isinstance(changed, dict) else None
-        if kinds is not None:
-            live_changed.append({
-                'title': title,
-                'data': bool(kinds.get('data')),
-                'style': bool(kinds.get('style')),
-            })
 
         if isinstance(layer, QgsVectorLayer):
             # ジオメトリを持たない属性テーブルは Canvas で描画できない
@@ -5509,11 +5527,6 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
     ] + bases
     if cam:
         header.append(cam)
-    # ライブ双方向連携: QGIS 内蔵HTTPサーバの /live/* 起点URL。
-    # Canvas は同梱の live.json をポーリングし、/live/camera・
-    # /live/selection へカメラ/選択を逆通知する(live_sync 有効時のみ)
-    if live_url:
-        header.append('live: {0}'.format(_kasc_escape(str(live_url))))
     # QGISブックマーク → bookmarks.xml + bookmark: 行。
     # Canvas 側が XML を読み込んでカメラプリセットへ展開する
     if bookmark_count:
@@ -5617,22 +5630,6 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
               encoding='utf-8') as f:
         json.dump({'title': project_title}, f, ensure_ascii=False)
 
-    # ライブ連携マニフェスト。Canvas は .kasc と同じ場所のこのファイルを
-    # ポーリングし、rev 増加で .kasc/変更データを再取得する
-    if live_url:
-        try:
-            from datetime import datetime as _dt
-            with open(os.path.join(out_dir, 'live.json'), 'w',
-                      encoding='utf-8') as f:
-                json.dump({
-                    'ok': True,
-                    'rev': int(time.time() * 1000),
-                    'updated': _dt.now().isoformat(timespec='seconds'),
-                    'changed': live_changed,
-                }, f, ensure_ascii=False)
-        except Exception as e:
-            warnings.append('live.json 出力失敗: {0}'.format(e))
-
     launchers = []
     if emit_launchers:
         try:
@@ -5684,9 +5681,11 @@ def _write_export_zip(out_dir):
     """
     import zipfile
     zip_path = os.path.join(out_dir, export_zip_name())
-    with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf:
-        for full, arc in _iter_export_files(out_dir):
-            zf.write(full, arc)
+    with _EXPORT_LOCK:
+        _ensure_engine_launchers(out_dir)
+        with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf:
+            for full, arc in _iter_export_files(out_dir):
+                zf.write(full, arc)
     return zip_path
 
 
@@ -5701,9 +5700,11 @@ def build_export_zip(out_dir=None):
     import zipfile
     root = os.path.abspath(out_dir or last_export_dir())
     buf = io.BytesIO()
-    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
-        for full, arc in _iter_export_files(root):
-            zf.write(full, arc)
+    with _EXPORT_LOCK:
+        _ensure_engine_launchers(root)
+        with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
+            for full, arc in _iter_export_files(root):
+                zf.write(full, arc)
     return buf.getvalue()
 
 

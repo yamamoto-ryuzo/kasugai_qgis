@@ -394,14 +394,17 @@ class GeoWebView:
         except Exception:  # nosec B110  # 設計上の許容
             pass
 
-        # ライブ双方向連携: レイヤ編集・スタイル変更を差分エクスポートして
-        # Canvas へ即時反映する監視。kasugai_live_sync=True で有効化
-        # (bridge liveSyncStart/Stop からも切替可)
+        # ライブ双方向連携: 明示的な Live View 稼働中だけ変更監視を行う。
+        # 通常の WebView/Export は静的配信で、起動時に自動監視しない。
         try:
-            from .live_sync import LiveSyncController, live_enabled
+            from qgis.PyQt.QtCore import QSettings
+            QSettings('GeoWebView', 'geo_webview').remove(
+                'kasugai_live_sync')
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+        try:
+            from .live_sync import LiveSyncController
             self._live_sync = LiveSyncController(self)
-            if live_enabled():
-                self._live_sync.attach()
         except Exception:  # nosec B110  # 設計上の許容
             self._live_sync = None
 
@@ -985,6 +988,8 @@ class GeoWebView:
                 **{str(name): bool(on)})
             self._qgis_log(
                 f'live control {name}={bool(on)} -> {ctl}', 'INFO')
+            if self.panel is not None:
+                self.panel.sync_live_controls()
         except Exception as e:
             self._qgis_log(f'live control failed: {e}', 'WARNING')
 
@@ -2740,6 +2745,8 @@ class GeoWebView:
             from qgis.PyQt.QtCore import QSettings
             s = QSettings('GeoWebView', 'geo_webview')
             cb = getattr(self.panel, 'checkBox_mac_auth', None)
+            cb_loopback = getattr(
+                self.panel, 'checkBox_mac_auth_loopback', None)
             le = getattr(self.panel, 'lineEdit_mac_auth', None)
             if cb is not None:
                 enabled = str(
@@ -2751,6 +2758,17 @@ class GeoWebView:
                 cb.stateChanged.connect(
                     lambda state: s.setValue(
                         'mac_auth_enabled', 'true' if state else 'false'))
+            if cb_loopback is not None:
+                allow_loopback = str(
+                    s.value('mac_auth_allow_loopback', 'true')).lower() in (
+                        '1', 'true', 'yes', 'on')
+                cb_loopback.blockSignals(True)
+                cb_loopback.setChecked(allow_loopback)
+                cb_loopback.blockSignals(False)
+                cb_loopback.stateChanged.connect(
+                    lambda state: s.setValue(
+                        'mac_auth_allow_loopback',
+                        'true' if state else 'false'))
             if le is not None:
                 le.setText(str(s.value('mac_auth_allowed', '') or ''))
                 le.editingFinished.connect(

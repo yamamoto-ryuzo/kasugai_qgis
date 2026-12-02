@@ -3,7 +3,7 @@ name = geo_webview
 qgisMinimumVersion = 4.0
 qgisMaximumVersion = 4.99
 description = Makes KASUGAI Canvas the persistent live viewer of the open QGIS project — on-demand /live/kasc (no export) served to an external "Open Canvas Live View" browser (Canvas is the fast main viewer for heavy content such as 3D Tiles; QGIS=editing, Canvas=viewing) — plus serverless web distribution via .kasc+canvas_data/ export playable on the Canvas multi-engines (Cesium/MapLibre/OpenLayers/Leaflet/GSI Maps/Navara); permalinks and an embedded HTTP server
-version = 4.35.3
+version = 4.36.0
 author = yamamoto-ryuzo
 email = ryu@yamakun.net
 about = geo_webview は KASUGAI Canvas を QGIS プロジェクトの常駐 live ビューアにするプラグインです（v4.30.0〜の主軸機能）。`GET /live/kasc` が現在プロジェクトの .kasc をオンデマンド生成（エクスポート不要）し、「Open Canvas Live View」アクション（または bridge `liveView`）から既定ブラウザへライブセッションを提供します（フル WebGL/Cesium。QGIS 4.x は仕様上、埋め込み WebView で WebGL が使えないため外部ブラウザに一本化）。編集差分・選択・カメラは双方向同期され、Canvas は QGIS の Web 配布プレーヤーに留まらず 3D Tiles 等の重いコンテンツを高速表示するメインビューアとして使えます（QGIS=編集・生成 / Canvas=表示の2画面運用。埋め込み WebGL は QGIS 4.x 仕様上不可のため3Dは外部ブラウザ経路）。従来機能として、プロジェクトを `.kasc`+`canvas_data/` パッケージに出力して Canvas マルチエンジンで静的再生するサーバレス Web 配信も担い、パネルの `Export`/`▶ Open`・`/kasugai`・bridge `kasugaiExport` から呼べます。内蔵 HTTP サーバーは `/export-data/` 配信・`/present`/`/screenshot` 画面共有・パーマリンク受領も提供します。詳細は `docs/`(日本語ドキュメントサイト) を参照してください。
@@ -19,6 +19,8 @@ experimental = false
 deprecated = false
 hasProcessingProvider = false
 changelog = 
+	- 4.36.0: 通常 WebView/Export を静的配信専用に分離し live: 行/live.json を出さないよう変更(非Liveで画面が勝手に移動する問題を構造修正)。旧 kasugai_live_sync による exported WebView 自動Live化を廃止し、Live は Open Live View/liveView の /live/kasc 経路のみに限定。follow/qgis_follow を排他化
+	- 4.35.4: MAC認証有効時もlocalhostを既定でバイパス(mac_auth_allow_loopback・共有タブ/設定ダイアログ/bridgeで設定可)。エクスポートZIPへ index.html+6エンジンの <engine>.html を常に同梱し、エクスポートとZIP生成を直列化してランチャー欠落を修正
 	- 4.35.2: QGIS 4.2.3 非推奨警告解消(layer.attribution()→serverProperties().attribution())・Live View の QML シンボル画像を /live/file/ で配信(ローカルパス参照404を解消)・ベースマップ未選択時の「なし」を base: | none で Canvas へ伝搬・docs をタブ別 use/ 構成へ再編
 	- 4.33.0: Canvas Live 制御を QGIS 側へ集約 — パネル「Live」タブ新設(Open Live View エンジン選択起動/QGIS キャンバス追従・QGIS 選択表示の制御フラグ/プロジェクトレイヤの Canvas オンデマンド追加)。follow/selection は QSettings が正で GET /live/state の live.controls・POST /live/controls・bridge liveControls/liveSetControls/liveAddToCanvas で共有。add は live.add_layers キュー(seq 付き)へ積み Canvas が検出して範囲読み込み
 	- 4.32.1: パネル「Web配信(サーバレス)」のエンジン行+起動行を QGridLayout(等幅2列)へ統合し、「▶ WebView」ボタンを「Admin」と同じ列幅に揃えた(左列は Engine: ラベル+コンボの入れ子レイアウト)

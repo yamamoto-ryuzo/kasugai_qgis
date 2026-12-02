@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import socket
+import ipaddress
 import threading
 import time
 import urllib.parse
@@ -1358,6 +1359,7 @@ class GeoWebViewServerManager:
 
         有効時(QSettings geo_webview.mac_auth_enabled)は、クライアントの
         MACアドレスが mac_auth_allowed(空白/カンマ区切り)に登録済みか判定。
+        mac_auth_allow_loopback(既定True)では同一マシンからの接続を許可する。
         """
         try:
             from qgis.PyQt.QtCore import QSettings
@@ -1367,6 +1369,19 @@ class GeoWebViewServerManager:
                     '1', 'true', 'yes', 'on')
             if not enabled:
                 return True
+            allow_loopback = str(
+                s.value('mac_auth_allow_loopback', 'true')).lower() in (
+                    '1', 'true', 'yes', 'on')
+            ip = str(client_ip or '').strip()
+            if allow_loopback:
+                try:
+                    addr = ipaddress.ip_address(ip)
+                    mapped = getattr(addr, 'ipv4_mapped', None)
+                    if addr.is_loopback or (mapped and mapped.is_loopback):
+                        return True
+                except ValueError:
+                    if ip.lower() == 'localhost':
+                        return True
             raw = s.value('mac_auth_allowed', '') or ''
             allowed = {
                 self._norm_mac(m) for m in re.split(r'[\s,;]+', str(raw))
@@ -1790,7 +1805,7 @@ class GeoWebViewServerManager:
           - ジオメトリ型混在の FeatureCollection は型ごとに分割
           - 追加先はレイヤツリー先頭の「Canvas」グループ
           - 追加は live_sync 抑止しない: QGIS側へ投入された地物は
-            通常の変更として差分エクスポート→Canvas へ往復する
+            通常の変更として Live View の rev 更新へ反映する
         """
         from qgis.core import (QgsVectorLayer, QgsJsonUtils,
                                QgsLayerTreeLayer)
