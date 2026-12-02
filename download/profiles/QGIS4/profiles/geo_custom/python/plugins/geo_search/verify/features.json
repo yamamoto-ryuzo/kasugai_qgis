@@ -1,7 +1,7 @@
 {
   "component": "geo_search",
   "component_type": "qgis_plugin",
-  "version": "4.5.2",
+  "version": "4.5.4",
   "driver": {
     "type": "qgis_live_harness",
     "detect": "GET http://127.0.0.1:<http_port>/api/health",
@@ -10,7 +10,7 @@
     "control": "POST /api/cmd Bearer <live_dir token>",
     "detected_from": "scripts/qgis-session.mjs, live_driver.py"
   },
-  "updated": "2026-11-15T22:33:28+09:00",
+  "updated": "2026-12-01T22:31:12+09:00",
   "features": [
     {
       "id": "entry_point.__init__.py:classFactory",
@@ -27,7 +27,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone経路のみ(要runtime依存無し)"
     },
     {
@@ -45,7 +45,7 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -63,7 +63,7 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -81,7 +81,7 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -99,7 +99,7 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -117,14 +117,14 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "action.plugin.initGui",
       "kind": "action",
       "name": "initGui",
-      "source": "plugin.py:83",
+      "source": "plugin.py:131",
       "signature": "initGui()",
       "summary": "",
       "needs_runtime": true,
@@ -135,15 +135,15 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "action.plugin.run",
       "kind": "action",
       "name": "run",
-      "source": "plugin.py:1456",
-      "signature": "run(state=…, layer=…, view_fields=…)",
+      "source": "plugin.py:1510",
+      "signature": "run(state=None, layer=None, view_fields=None)",
       "summary": "検索ダイアログを表示する",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -153,14 +153,14 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "action.plugin.unload",
       "kind": "action",
       "name": "unload",
-      "source": "plugin.py:839",
+      "source": "plugin.py:893",
       "signature": "unload()",
       "summary": "",
       "needs_runtime": true,
@@ -171,7 +171,7 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -189,7 +189,7 @@
         "integrated": "openDialog→screenshot→closeDialog"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -207,7 +207,7 @@
         "integrated": "openDialog→screenshot→closeDialog"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -225,7 +225,7 @@
         "integrated": "openDialog→screenshot→closeDialog"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -243,7 +243,7 @@
         "integrated": "openDialog→screenshot→closeDialog"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -261,14 +261,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.plugin._on_additive_toggled",
       "kind": "ui_control",
       "name": "_on_additive_toggled",
-      "source": "plugin.py:354",
+      "source": "plugin.py:408",
       "signature": "_on_additive_toggled(checked)",
       "summary": "Handler for additive_theme_action.toggled",
       "needs_runtime": true,
@@ -279,14 +279,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.plugin._on_map_themes_changed",
       "kind": "ui_control",
       "name": "_on_map_themes_changed",
-      "source": "plugin.py:807",
+      "source": "plugin.py:861",
       "signature": "_on_map_themes_changed(*args, **kwargs)",
       "summary": "Wrapper for mapThemesChanged signal: log and delegate.",
       "needs_runtime": true,
@@ -297,14 +297,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.plugin._on_theme_collection_changed",
       "kind": "ui_control",
       "name": "_on_theme_collection_changed",
-      "source": "plugin.py:823",
+      "source": "plugin.py:877",
       "signature": "_on_theme_collection_changed(*args, **kwargs)",
       "summary": "Wrapper for legacy theme collection 'changed' signal.",
       "needs_runtime": true,
@@ -315,14 +315,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.plugin.on_group_changed",
       "kind": "ui_control",
       "name": "on_group_changed",
-      "source": "plugin.py:424",
+      "source": "plugin.py:478",
       "signature": "on_group_changed(index)",
       "summary": "Called when user selects a group; filter themes accordingly.",
       "needs_runtime": true,
@@ -333,14 +333,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.plugin.on_project_saved",
       "kind": "ui_control",
       "name": "on_project_saved",
-      "source": "plugin.py:1636",
+      "source": "plugin.py:1690",
       "signature": "on_project_saved()",
       "summary": "プロジェクトが保存された時の処理",
       "needs_runtime": true,
@@ -351,7 +351,7 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -359,7 +359,7 @@
       "kind": "bridge_method",
       "name": "addTab",
       "source": "bridge.py:1666",
-      "signature": "addTab(config, target=…, rebuild=…)",
+      "signature": "addTab(config, target='project', rebuild=True)",
       "summary": "任意のタブ定義dictを検索タブとして追加する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -371,16 +371,16 @@
         "standalone": "",
         "integrated": "bridge_call addTab → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "要実引数(応答あり): {'ok': False, 'error': 'config must be an object with Title'}"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.addTabFromCurrentLayer",
       "kind": "bridge_method",
       "name": "addTabFromCurrentLayer",
       "source": "bridge.py:1399",
-      "signature": "addTabFromCurrentLayer(title=…, rebuild=…)",
+      "signature": "addTabFromCurrentLayer(title=None, rebuild=True)",
       "summary": "現在のアクティブレイヤを検索タブとして追加する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -393,15 +393,15 @@
         "integrated": "bridge_call addTabFromCurrentLayer → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.applyTheme",
       "kind": "bridge_method",
       "name": "applyTheme",
       "source": "bridge.py:1190",
-      "signature": "applyTheme(name, additive=…)",
+      "signature": "applyTheme(name, additive=None)",
       "summary": "マップテーマを適用する。additive指定時は追加表示モードも変更。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -413,9 +413,9 @@
         "standalone": "",
         "integrated": "bridge_call applyTheme → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.closeDialog",
@@ -434,9 +434,9 @@
         "standalone": "",
         "integrated": "bridge_call closeDialog → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.getSettings",
@@ -456,8 +456,8 @@
         "integrated": "bridge_call getSettings → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.listTabs",
@@ -477,8 +477,8 @@
         "integrated": "bridge_call listTabs → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.listThemes",
@@ -498,8 +498,8 @@
         "integrated": "bridge_call listThemes → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.loadUserTheme",
@@ -518,9 +518,9 @@
         "standalone": "",
         "integrated": "bridge_call loadUserTheme → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "要実引数(応答あり): {'ok': False, 'error': 'failed to read user theme: '}"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.openDialog",
@@ -539,9 +539,9 @@
         "standalone": "",
         "integrated": "bridge_call openDialog → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.openSettings",
@@ -560,9 +560,9 @@
         "standalone": "",
         "integrated": "bridge_call openSettings → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.pluginInfo",
@@ -582,15 +582,15 @@
         "integrated": "bridge_call pluginInfo → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.reloadDialog",
       "kind": "bridge_method",
       "name": "reloadDialog",
       "source": "bridge.py:1360",
-      "signature": "reloadDialog(show=…)",
+      "signature": "reloadDialog(show=True)",
       "summary": "検索ダイアログを再構築する(設定・タブ変更の反映用)。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -603,15 +603,15 @@
         "integrated": "bridge_call reloadDialog → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.removeTab",
       "kind": "bridge_method",
       "name": "removeTab",
       "source": "bridge.py:1452",
-      "signature": "removeTab(tab=…, rebuild=…)",
+      "signature": "removeTab(tab=None, rebuild=True)",
       "summary": "検索タブを設定ソースから削除し、ダイアログを再構築する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -623,16 +623,16 @@
         "standalone": "",
         "integrated": "bridge_call removeTab → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.resultDisplayMode",
       "kind": "bridge_method",
       "name": "resultDisplayMode",
       "source": "bridge.py:1771",
-      "signature": "resultDisplayMode(mode=…)",
+      "signature": "resultDisplayMode(mode=None)",
       "summary": "結果ダイアログの表示モードを取得/設定する('table'/'form')。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -645,15 +645,15 @@
         "integrated": "bridge_call resultDisplayMode → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.resultPage",
       "kind": "bridge_method",
       "name": "resultPage",
       "source": "bridge.py:1752",
-      "signature": "resultPage(page=…)",
+      "signature": "resultPage(page=None)",
       "summary": "結果ダイアログの表示ページを取得/設定する(1始まり)。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -666,15 +666,15 @@
         "integrated": "bridge_call resultPage → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.results",
       "kind": "bridge_method",
       "name": "results",
       "source": "bridge.py:868",
-      "signature": "results(max_features=…)",
+      "signature": "results(max_features=200)",
       "summary": "直近の検索結果を返す(再検索はしない)。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -687,15 +687,15 @@
         "integrated": "bridge_call results → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.saveUserTheme",
       "kind": "bridge_method",
       "name": "saveUserTheme",
       "source": "bridge.py:1253",
-      "signature": "saveUserTheme(path=…)",
+      "signature": "saveUserTheme(path=None)",
       "summary": "現在の表示状態をユーザーテーマJSON(.usertheme.json)に保存する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -707,16 +707,16 @@
         "standalone": "",
         "integrated": "bridge_call saveUserTheme → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.search",
       "kind": "bridge_method",
       "name": "search",
       "source": "bridge.py:685",
-      "signature": "search(query=…, tab=…, show=…, zoom=…, max_features=…, options=…)",
+      "signature": "search(query='', tab=None, show=True, zoom=True, max_features=200, options=None)",
       "summary": "検索を実行する(検索ボタン押下と同じ show_features 経路)。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -729,15 +729,15 @@
         "integrated": "bridge_call search → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.searchAddress",
       "kind": "bridge_method",
       "name": "searchAddress",
       "source": "bridge.py:808",
-      "signature": "searchAddress(query=…, provider=…, zoom=…, createLayer=…)",
+      "signature": "searchAddress(query='', provider=None, zoom=True, createLayer=None)",
       "summary": "住所・地名をジオコーディングして候補を返し地図へ表示する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -750,15 +750,15 @@
         "integrated": "bridge_call searchAddress → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:35:31+09:00",
-      "note": "実クエリ検証で pass: searchAddress('35.6812,139.7671') → ok:true provider=coords count=1 zoomed=true (2026-11-15再確認)。ランナーが全引数デフォルトのメソッドを無引数で呼び 'empty query' となった検証手順上の誤り。verify runner の引数合成の改善課題は Issue 参照"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.searchOptions",
       "kind": "bridge_method",
       "name": "searchOptions",
       "source": "bridge.py:991",
-      "signature": "searchOptions(options=…)",
+      "signature": "searchOptions(options=None)",
       "summary": "検索オプションを取得/設定する(設定時は全タブへ適用)。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -771,15 +771,15 @@
         "integrated": "bridge_call searchOptions → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.selectTab",
       "kind": "bridge_method",
       "name": "selectTab",
       "source": "bridge.py:669",
-      "signature": "selectTab(tab=…)",
+      "signature": "selectTab(tab=None)",
       "summary": "",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -792,15 +792,15 @@
         "integrated": "bridge_call selectTab → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.setSettings",
       "kind": "bridge_method",
       "name": "setSettings",
       "source": "bridge.py:1325",
-      "signature": "setSettings(settings=…, rebuild=…)",
+      "signature": "setSettings(settings=None, rebuild=True)",
       "summary": "geo_search_json(検索設定JSONのパス)を設定する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -813,15 +813,15 @@
         "integrated": "bridge_call setSettings → 応答assert"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "検索設定ファイル差替えはユーザ設定へ影響するため今回は非実行 [full-runtime-latest.json]"
     },
     {
       "id": "bridge.setTabSetting",
       "kind": "bridge_method",
       "name": "setTabSetting",
       "source": "bridge.py:1599",
-      "signature": "setTabSetting(tab=…, config=…, rebuild=…)",
+      "signature": "setTabSetting(tab=None, config=None, rebuild=True)",
       "summary": "既存タブの設定JSONを更新して由来ソースへ書き戻す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -833,9 +833,9 @@
         "standalone": "",
         "integrated": "bridge_call setTabSetting → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.status",
@@ -855,15 +855,15 @@
         "integrated": "bridge_call status → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.suggest",
       "kind": "bridge_method",
       "name": "suggest",
       "source": "bridge.py:1122",
-      "signature": "suggest(tab=…, field=…, limit=…)",
+      "signature": "suggest(tab=None, field=None, limit=200)",
       "summary": "検索フィールドのユニーク値一覧(サジェスト相当)を返す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -876,15 +876,15 @@
         "integrated": "bridge_call suggest → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.tabOptions",
       "kind": "bridge_method",
       "name": "tabOptions",
       "source": "bridge.py:1031",
-      "signature": "tabOptions(tab=…, options=…)",
+      "signature": "tabOptions(tab=None, options=None)",
       "summary": "タブ固有の検索コントロールを取得/設定する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -897,15 +897,15 @@
         "integrated": "bridge_call tabOptions → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.tabSetting",
       "kind": "bridge_method",
       "name": "tabSetting",
       "source": "bridge.py:1386",
-      "signature": "tabSetting(tab=…)",
+      "signature": "tabSetting(tab=None)",
       "summary": "検索タブの設定JSON(由来_source/_source_index含む)を返す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -918,15 +918,15 @@
         "integrated": "bridge_call tabSetting → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.themeAdditive",
       "kind": "bridge_method",
       "name": "themeAdditive",
       "source": "bridge.py:1231",
-      "signature": "themeAdditive(enabled=…)",
+      "signature": "themeAdditive(enabled=None)",
       "summary": "テーマ適用の追加表示モードを取得/設定する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -939,15 +939,15 @@
         "integrated": "bridge_call themeAdditive → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.zoom",
       "kind": "bridge_method",
       "name": "zoom",
       "source": "bridge.py:881",
-      "signature": "zoom(feature_ids=…, tab_index=…)",
+      "signature": "zoom(feature_ids=None, tab_index=0)",
       "summary": "結果地物へズームする。feature_ids省略時はそのタブの全件。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -960,8 +960,8 @@
         "integrated": "bridge_call zoom → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "ai.bridge_route",
@@ -978,7 +978,7 @@
         "integrated": "bridge_call 全method→ok/error記録"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "21メソッド到達可能"
     },
     {
@@ -996,7 +996,7 @@
         "integrated": "describe_plugins→plugins[]にid実在+methods非空"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "describe_plugins: methods=28"
     },
     {
@@ -1014,15 +1014,36 @@
         "integrated": "bridge_call pluginInfo→メタ一致assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "自己記述あり"
+    },
+    {
+      "id": "logic_fn.__init__.py:classFactory",
+      "kind": "logic_fn",
+      "name": "classFactory",
+      "source": "__init__.py:8",
+      "signature": "classFactory(iface)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "logic_fn.geocode.py:ensure_address_layer",
       "kind": "logic_fn",
       "name": "ensure_address_layer",
       "source": "geocode.py:456",
-      "signature": "ensure_address_layer(name=…, add_to_project=…)",
+      "signature": "ensure_address_layer(name=ADDRESS_LAYER_NAME, add_to_project=True)",
       "summary": "住所検索結果用メモリレイヤ(EPSG:4326 ポイント)を find-or-create で返す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1032,7 +1053,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1050,7 +1071,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1058,7 +1079,7 @@
       "kind": "logic_fn",
       "name": "resolve_api_key",
       "source": "geocode.py:320",
-      "signature": "resolve_api_key(setting=…)",
+      "signature": "resolve_api_key(setting=None)",
       "summary": "Google Maps APIキー。設定値 \"ApiKey\" > 環境変数 GOOGLE_MAPS_API_KEY。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1068,7 +1089,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1076,7 +1097,7 @@
       "kind": "logic_fn",
       "name": "resolve_yahoo_app_id",
       "source": "geocode.py:329",
-      "signature": "resolve_yahoo_app_id(setting=…)",
+      "signature": "resolve_yahoo_app_id(setting=None)",
       "summary": "Yahoo アプリケーションID。設定値 \"YahooAppId\" > 環境変数 YAHOO_APPID。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1086,7 +1107,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1094,7 +1115,7 @@
       "kind": "logic_fn",
       "name": "results_to_features",
       "source": "geocode.py:515",
-      "signature": "results_to_features(layer, items, append=…)",
+      "signature": "results_to_features(layer, items, append=False)",
       "summary": "検索結果 dict をメモリレイヤの地物として書き込み、作成した",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1104,7 +1125,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1112,7 +1133,7 @@
       "kind": "logic_fn",
       "name": "search",
       "source": "geocode.py:338",
-      "signature": "search(query, provider=…, setting=…, limit=…)",
+      "signature": "search(query, provider=None, setting=None, limit=RESULT_LIMIT)",
       "summary": "ジオコーディングを実行し {title,address,latitude,longitude} を返す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1122,7 +1143,112 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:catalog",
+      "kind": "logic_fn",
+      "name": "catalog",
+      "source": "i18n_json.py:49",
+      "signature": "catalog(plugin_dir, lang=None)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:install_translator",
+      "kind": "logic_fn",
+      "name": "install_translator",
+      "source": "i18n_json.py:90",
+      "signature": "install_translator(plugin_dir)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:lang_code",
+      "kind": "logic_fn",
+      "name": "lang_code",
+      "source": "i18n_json.py:35",
+      "signature": "lang_code()",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:lookup",
+      "kind": "logic_fn",
+      "name": "lookup",
+      "source": "i18n_json.py:66",
+      "signature": "lookup(cat, context, source)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:translate_text",
+      "kind": "logic_fn",
+      "name": "translate_text",
+      "source": "i18n_json.py:83",
+      "signature": "translate_text(plugin_dir, context, source, lang=None)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1130,7 +1256,7 @@
       "kind": "logic_fn",
       "name": "log_message",
       "source": "log.py:11",
-      "signature": "log_message(message, tag=…, level=…)",
+      "signature": "log_message(message, tag='GEO-search-plugin', level=0)",
       "summary": "QgsMessageLog.logMessage 相当。整数レベル可・失敗しても例外を投げない。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1140,7 +1266,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1148,7 +1274,7 @@
       "kind": "logic_fn",
       "name": "apply_legend_visibility",
       "source": "theme.py:1703",
-      "signature": "apply_legend_visibility(layer, legend_state, log_func=…, overwrite_all=…)",
+      "signature": "apply_legend_visibility(layer, legend_state, log_func=None, overwrite_all=False)",
       "summary": "Apply visible-only legend flags from `legend_state` to `layer`.",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1158,7 +1284,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1166,7 +1292,7 @@
       "kind": "logic_fn",
       "name": "apply_theme",
       "source": "theme.py:387",
-      "signature": "apply_theme(theme_collection, theme_name, root, model, additive=…)",
+      "signature": "apply_theme(theme_collection, theme_name, root, model, additive=False)",
       "summary": "Apply a map theme via the provided theme_collection.",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1176,7 +1302,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1184,7 +1310,7 @@
       "kind": "logic_fn",
       "name": "apply_user_theme",
       "source": "theme.py:2095",
-      "signature": "apply_user_theme(data, overwrite_legend=…, project=…, log_func=…)",
+      "signature": "apply_user_theme(data, overwrite_legend=False, project=None, log_func=None)",
       "summary": "Apply a loaded user-theme dict to the current project.",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1194,7 +1320,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1202,7 +1328,7 @@
       "kind": "logic_fn",
       "name": "collect_visible_layer_reload",
       "source": "theme.py:1742",
-      "signature": "collect_visible_layer_reload(snapshot_name, project=…, root=…, tag=…, log_func=…)",
+      "signature": "collect_visible_layer_reload(snapshot_name, project=None, root=None, tag='GEO-search-plugin', log_func=None)",
       "summary": "Restore visible-layer state from an in-memory snapshot by making those",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1212,7 +1338,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1220,7 +1346,7 @@
       "kind": "logic_fn",
       "name": "collect_visible_layer_snapshot",
       "source": "theme.py:114",
-      "signature": "collect_visible_layer_snapshot(root, log_layer_legend_state_func=…, tag=…, snapshot_name=…)",
+      "signature": "collect_visible_layer_snapshot(root, log_layer_legend_state_func=None, tag='GEO-search-plugin', snapshot_name=None)",
       "summary": "Collect visible layers and optionally save a snapshot.",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1230,7 +1356,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1248,7 +1374,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1266,7 +1392,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1284,7 +1410,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1302,7 +1428,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1320,7 +1446,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1328,7 +1454,7 @@
       "kind": "logic_fn",
       "name": "log_layer_legend_state",
       "source": "theme.py:1588",
-      "signature": "log_layer_legend_state(layer, tag=…)",
+      "signature": "log_layer_legend_state(layer, tag='GEO-search-plugin')",
       "summary": "`get_layer_legend_state` の結果をログ出力する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1338,7 +1464,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1346,7 +1472,7 @@
       "kind": "logic_fn",
       "name": "log_layer_legend_state_by_name",
       "source": "theme.py:1642",
-      "signature": "log_layer_legend_state_by_name(layer_name, project=…, tag=…)",
+      "signature": "log_layer_legend_state_by_name(layer_name, project=None, tag='GEO-search-plugin')",
       "summary": "レイヤ名からレイヤを検索して凡例状態をログ出力するユーティリティ。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1356,7 +1482,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1374,7 +1500,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1382,7 +1508,7 @@
       "kind": "logic_fn",
       "name": "remove_temp_theme",
       "source": "theme.py:324",
-      "signature": "remove_temp_theme(theme_collection, tmp_name, log_func=…)",
+      "signature": "remove_temp_theme(theme_collection, tmp_name, log_func=None)",
       "summary": "Remove a temporary theme by name from the collection without applying it.",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1392,7 +1518,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1400,7 +1526,7 @@
       "kind": "logic_fn",
       "name": "restore_temp_theme",
       "source": "theme.py:255",
-      "signature": "restore_temp_theme(theme_collection, tmp_name, root=…, model=…, log_func=…, short_func=…)",
+      "signature": "restore_temp_theme(theme_collection, tmp_name, root=None, model=None, log_func=None, short_func=None)",
       "summary": "Apply (restore) a temporary theme by name without removing it.",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1410,7 +1536,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1418,7 +1544,7 @@
       "kind": "logic_fn",
       "name": "save_current_state_as_temp_theme",
       "source": "theme.py:30",
-      "signature": "save_current_state_as_temp_theme(theme_collection, tmp_name, root=…, model=…, log_func=…, summarize_func=…)",
+      "signature": "save_current_state_as_temp_theme(theme_collection, tmp_name, root=None, model=None, log_func=None, summarize_func=None)",
       "summary": "Create a theme object from the current project state and save it",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1428,7 +1554,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1436,7 +1562,7 @@
       "kind": "logic_fn",
       "name": "save_user_theme",
       "source": "theme.py:2003",
-      "signature": "save_user_theme(path, snapshot=…, project=…, root=…)",
+      "signature": "save_user_theme(path, snapshot=None, project=None, root=None)",
       "summary": "Save a minimal \"user theme\" as JSON containing layer order/id/name,",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1446,7 +1572,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1464,7 +1590,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1482,7 +1608,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1500,7 +1626,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1508,7 +1634,7 @@
       "kind": "logic_fn",
       "name": "remove_entry_from_json_file",
       "source": "utils.py:103",
-      "signature": "remove_entry_from_json_file(path, title=…, src_idx=…, container_key=…, parent=…, logger=…)",
+      "signature": "remove_entry_from_json_file(path, title=None, src_idx=None, container_key='SearchTabs', parent=None, logger=None)",
       "summary": "Remove an entry from a JSON file safely.",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1518,7 +1644,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1526,7 +1652,7 @@
       "kind": "logic_fn",
       "name": "set_project_variable",
       "source": "utils.py:54",
-      "signature": "set_project_variable(project, key, value, group=…)",
+      "signature": "set_project_variable(project, key, value, group='GEO-search-plugin')",
       "summary": "Robustly set a project-scoped variable across QGIS versions.",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1536,7 +1662,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1554,7 +1680,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     }
   ],
@@ -1571,7 +1697,7 @@
       "rc": 0,
       "out": "[main]\tINFO\tUsing ini file for skipped tests\n[main]\tINFO\tUsing command line arg for selected targets\n[tester]\tWARNING\tnosec encountered (B608), but no failed test on file C:\\devin\\qgis_live_harness\\qgis-plugin\\geo_search\\searchfeature.py:1880\n[tester]\tWARNING\tnosec encountered (B608), but no failed test on file C:\\devin\\qgis_live_harness\\qgis-plugin\\geo_search\\searchfeature.py:1880"
     },
-    "ran_at": "2026-11-15T22:33:28+09:00",
+    "ran_at": "2026-12-01T21:52:10+09:00",
     "reload": {
       "loaded": true,
       "opened": false,
@@ -1581,7 +1707,8 @@
         "Qgis2threejs",
         "QuickDEM4JP",
         "StreetView",
-        "db_manager",
+        "db_manager_community",
+        "gdalprovider",
         "geo_driver",
         "geo_excel",
         "geo_import",
@@ -1597,6 +1724,7 @@
         "plateau_plugin",
         "processing",
         "qfieldsync",
+        "qgisprovider",
         "searchlayers"
       ]
     }

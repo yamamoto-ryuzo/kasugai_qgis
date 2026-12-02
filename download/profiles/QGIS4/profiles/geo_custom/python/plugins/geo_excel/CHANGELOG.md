@@ -1,5 +1,16 @@
 # CHANGELOG — geo_excel
 
+## 1.10.2
+
+- 帳票テンプレート/出力パスを `os.path.normpath` で正規化し、
+  `C:/...` 形式の絶対パス指定時に Excel COM が「ファイルにアクセス
+  できません」で失敗する問題を修正(exportList/exportSingle/
+  exportSingleBulk と bridge.validateRun のパス解釈を統一)
+- bridge run() は出力未達の地物がある場合に上位応答 `ok:false` を返し、
+  `results`/`messages`/`executed_count`/`failed_count` で詳細を返す
+  ように修正。従来は同名ブック開放済み等で出力できなくても上位が
+  `ok:true` になり AI/自動制御が失敗を見落とす可能性があった
+
 ## 1.10.1
 
 - plugins.qgis.org 再アップロード用バージョンバンプ(同一バージョン番号はサイト側で重複不可のため)。内容は 1.10.0 のスキャン対応修正と同一

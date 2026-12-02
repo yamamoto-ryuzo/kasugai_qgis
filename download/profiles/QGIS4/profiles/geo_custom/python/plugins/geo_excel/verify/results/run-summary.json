@@ -1,8 +1,9 @@
 {
-  "ts": "2026-11-15T22:33:28+09:00",
+  "ts": "2026-12-01T21:52:10+09:00",
   "catalog_methods": [
     "applyDefaults",
     "checkExcel",
+    "fieldMapping",
     "layerVariables",
     "listScripts",
     "openSettings",
@@ -11,6 +12,7 @@
     "setLayerVariables",
     "setSettings",
     "settings",
-    "status"
+    "status",
+    "validateRun"
   ]
 }

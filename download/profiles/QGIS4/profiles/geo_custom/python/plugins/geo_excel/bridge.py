@@ -126,7 +126,9 @@ class GeoExcelBridge:
                 "帳票スクリプトを実行する。scriptは list|single|bulk|"
                 "ファイル名|index。singleは選択地物または feature_id 指定。"
                 "confirm=True で上書き/続行確認にOk応答(既定False=中断)。"
-                "Excel起動・生成中はGUIスレッドをブロックする。",
+                "Excel起動・生成中はGUIスレッドをブロックする。"
+                "出力未達の地物がある場合は ok:false にし、詳細を results/"
+                "messages/executed_count/failed_count に返す。",
             "example": {"method": "run", "args": ["list", None, True]},
         },
         "status": {
@@ -377,23 +379,40 @@ class GeoExcelBridge:
                     r = self._plugin._exec_script(entry["file"],
                                                   layer.id(), fid)
                     ns = r.get("ns") or {}
+                    script_ok = bool(r.get("ok"))
+                    executed = bool(ns.get("excel_result"))
                     results.append({
                         "fid": fid,
-                        "ok": bool(r.get("ok")),
+                        "ok": script_ok and executed,
+                        "script_ok": script_ok,
                         "error": r.get("error"),
-                        "executed": bool(ns.get("excel_result")),
+                        "executed": executed,
                         "output": (ns.get("output_path")
                                    or ns.get("output_path_fixed")),
                     })
             finally:
                 msgs()
-        return self._ok({
+        failed = [r for r in results if not r.get("ok")]
+        executed_count = sum(1 for r in results if r.get("executed"))
+        payload = {
             "script": entry["id"],
             "layer": layer.name(),
             "layer_id": layer.id(),
             "results": results,
             "messages": dlg.messages,
-        })
+            "executed": bool(results) and not failed,
+            "executed_count": executed_count,
+            "failed_count": len(failed),
+        }
+        if failed:
+            errors = [str(r.get("error")) for r in failed if r.get("error")]
+            if not errors:
+                errors = [str(m.get("text")) for m in dlg.messages
+                          if m.get("level") == "critical" and m.get("text")]
+            payload["error"] = (errors[0] if errors
+                                else "report export did not complete")
+            return json.dumps({"ok": False, **payload}, ensure_ascii=False)
+        return self._ok(payload)
 
     # ---------- ドライラン検証・フィールドマッピング ----------
 
@@ -444,7 +463,7 @@ class GeoExcelBridge:
         """帳票スクリプトと同じ規則でパスを正規化する(相対=プロジェクトdir)。"""
         p = str(value)
         if os.path.isabs(p):
-            return p.replace("\\\\\\\\", "\\\\")
+            return os.path.normpath(p.replace("\\\\\\\\", "\\\\"))
         base = os.path.dirname(str(QgsProject.instance().fileName()))
         return os.path.abspath(os.path.join(base, p))
 

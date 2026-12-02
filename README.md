@@ -16,6 +16,7 @@ QGIS / QField 起動用ランチャー（Rust + AXUM）。v2.0.0 からは Web U
 - クラウドドライブ自動割り当て（`drive_mappings`）
 - ローカル自動同期（`local_sync`）
 - NSIS ベースの自動更新
+- QGIS プラグインリポジトリから配布 `profiles/` 内プラグインを自動更新（Web UI で手動確認・結果表示も可能）
 - 外部連携可能な AXUM HTTP API（URI 位置引数つき起動でヘッドレス動作）
 
 詳細は [ドキュメント](https://yamamoto-ryuzo.github.io/kasugai_qgis/docs/) を参照してください。

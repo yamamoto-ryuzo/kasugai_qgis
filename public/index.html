@@ -72,6 +72,8 @@
     .browse-row { display: flex; gap: 6px; align-items: center; }
     .browse-row input, .browse-row select { flex: 1; }
     .browse-row .browse-btn { padding: 6px 12px; white-space: nowrap; width: auto; }
+    #plugin-sync-result { display: none; margin-top: 8px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; font-size: 0.9em; white-space: pre-wrap; }
+    #plugin-sync-result.active { display: block; }
   </style>
 </head>
 <body>
@@ -199,6 +201,14 @@
     <div class="row">
       <button id="check-update" data-i18n="btn_check_update" data-i18n-title="tip_btn_check_update">更新を確認</button>
     </div>
+
+    <label data-i18n="label_plugin_repo_sync" data-i18n-title="tip_plugin_repo_sync">配布プラグインの更新</label>
+    <p style="font-size: small; color: #64748b;" data-i18n="note_plugin_repo_sync" data-i18n-title="tip_plugin_repo_sync">QGIS プラグインリポジトリの新しい安定版を確認し、配布プロファイル内のプラグインを更新します。ユーザープロファイルへの反映は次回起動時、またはプロファイル初期化で行われます。</p>
+    <div class="row">
+      <button id="sync-profile-plugins" data-i18n="btn_sync_profile_plugins" data-i18n-title="tip_btn_sync_profile_plugins">プラグイン更新を確認</button>
+    </div>
+    <p id="plugin-sync-last" style="font-size: small; color: #64748b;"></p>
+    <div id="plugin-sync-result"></div>
   </div>
 
   <div id="status"></div>
@@ -838,6 +848,83 @@
       }
     }
 
+    let latestPluginSyncResult = null;
+    let latestPluginSyncFinishedEpoch = 0;
+
+    function formatEpochSeconds(sec) {
+      if (!sec) return '';
+      try {
+        return new Date(sec * 1000).toLocaleString();
+      } catch (e) {
+        return new Date(sec * 1000).toISOString();
+      }
+    }
+
+    function renderPluginSyncLast() {
+      $('plugin-sync-last').textContent = latestPluginSyncFinishedEpoch
+        ? t('plugin_sync_last_check', { time: formatEpochSeconds(latestPluginSyncFinishedEpoch) })
+        : t('plugin_sync_never_checked');
+    }
+
+    function renderPluginSyncResult(res) {
+      const updated = res.updated || [];
+      const errors = res.errors || [];
+      const lines = [t('plugin_sync_summary', {
+        checked: res.checked_plugins || 0,
+        updated: updated.length,
+        errors: errors.length
+      })];
+      updated.forEach(u => {
+        lines.push(t('plugin_sync_update_line', {
+          package: u.package,
+          from: u.installed_version,
+          to: u.repository_version
+        }));
+      });
+      errors.forEach(e => {
+        lines.push(t('plugin_sync_error_line', { msg: e }));
+      });
+      const box = $('plugin-sync-result');
+      box.textContent = lines.join('\n');
+      box.classList.add('active');
+      return lines[0];
+    }
+
+    async function loadPluginRepoSyncState() {
+      try {
+        const res = await api('GET', '/api/plugin-repo-sync');
+        const report = res.last_report;
+        latestPluginSyncFinishedEpoch = (report && report.finished_epoch) || res.last_check_epoch || 0;
+        renderPluginSyncLast();
+        if (report && (report.checked_plugins || (report.updated || []).length || (report.errors || []).length)) {
+          latestPluginSyncResult = report;
+          renderPluginSyncResult(report);
+        }
+      } catch (e) {
+        // 状態表示だけなので、取得失敗時は黙って未表示のままにする
+      }
+    }
+
+    async function syncProfilePlugins() {
+      const btn = $('sync-profile-plugins');
+      btn.disabled = true;
+      $('plugin-sync-result').classList.remove('active');
+      status(t('plugin_sync_running'), '');
+      try {
+        const res = await api('POST', '/api/plugin-repo-sync');
+        if (!res.ok && res.message) throw new Error(res.message);
+        latestPluginSyncResult = res;
+        latestPluginSyncFinishedEpoch = res.finished_epoch || Math.floor(Date.now() / 1000);
+        renderPluginSyncLast();
+        const summary = renderPluginSyncResult(res);
+        status(summary, res.ok ? 'ok' : 'err');
+      } catch (e) {
+        status(t('plugin_sync_failed', { msg: e.message }), 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     async function savePort() {
       try {
         const s = { ...currentSettings };
@@ -891,6 +978,7 @@
     $('reload-raw').addEventListener('click', loadRawSettings);
     $('reset').addEventListener('click', resetProfiles);
     $('check-update').addEventListener('click', () => checkUpdate(false));
+    $('sync-profile-plugins').addEventListener('click', syncProfilePlugins);
     $('update-apply').addEventListener('click', applyUpdate);
     $('update-dismiss').addEventListener('click', hideUpdateBanner);
     $('save-port').addEventListener('click', savePort);
@@ -918,6 +1006,10 @@
       if (latestUpdate && $('update-banner').classList.contains('active')) {
         showUpdateBanner(latestUpdate);
       }
+      if (latestPluginSyncResult) {
+        renderPluginSyncResult(latestPluginSyncResult);
+      }
+      renderPluginSyncLast();
     };
 
     (async () => {
@@ -942,6 +1034,7 @@
             if (langSel) langSel.value = currentLang;
             await reloadAll();
             loadProcesses();
+            loadPluginRepoSyncState();
             break;
           } catch (e) {
             if (i === 29) throw e;

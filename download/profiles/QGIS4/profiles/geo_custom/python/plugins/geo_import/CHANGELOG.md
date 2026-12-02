@@ -1,3 +1,12 @@
+2.10.19 カスタムサーバー永続化形式の不整合を修正
+- bridge addServer が custom_servers へ type なしの {"url": ...} を保存し、
+  settings load 側が url+type 必須として捨てるため reload 後にカスタム
+  サーバーが失われる不具合を修正(ISSUE-8 / GitHub Issue #23)
+- addServer は GUI 追加経路と同じく CKAN/LOCAL type を付与し、
+  local:// file:// ローカルフォルダ指定は正規化して保存
+- settings load は type 欠損の既存データも type 推定して復元し、
+  後方互換を確保
+
 2.10.18 再アップロード用バージョンバンプ
 - plugins.qgis.org では同一バージョン番号の再登録が不可のためパッチバンプ。内容は 2.10.17 のスキャン対応修正と同一
 

@@ -172,5 +172,17 @@
   "status_kill_fail": "Échec de l'arrêt du processus : {msg}",
   "elapsed_sec": "{n} s",
   "elapsed_min": "{n} min",
-  "elapsed_hour": "{n} h"
+  "elapsed_hour": "{n} h",
+  "label_plugin_repo_sync": "Mises à jour des plugins distribués",
+  "tip_plugin_repo_sync": "Vérifie le dépôt de plugins QGIS et met à jour les plugins inclus dans le profil de distribution",
+  "note_plugin_repo_sync": "Vérifie les nouvelles versions stables dans le dépôt de plugins QGIS et met à jour les plugins du profil de distribution. Ils sont appliqués aux profils utilisateur au prochain démarrage du lanceur ou lors de la réinitialisation du profil.",
+  "btn_sync_profile_plugins": "Vérifier les mises à jour des plugins",
+  "tip_btn_sync_profile_plugins": "Force maintenant la vérification du dépôt de plugins QGIS et met à jour les plugins inclus si de nouvelles versions stables sont disponibles",
+  "plugin_sync_running": "Vérification du dépôt de plugins QGIS…",
+  "plugin_sync_summary": "Vérification des plugins terminée : {updated} mis à jour, {errors} en échec ({checked} vérifiés)",
+  "plugin_sync_update_line": "{package} : {from} → {to}",
+  "plugin_sync_error_line": "Erreur : {msg}",
+  "plugin_sync_failed": "Échec de la vérification des mises à jour des plugins : {msg}",
+  "plugin_sync_last_check": "Dernière vérification : {time}",
+  "plugin_sync_never_checked": "Aucune vérification du dépôt de plugins n’est encore enregistrée."
 }

@@ -47,6 +47,12 @@ OUTPUT_PATH_VARIABLE = "xlsout_output_path_variable"
 DEFAULT_CRS = 30167  # 7系
 
 
+def normalize_excel_path(path):
+    if not path:
+        return path
+    return os.path.normpath(str(path))
+
+
 def get_layer_variable(layer_context_name: str, layer: QgsVectorLayer, quiet: bool = False):
     """
     レイヤ変数を取得
@@ -1017,6 +1023,7 @@ while True:
             path_ = get_exp_variable_for_feature(output_path_fixed_exp, f)
             # 絶対パスの場合、先頭が\\\\では認識しないため、\\に変換する
             path_ = path_.replace("\\\\\\\\", "\\\\")
+            path_ = normalize_excel_path(path_)
             if os.path.isdir(path_) == False:
                 iface.messageBar().pushCritical("ERROR", QCoreApplication.translate("geo_excel", "Output folder\n {0} \ndoes not exist.").format(path_))
                 flg_check_output_folder = False
@@ -1030,6 +1037,7 @@ while True:
 
         # 絶対パスの場合、先頭が\\\\では認識しないため、\\に変換する
         path_ = path_.replace("\\\\\\\\", "\\\\")
+        path_ = normalize_excel_path(path_)
         if not os.path.isdir(path_):
             iface.messageBar().pushCritical("ERROR", QCoreApplication.translate("geo_excel", "Output folder\n {0} \ndoes not exist.").format(path_))
             break
@@ -1076,15 +1084,18 @@ while True:
         # テンプレート、出力先を取得する
         template_path = get_variable_for_feature(feature, raw, exp, TEMPLATE_PATH)
         template_path = template_path.replace("\\\\\\\\", "\\\\")
+        template_path = normalize_excel_path(template_path)
         if output_path_fixed_for_all:
             output_path_fixed = output_path_fixed_for_all
         else:
             output_path_fixed = get_variable_for_feature(feature, raw, exp, OUTPUT_PATH_FIXED)
             output_path_fixed = output_path_fixed.replace("\\\\\\\\", "\\\\")
+            output_path_fixed = normalize_excel_path(output_path_fixed)
 
         # フォルダ存在チェックは実行済み
         output_path_variable = get_variable_for_feature(feature, raw, exp, OUTPUT_PATH_VARIABLE)
-        output_path = os.path.join(output_path_fixed, output_path_variable)
+        output_path = normalize_excel_path(
+            os.path.join(output_path_fixed, output_path_variable))
 
         # Excelブックを作成、保存する
         if output_single_report(excel_app, template_path, feature, output_path, dpi, progress) == False:

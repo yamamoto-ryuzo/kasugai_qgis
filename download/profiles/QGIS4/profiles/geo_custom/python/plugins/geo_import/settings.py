@@ -6,6 +6,38 @@ import os
 from qgis.core import QgsMessageLog, Qgis
 
 
+def local_server_path(url):
+    if not isinstance(url, str) or not url:
+        return None
+    if url.startswith('local://'):
+        return url[len('local://'):]
+    if url.startswith('file://'):
+        from urllib.parse import urlparse
+        parsed = urlparse(url)
+        try:
+            from urllib.request import url2pathname
+            path = url2pathname(parsed.path)
+            if parsed.netloc:
+                return os.path.abspath('//' + parsed.netloc + path)
+            if path.startswith('/') and len(path) > 2 and path[2] == ':':
+                path = path.lstrip('/')
+            return os.path.abspath(path)
+        except Exception:
+            return os.path.abspath(os.path.join(parsed.netloc, parsed.path))
+    if os.path.isdir(url):
+        return url
+    return None
+
+
+def normalize_custom_server_url(url):
+    path = local_server_path(url)
+    return os.path.abspath(path) if path else url
+
+
+def infer_custom_server_type(url):
+    return 'LOCAL' if local_server_path(url) else 'CKAN'
+
+
 class Settings:
 
     # 疎通チェック結果キャッシュの有効期間(秒)
@@ -92,10 +124,23 @@ class Settings:
                     loaded_custom = data.get('custom_servers', {})
                     new_custom = {}
                     for name, val in loaded_custom.items():
-                        if isinstance(val, dict) and 'url' in val and 'type' in val:
-                            new_custom[name] = val
+                        if isinstance(val, dict) and 'url' in val:
+                            url = normalize_custom_server_url(val.get('url'))
+                            if not url:
+                                continue
+                            new_custom[name] = {
+                                'url': url,
+                                'type': (val.get('type')
+                                         or infer_custom_server_type(url)),
+                            }
                         elif isinstance(val, str):
-                            new_custom[name] = {'url': val, 'type': 'CKAN'}
+                            url = normalize_custom_server_url(val)
+                            if not url:
+                                continue
+                            new_custom[name] = {
+                                'url': url,
+                                'type': infer_custom_server_type(url),
+                            }
                         else:
                             # 不正な形式はスキップ
                             continue

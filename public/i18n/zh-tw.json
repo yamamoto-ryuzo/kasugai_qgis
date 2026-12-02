@@ -172,5 +172,17 @@
   "status_kill_fail": "結束處理程序失敗: {msg}",
   "elapsed_sec": "{n}秒",
   "elapsed_min": "{n}分鐘",
-  "elapsed_hour": "{n}小時"
+  "elapsed_hour": "{n}小時",
+  "label_plugin_repo_sync": "散佈外掛更新",
+  "tip_plugin_repo_sync": "檢查 QGIS 外掛程式庫並更新散佈設定檔內建的外掛",
+  "note_plugin_repo_sync": "檢查 QGIS 外掛程式庫中較新的穩定版本，並更新散佈設定檔中的外掛。這些外掛會在下次啟動器啟動時或透過重設設定檔套用到使用者設定檔。",
+  "btn_sync_profile_plugins": "檢查外掛更新",
+  "tip_btn_sync_profile_plugins": "立即強制檢查 QGIS 外掛程式庫，如有較新的穩定版本則更新內建外掛",
+  "plugin_sync_running": "正在檢查 QGIS 外掛程式庫…",
+  "plugin_sync_summary": "外掛檢查完成：已更新 {updated} 個，失敗 {errors} 個（共檢查 {checked} 個）",
+  "plugin_sync_update_line": "{package}: {from} → {to}",
+  "plugin_sync_error_line": "錯誤：{msg}",
+  "plugin_sync_failed": "外掛更新檢查失敗：{msg}",
+  "plugin_sync_last_check": "上次檢查：{time}",
+  "plugin_sync_never_checked": "尚未記錄外掛程式庫檢查。"
 }

@@ -1,7 +1,7 @@
 {
   "component": "geo_driver",
   "component_type": "qgis_plugin",
-  "version": "0.16.2",
+  "version": "1.0.6",
   "driver": {
     "type": "qgis_live_harness",
     "detect": "GET http://127.0.0.1:<http_port>/api/health",
@@ -10,13 +10,13 @@
     "control": "POST /api/cmd Bearer <live_dir token>",
     "detected_from": "scripts/qgis-session.mjs, live_driver.py"
   },
-  "updated": "2026-11-16T02:12:07+09:00",
+  "updated": "2026-12-01T22:31:12+09:00",
   "features": [
     {
       "id": "entry_point.__init__.py:classFactory",
       "kind": "entry_point",
       "name": "classFactory",
-      "source": "__init__.py:786",
+      "source": "__init__.py:938",
       "signature": "classFactory(iface)",
       "summary": "",
       "needs_runtime": true,
@@ -27,14 +27,14 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "classFactory→プラグインロード済"
     },
     {
       "id": "action.GeoDriverPlugin.initGui",
       "kind": "action",
       "name": "initGui",
-      "source": "__init__.py:239",
+      "source": "__init__.py:384",
       "signature": "initGui()",
       "summary": "",
       "needs_runtime": true,
@@ -45,14 +45,14 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "action.GeoDriverPlugin.unload",
       "kind": "action",
       "name": "unload",
-      "source": "__init__.py:685",
+      "source": "__init__.py:837",
       "signature": "unload()",
       "summary": "",
       "needs_runtime": true,
@@ -63,14 +63,14 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "action._GenericBridge.openDialog",
       "kind": "action",
       "name": "openDialog",
-      "source": "live_driver.py:260",
+      "source": "live_driver.py:424",
       "signature": "openDialog()",
       "summary": "dialog/dlg/dockwidget属性のウィジェットを表示する。",
       "needs_runtime": true,
@@ -80,15 +80,15 @@
         "standalone": "",
         "integrated": "bridge_call/generic trigger→実在確認"
       },
-      "last_result": "pass",
+      "last_result": "removed",
       "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "属性/シンボル実在確認(pyeval)"
+      "note": "属性/シンボル実在確認(pyeval) / removed in current source"
     },
     {
       "id": "action._GenericBridge.run",
       "kind": "action",
       "name": "run",
-      "source": "live_driver.py:252",
+      "source": "live_driver.py:416",
       "signature": "run()",
       "summary": "plugin.run()を非同期で実行する。",
       "needs_runtime": true,
@@ -99,14 +99,14 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "dialog.AiPanel",
       "kind": "dialog",
       "name": "AiPanel",
-      "source": "ai_panel.py:166",
+      "source": "ai_panel.py:170",
       "signature": "AiPanel",
       "summary": "",
       "needs_runtime": true,
@@ -117,14 +117,14 @@
         "integrated": "openDialog→screenshot→closeDialog"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "dialog._InstructionsDialog",
       "kind": "dialog",
       "name": "_InstructionsDialog",
-      "source": "ai_panel.py:2005",
+      "source": "ai_panel.py:2227",
       "signature": "_InstructionsDialog",
       "summary": "指示書(agents|skills の *.md)の作成・編集・削除ダイアログ。",
       "needs_runtime": true,
@@ -135,14 +135,14 @@
         "integrated": "openDialog→screenshot→closeDialog"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "dialog._McpDialog",
       "kind": "dialog",
       "name": "_McpDialog",
-      "source": "ai_panel.py:1897",
+      "source": "ai_panel.py:2119",
       "signature": "_McpDialog",
       "summary": "外部MCPサーバ設定(~/.qgis-live/mcp_servers.json)の編集。",
       "needs_runtime": true,
@@ -153,14 +153,14 @@
         "integrated": "openDialog→screenshot→closeDialog"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.AiPanel._on_agent_activated",
       "kind": "ui_control",
       "name": "_on_agent_activated",
-      "source": "ai_panel.py:574",
+      "source": "ai_panel.py:650",
       "signature": "_on_agent_activated(_idx)",
       "summary": "",
       "needs_runtime": true,
@@ -171,14 +171,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.AiPanel._on_agent_changed",
       "kind": "ui_control",
       "name": "_on_agent_changed",
-      "source": "ai_panel.py:691",
+      "source": "ai_panel.py:767",
       "signature": "_on_agent_changed(aid)",
       "summary": "AIの ai_select_agent で選択中エージェントが切替わった。",
       "needs_runtime": true,
@@ -189,14 +189,32 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "ui.AiPanel._on_cli_done",
+      "kind": "ui_control",
+      "name": "_on_cli_done",
+      "source": "ai_panel.py:1009",
+      "signature": "_on_cli_done(agent, path, error)",
+      "summary": "CLIインストール完了(GUIスレッド)。検出行を更新する。",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [],
+      "verify": {
+        "standalone": "",
+        "integrated": "親dialog/panel経由で操作・状態assert"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.AiPanel._on_confirm",
       "kind": "ui_control",
       "name": "_on_confirm",
-      "source": "ai_panel.py:1884",
+      "source": "ai_panel.py:2106",
       "signature": "_on_confirm(name, args_text)",
       "summary": "確認ダイアログを出す(GUIスレッド)。",
       "needs_runtime": true,
@@ -207,14 +225,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.AiPanel._on_destroyed",
       "kind": "ui_control",
       "name": "_on_destroyed",
-      "source": "ai_panel.py:1318",
+      "source": "ai_panel.py:1540",
       "signature": "_on_destroyed()",
       "summary": "",
       "needs_runtime": true,
@@ -225,14 +243,32 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "ui.AiPanel._on_endpoint_changed",
+      "kind": "ui_control",
+      "name": "_on_endpoint_changed",
+      "source": "ai_panel.py:960",
+      "signature": "_on_endpoint_changed(_text)",
+      "summary": "カスタムACP選択中はコマンド欄の変更を即検証へ反映する。",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [],
+      "verify": {
+        "standalone": "",
+        "integrated": "親dialog/panel経由で操作・状態assert"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.AiPanel._on_model_activated",
       "kind": "ui_control",
       "name": "_on_model_activated",
-      "source": "ai_panel.py:927",
+      "source": "ai_panel.py:1149",
       "signature": "_on_model_activated(idx)",
       "summary": "項目選択時、line editには装飾無しのIDだけを残す。",
       "needs_runtime": true,
@@ -243,14 +279,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.AiPanel._on_model_text_changed",
       "kind": "ui_control",
       "name": "_on_model_text_changed",
-      "source": "ai_panel.py:933",
+      "source": "ai_panel.py:1155",
       "signature": "_on_model_text_changed(_text)",
       "summary": "",
       "needs_runtime": true,
@@ -261,14 +297,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.AiPanel._on_models",
       "kind": "ui_control",
       "name": "_on_models",
-      "source": "ai_panel.py:1360",
+      "source": "ai_panel.py:1582",
       "signature": "_on_models(infos, error)",
       "summary": "",
       "needs_runtime": true,
@@ -279,14 +315,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.AiPanel._on_pasted_images",
       "kind": "ui_control",
       "name": "_on_pasted_images",
-      "source": "ai_panel.py:1130",
+      "source": "ai_panel.py:1352",
       "signature": "_on_pasted_images(sources)",
       "summary": "",
       "needs_runtime": true,
@@ -297,14 +333,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.AiPanel._on_prompt_activated",
       "kind": "ui_control",
       "name": "_on_prompt_activated",
-      "source": "ai_panel.py:634",
+      "source": "ai_panel.py:710",
       "signature": "_on_prompt_activated(idx)",
       "summary": "おすすめプロンプト選択 → 本文を入力欄へ挿入する。",
       "needs_runtime": true,
@@ -315,14 +351,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.AiPanel._on_provider_changed",
       "kind": "ui_control",
       "name": "_on_provider_changed",
-      "source": "ai_panel.py:851",
+      "source": "ai_panel.py:1073",
       "signature": "_on_provider_changed(_idx)",
       "summary": "切替前のプロバイダの入力値を保存し、新プロバイダの値を読み込む。",
       "needs_runtime": true,
@@ -333,14 +369,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.AiPanel._on_settings_toggled",
       "kind": "ui_control",
       "name": "_on_settings_toggled",
-      "source": "ai_panel.py:547",
+      "source": "ai_panel.py:623",
       "signature": "_on_settings_toggled(on)",
       "summary": "",
       "needs_runtime": true,
@@ -351,14 +387,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.AiPanel._on_signin",
       "kind": "ui_control",
       "name": "_on_signin",
-      "source": "ai_panel.py:1436",
+      "source": "ai_panel.py:1658",
       "signature": "_on_signin(pid, token)",
       "summary": "デバイスフロー完了(GUIスレッド)。トークンをキー欄へ保存。",
       "needs_runtime": true,
@@ -369,14 +405,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.GeoDriverPlugin._on_toggle",
       "kind": "ui_control",
       "name": "_on_toggle",
-      "source": "__init__.py:577",
+      "source": "__init__.py:728",
       "signature": "_on_toggle(checked)",
       "summary": "",
       "needs_runtime": true,
@@ -387,15 +423,33 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "ui.LiveDriver._on_initialization_completed",
+      "kind": "ui_control",
+      "name": "_on_initialization_completed",
+      "source": "live_driver.py:524",
+      "signature": "_on_initialization_completed()",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [],
+      "verify": {
+        "standalone": "",
+        "integrated": "親dialog/panel経由で操作・状態assert"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "bridge.applyScaleWidth",
       "kind": "bridge_method",
       "name": "applyScaleWidth",
-      "source": "bridge.py:316",
-      "signature": "applyScaleWidth(layer_id=…, category=…, scale=…, mode=…, profile=…, dry=…)",
+      "source": "bridge.py:326",
+      "signature": "applyScaleWidth(layer_id=None, category=None, scale=None, mode='mm', profile=None, dry=False)",
       "summary": "レイヤのレンダラに標準線幅を適用する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -407,15 +461,57 @@
         "standalone": "",
         "integrated": "bridge_call applyScaleWidth(dry=True) → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
+    },
+    {
+      "id": "bridge.auditLog",
+      "kind": "bridge_method",
+      "name": "auditLog",
+      "source": "bridge.py:427",
+      "signature": "auditLog(n=50, filter=None)",
+      "summary": "監査ログの直近n件を新しい順に返す。",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "bridge_call method → 応答構造と副作用assert"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
+    },
+    {
+      "id": "bridge.auditSettings",
+      "kind": "bridge_method",
+      "name": "auditSettings",
+      "source": "bridge.py:443",
+      "signature": "auditSettings(enabled=None, max_bytes=None, max_files=None)",
+      "summary": "監査ログの設定を取得/変更する(QSettings永続化)。",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "bridge_call method → 応答構造と副作用assert"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.deployMode",
       "kind": "bridge_method",
       "name": "deployMode",
-      "source": "bridge.py:179",
+      "source": "bridge.py:189",
       "signature": "deployMode()",
       "summary": "deployモード(dev/use)と各プラグイン配置形態を返す(読取専用)。",
       "needs_runtime": true,
@@ -428,16 +524,16 @@
         "standalone": "",
         "integrated": "bridge_call deployMode → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.hotReload",
       "kind": "bridge_method",
       "name": "hotReload",
-      "source": "bridge.py:371",
-      "signature": "hotReload(plugin_ids=…)",
+      "source": "bridge.py:381",
+      "signature": "hotReload(plugin_ids=None)",
       "summary": "開発中プラグインを再読込する(省略時=全対象、driverは最後)。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -449,15 +545,15 @@
         "standalone": "",
         "integrated": "bridge_call hotReload → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.layerOrgProfiles",
       "kind": "bridge_method",
       "name": "layerOrgProfiles",
-      "source": "bridge.py:198",
+      "source": "bridge.py:208",
       "signature": "layerOrgProfiles()",
       "summary": "利用可能なレイヤ整理プロファイル一覧とアクティブを返す。",
       "needs_runtime": true,
@@ -471,15 +567,15 @@
         "integrated": "bridge_call layerOrgProfiles → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.layerOrgRules",
       "kind": "bridge_method",
       "name": "layerOrgRules",
-      "source": "bridge.py:208",
-      "signature": "layerOrgRules(profile=…)",
+      "source": "bridge.py:218",
+      "signature": "layerOrgRules(profile=None)",
       "summary": "プロファイルのルール一覧を返す(省略時=アクティブ)。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -492,14 +588,14 @@
         "integrated": "bridge_call layerOrgRules → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.listDevPlugins",
       "kind": "bridge_method",
       "name": "listDevPlugins",
-      "source": "bridge.py:361",
+      "source": "bridge.py:371",
       "signature": "listDevPlugins()",
       "summary": "ホットリロード対象(開発モード配置のプラグインID)を返す。",
       "needs_runtime": true,
@@ -513,14 +609,14 @@
         "integrated": "bridge_call listDevPlugins → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.openAiPanel",
       "kind": "bridge_method",
       "name": "openAiPanel",
-      "source": "bridge.py:342",
+      "source": "bridge.py:352",
       "signature": "openAiPanel()",
       "summary": "AIアシスタントパネルを開く。",
       "needs_runtime": true,
@@ -533,15 +629,15 @@
         "standalone": "",
         "integrated": "bridge_call openAiPanel → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.openConnInfo",
       "kind": "bridge_method",
       "name": "openConnInfo",
-      "source": "bridge.py:350",
+      "source": "bridge.py:360",
       "signature": "openConnInfo()",
       "summary": "接続情報ダイアログを開く。",
       "needs_runtime": true,
@@ -554,15 +650,15 @@
         "standalone": "",
         "integrated": "bridge_call openConnInfo → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.openDeployMode",
       "kind": "bridge_method",
       "name": "openDeployMode",
-      "source": "bridge.py:355",
+      "source": "bridge.py:365",
       "signature": "openDeployMode()",
       "summary": "Deploy Mode切替ダイアログを開く(切替はUI操作のみ)。",
       "needs_runtime": true,
@@ -575,16 +671,16 @@
         "standalone": "",
         "integrated": "bridge_call openDeployMode → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.organizeLayers",
       "kind": "bridge_method",
       "name": "organizeLayers",
-      "source": "bridge.py:228",
-      "signature": "organizeLayers(profile=…, dry=…)",
+      "source": "bridge.py:238",
+      "signature": "organizeLayers(profile=None, dry=False)",
       "summary": "プロジェクト内の全レイヤをプロファイルのルールで再配置する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -597,15 +693,15 @@
         "integrated": "bridge_call organizeLayers → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.placeLayer",
       "kind": "bridge_method",
       "name": "placeLayer",
-      "source": "bridge.py:240",
-      "signature": "placeLayer(layer_id=…, ctx=…)",
+      "source": "bridge.py:250",
+      "signature": "placeLayer(layer_id=None, ctx=None)",
       "summary": "単一レイヤを整理ルールへ配置する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -618,8 +714,8 @@
         "integrated": "bridge_call placeLayer → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.pluginInfo",
@@ -639,15 +735,15 @@
         "integrated": "bridge_call pluginInfo → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.remoteControl",
       "kind": "bridge_method",
       "name": "remoteControl",
-      "source": "bridge.py:389",
-      "signature": "remoteControl(enabled=…)",
+      "source": "bridge.py:399",
+      "signature": "remoteControl(enabled=None)",
       "summary": "リモート制御の有効状態を取得/設定する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -659,15 +755,15 @@
         "standalone": "",
         "integrated": "bridge_call remoteControl → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.scaleStyleProfiles",
       "kind": "bridge_method",
       "name": "scaleStyleProfiles",
-      "source": "bridge.py:266",
+      "source": "bridge.py:276",
       "signature": "scaleStyleProfiles()",
       "summary": "利用可能な標準線幅プロファイル一覧とアクティブを返す。",
       "needs_runtime": true,
@@ -681,15 +777,15 @@
         "integrated": "bridge_call scaleStyleProfiles → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.scaleStyleTable",
       "kind": "bridge_method",
       "name": "scaleStyleTable",
-      "source": "bridge.py:276",
-      "signature": "scaleStyleTable(profile=…)",
+      "source": "bridge.py:286",
+      "signature": "scaleStyleTable(profile=None)",
       "summary": "プロファイルの縮尺帯・カテゴリ別線幅テーブルを返す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -702,14 +798,14 @@
         "integrated": "bridge_call scaleStyleTable → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.setLayerOrgProfile",
       "kind": "bridge_method",
       "name": "setLayerOrgProfile",
-      "source": "bridge.py:220",
+      "source": "bridge.py:230",
       "signature": "setLayerOrgProfile(name)",
       "summary": "アクティブな整理プロファイルを切り替える(QSettings永続化)。",
       "needs_runtime": true,
@@ -722,15 +818,15 @@
         "standalone": "",
         "integrated": "bridge_call setLayerOrgProfile → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.setScaleStyleProfile",
       "kind": "bridge_method",
       "name": "setScaleStyleProfile",
-      "source": "bridge.py:288",
+      "source": "bridge.py:298",
       "signature": "setScaleStyleProfile(name)",
       "summary": "アクティブな線幅プロファイルを切り替える(QSettings永続化)。",
       "needs_runtime": true,
@@ -743,15 +839,15 @@
         "standalone": "",
         "integrated": "bridge_call setScaleStyleProfile → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.status",
       "kind": "bridge_method",
       "name": "status",
-      "source": "bridge.py:161",
+      "source": "bridge.py:171",
       "signature": "status()",
       "summary": "ドライバの稼働状態を返す。",
       "needs_runtime": true,
@@ -765,15 +861,15 @@
         "integrated": "bridge_call status → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.suggestScaleWidth",
       "kind": "bridge_method",
       "name": "suggestScaleWidth",
-      "source": "bridge.py:296",
-      "signature": "suggestScaleWidth(layer_id=…, category=…, scale=…, profile=…)",
+      "source": "bridge.py:306",
+      "signature": "suggestScaleWidth(layer_id=None, category=None, scale=None, profile=None)",
       "summary": "レイヤ/カテゴリと縮尺から標準的な線幅を提案する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -786,8 +882,8 @@
         "integrated": "bridge_call suggestScaleWidth → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "registry.ai_client.py:register_extra_tools",
@@ -804,8 +900,26 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "integration.__init__.py:121",
+      "kind": "integration",
+      "name": "subprocess.run",
+      "source": "__init__.py:121",
+      "signature": "subprocess.run(…)",
+      "summary": "外部連携呼出",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [],
+      "verify": {
+        "standalone": "",
+        "integrated": "連携先の実在/生成物を確認"
+      },
+      "last_result": "skip",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
       "id": "integration.__init__.py:59",
@@ -821,62 +935,8 @@
         "standalone": "",
         "integrated": "連携先の実在/生成物を確認"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
-    },
-    {
-      "id": "integration.ai_client.py:2102",
-      "kind": "integration",
-      "name": "HTTPServer",
-      "source": "ai_client.py:2102",
-      "signature": "HTTPServer(…)",
-      "summary": "外部連携呼出",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "連携先の実在/生成物を確認"
-      },
       "last_result": "removed",
-      "last_verified": "2026-11-14T07:09:57+09:00",
-      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
-    },
-    {
-      "id": "integration.ai_client.py:2108",
-      "kind": "integration",
-      "name": "HTTPServer",
-      "source": "ai_client.py:2108",
-      "signature": "HTTPServer(…)",
-      "summary": "外部連携呼出",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "連携先の実在/生成物を確認"
-      },
-      "last_result": "removed",
-      "last_verified": "2026-11-14T07:09:57+09:00",
-      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
-    },
-    {
-      "id": "integration.ai_client.py:2125",
-      "kind": "integration",
-      "name": "webbrowser.open",
-      "source": "ai_client.py:2125",
-      "signature": "webbrowser.open(…)",
-      "summary": "外部連携呼出",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "連携先の実在/生成物を確認"
-      },
-      "last_result": "removed",
-      "last_verified": "2026-11-14T07:09:57+09:00",
+      "last_verified": "2026-12-01T21:45:34+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -894,7 +954,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -912,7 +972,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -930,25 +990,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
-    },
-    {
-      "id": "integration.ai_client.py:2302",
-      "kind": "integration",
-      "name": "subprocess.Popen",
-      "source": "ai_client.py:2302",
-      "signature": "subprocess.Popen(…)",
-      "summary": "外部連携呼出",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "連携先の実在/生成物を確認"
-      },
-      "last_result": "removed",
-      "last_verified": "2026-11-14T07:09:57+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -966,25 +1008,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
-    },
-    {
-      "id": "integration.ai_panel.py:2279",
-      "kind": "integration",
-      "name": "QDesktopServices.openUrl",
-      "source": "ai_panel.py:2279",
-      "signature": "QDesktopServices.openUrl(…)",
-      "summary": "外部連携呼出",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "連携先の実在/生成物を確認"
-      },
-      "last_result": "removed",
-      "last_verified": "2026-11-14T07:09:57+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -1001,15 +1025,15 @@
         "standalone": "",
         "integrated": "連携先の実在/生成物を確認"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
-      "id": "integration.ai_panel.py:492",
+      "id": "integration.ai_panel.py:2515",
       "kind": "integration",
       "name": "QDesktopServices.openUrl",
-      "source": "ai_panel.py:492",
+      "source": "ai_panel.py:2515",
       "signature": "QDesktopServices.openUrl(…)",
       "summary": "外部連携呼出",
       "needs_runtime": true,
@@ -1019,8 +1043,8 @@
         "standalone": "",
         "integrated": "連携先の実在/生成物を確認"
       },
-      "last_result": "removed",
-      "last_verified": "2026-11-14T07:09:57+09:00",
+      "last_result": "skip",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -1037,8 +1061,44 @@
         "standalone": "",
         "integrated": "連携先の実在/生成物を確認"
       },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
+    },
+    {
+      "id": "integration.ai_panel.py:551",
+      "kind": "integration",
+      "name": "QDesktopServices.openUrl",
+      "source": "ai_panel.py:551",
+      "signature": "QDesktopServices.openUrl(…)",
+      "summary": "外部連携呼出",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [],
+      "verify": {
+        "standalone": "",
+        "integrated": "連携先の実在/生成物を確認"
+      },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
+    },
+    {
+      "id": "integration.ai_panel.py:581",
+      "kind": "integration",
+      "name": "QDesktopServices.openUrl",
+      "source": "ai_panel.py:581",
+      "signature": "QDesktopServices.openUrl(…)",
+      "summary": "外部連携呼出",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [],
+      "verify": {
+        "standalone": "",
+        "integrated": "連携先の実在/生成物を確認"
+      },
+      "last_result": "skip",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -1056,7 +1116,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -1074,7 +1134,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -1092,7 +1152,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -1109,8 +1169,8 @@
         "standalone": "",
         "integrated": "連携先の実在/生成物を確認"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -1127,15 +1187,15 @@
         "standalone": "",
         "integrated": "連携先の実在/生成物を確認"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
-      "id": "integration.devin_tasks.py:639",
+      "id": "integration.devin_tasks.py:331",
       "kind": "integration",
       "name": "subprocess.Popen",
-      "source": "devin_tasks.py:639",
+      "source": "devin_tasks.py:331",
       "signature": "subprocess.Popen(…)",
       "summary": "外部連携呼出",
       "needs_runtime": true,
@@ -1145,8 +1205,26 @@
         "standalone": "",
         "integrated": "連携先の実在/生成物を確認"
       },
-      "last_result": "removed",
-      "last_verified": "2026-11-14T07:09:57+09:00",
+      "last_result": "skip",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
+    },
+    {
+      "id": "integration.devin_tasks.py:336",
+      "kind": "integration",
+      "name": "subprocess.Popen",
+      "source": "devin_tasks.py:336",
+      "signature": "subprocess.Popen(…)",
+      "summary": "外部連携呼出",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [],
+      "verify": {
+        "standalone": "",
+        "integrated": "連携先の実在/生成物を確認"
+      },
+      "last_result": "skip",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -1163,8 +1241,44 @@
         "standalone": "",
         "integrated": "連携先の実在/生成物を確認"
       },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
+    },
+    {
+      "id": "integration.devin_tasks.py:704",
+      "kind": "integration",
+      "name": "subprocess.Popen",
+      "source": "devin_tasks.py:704",
+      "signature": "subprocess.Popen(…)",
+      "summary": "外部連携呼出",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [],
+      "verify": {
+        "standalone": "",
+        "integrated": "連携先の実在/生成物を確認"
+      },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
+    },
+    {
+      "id": "integration.devin_tasks.py:938",
+      "kind": "integration",
+      "name": "subprocess.run",
+      "source": "devin_tasks.py:938",
+      "signature": "subprocess.run(…)",
+      "summary": "外部連携呼出",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [],
+      "verify": {
+        "standalone": "",
+        "integrated": "連携先の実在/生成物を確認"
+      },
+      "last_result": "skip",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -1181,8 +1295,26 @@
         "standalone": "",
         "integrated": "連携先の実在/生成物を確認"
       },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
+    },
+    {
+      "id": "integration.mcp_http.py:665",
+      "kind": "integration",
+      "name": "ThreadingHTTPServer",
+      "source": "mcp_http.py:665",
+      "signature": "ThreadingHTTPServer(…)",
+      "summary": "外部連携呼出",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [],
+      "verify": {
+        "standalone": "",
+        "integrated": "連携先の実在/生成物を確認"
+      },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -1200,7 +1332,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -1218,8 +1350,8 @@
         "integrated": "bridge_call 全method→ok/error記録"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "10メソッド到達可能"
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "12メソッド到達可能"
     },
     {
       "id": "ai.catalog",
@@ -1236,8 +1368,8 @@
         "integrated": "describe_plugins→plugins[]にid実在+methods非空"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "describe_plugins: methods=19"
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "describe_plugins: methods=21"
     },
     {
       "id": "ai.pluginInfo",
@@ -1254,8 +1386,29 @@
         "integrated": "bridge_call pluginInfo→メタ一致assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "自己記述あり"
+    },
+    {
+      "id": "logic_fn.__init__.py:classFactory",
+      "kind": "logic_fn",
+      "name": "classFactory",
+      "source": "__init__.py:938",
+      "signature": "classFactory(iface)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "logic_fn.ai_client.py:agents_dir",
@@ -1272,7 +1425,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1290,7 +1443,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1308,7 +1461,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1326,7 +1479,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1334,7 +1487,7 @@
       "kind": "logic_fn",
       "name": "anthropic_messages",
       "source": "ai_client.py:1203",
-      "signature": "anthropic_messages(base, api_key, model, system, messages, tools=…, timeout=…, extra=…)",
+      "signature": "anthropic_messages(base, api_key, model, system, messages, tools=None, timeout=180.0, extra=None)",
       "summary": "POST {base}/v1/messages (非ストリーミング)して応答JSONを返す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1344,7 +1497,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1362,7 +1515,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1380,7 +1533,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1388,7 +1541,7 @@
       "kind": "logic_fn",
       "name": "anthropic_tools",
       "source": "ai_client.py:1164",
-      "signature": "anthropic_tools(allowed=…)",
+      "signature": "anthropic_tools(allowed=None)",
       "summary": "mcp_http.TOOLS + INSTRUCTION_TOOLS + 外部MCPツールを",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1398,7 +1551,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1416,7 +1569,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1434,7 +1587,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1452,7 +1605,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1460,7 +1613,7 @@
       "kind": "logic_fn",
       "name": "chat_completions",
       "source": "ai_client.py:852",
-      "signature": "chat_completions(base, api_key, model, messages, tools=…, timeout=…, extra=…, headers=…)",
+      "signature": "chat_completions(base, api_key, model, messages, tools=None, timeout=180.0, extra=None, headers=None)",
       "summary": "POST {base}/chat/completions (非ストリーミング)して応答JSONを返す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1470,7 +1623,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1478,7 +1631,7 @@
       "kind": "logic_fn",
       "name": "classify_model",
       "source": "ai_client.py:387",
-      "signature": "classify_model(model_id, entry=…)",
+      "signature": "classify_model(model_id, entry=None)",
       "summary": "モデルID(+APIのメタ情報)から種別を推定する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1488,7 +1641,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1506,7 +1659,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1524,7 +1677,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1542,7 +1695,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1560,7 +1713,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1578,7 +1731,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1596,7 +1749,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1614,7 +1767,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1632,7 +1785,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1640,7 +1793,7 @@
       "kind": "logic_fn",
       "name": "gemini_generate",
       "source": "ai_client.py:1110",
-      "signature": "gemini_generate(base, api_key, model, system, contents, tools=…, timeout=…, extra=…)",
+      "signature": "gemini_generate(base, api_key, model, system, contents, tools=None, timeout=180.0, extra=None)",
       "summary": "POST {base}/models/{model}:generateContent して応答JSONを返す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1650,7 +1803,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1668,7 +1821,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1676,7 +1829,7 @@
       "kind": "logic_fn",
       "name": "gemini_tools",
       "source": "ai_client.py:1085",
-      "signature": "gemini_tools(allowed=…)",
+      "signature": "gemini_tools(allowed=None)",
       "summary": "mcp_http.TOOLS + INSTRUCTION_TOOLS + 外部MCPツールを",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1686,7 +1839,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1704,14 +1857,14 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "logic_fn.ai_client.py:get_provider",
       "kind": "logic_fn",
       "name": "get_provider",
-      "source": "ai_client.py:3298",
+      "source": "ai_client.py:3300",
       "signature": "get_provider(provider)",
       "summary": "プロバイダID → プロバイダインスタンス。",
       "needs_runtime": true,
@@ -1722,7 +1875,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1730,7 +1883,7 @@
       "kind": "logic_fn",
       "name": "github_device_code",
       "source": "ai_client.py:776",
-      "signature": "github_device_code(scope=…)",
+      "signature": "github_device_code(scope='read:user')",
       "summary": "OAuthデバイスフローを開始する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1740,7 +1893,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1758,7 +1911,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1776,7 +1929,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1794,7 +1947,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1802,7 +1955,7 @@
       "kind": "logic_fn",
       "name": "image_message_content",
       "source": "ai_client.py:1376",
-      "signature": "image_message_content(path, note=…)",
+      "signature": "image_message_content(path, note=None)",
       "summary": "PNGファイルをOpenAI vision用のcontent配列にする(読めなければNone)。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1812,7 +1965,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1830,7 +1983,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1848,7 +2001,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1866,15 +2019,15 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "logic_fn.ai_client.py:list_model_infos",
       "kind": "logic_fn",
       "name": "list_model_infos",
-      "source": "ai_client.py:3311",
-      "signature": "list_model_infos(provider, base, key, timeout=…)",
+      "source": "ai_client.py:3313",
+      "signature": "list_model_infos(provider, base, key, timeout=30.0)",
       "summary": "モデル一覧をメタ情報付きで返す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1884,15 +2037,15 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "logic_fn.ai_client.py:list_models",
       "kind": "logic_fn",
       "name": "list_models",
-      "source": "ai_client.py:3306",
-      "signature": "list_models(provider, base, key, timeout=…)",
+      "source": "ai_client.py:3308",
+      "signature": "list_models(provider, base, key, timeout=30.0)",
       "summary": "プロバイダのエンドポイントから利用可能なモデルID一覧を返す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -1902,7 +2055,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1920,7 +2073,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1938,7 +2091,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1956,7 +2109,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1974,7 +2127,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -1992,7 +2145,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2000,7 +2153,7 @@
       "kind": "logic_fn",
       "name": "mcp_discover",
       "source": "ai_client.py:2462",
-      "signature": "mcp_discover(timeout=…, on_status=…, is_aborted=…)",
+      "signature": "mcp_discover(timeout=30.0, on_status=None, is_aborted=None)",
       "summary": "設定ファイルの全MCPサーバへ接続しツール一覧を集約する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -2010,7 +2163,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2028,7 +2181,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2046,7 +2199,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2064,7 +2217,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2082,7 +2235,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2100,7 +2253,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2118,7 +2271,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2136,7 +2289,7 @@
         "integrated": "pyeval で属性実在+変換往復確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2144,7 +2297,7 @@
       "kind": "logic_fn",
       "name": "openai_tools",
       "source": "ai_client.py:834",
-      "signature": "openai_tools(allowed=…)",
+      "signature": "openai_tools(allowed=None)",
       "summary": "mcp_http.TOOLS + INSTRUCTION_TOOLS + 外部MCPツールを",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -2154,7 +2307,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2172,7 +2325,7 @@
         "integrated": "pyeval で属性実在+正規化確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2190,7 +2343,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2208,7 +2361,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2226,7 +2379,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2244,7 +2397,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2262,7 +2415,28 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.ai_client.py:register_extra_tools",
+      "kind": "logic_fn",
+      "name": "register_extra_tools",
+      "source": "ai_client.py:2503",
+      "signature": "register_extra_tools(tools, callers)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2280,7 +2454,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2288,7 +2462,7 @@
       "kind": "logic_fn",
       "name": "responses_create",
       "source": "ai_client.py:978",
-      "signature": "responses_create(base, api_key, model, msgs, tools=…, timeout=…, extra=…, headers=…)",
+      "signature": "responses_create(base, api_key, model, msgs, tools=None, timeout=180.0, extra=None, headers=None)",
       "summary": "POST {base}/responses (非ストリーミング)して応答JSONを返す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -2298,7 +2472,7 @@
         "integrated": "pyeval/bridge でQGIS内import確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2316,7 +2490,7 @@
         "integrated": "pyeval で属性実在+変換往復確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2334,7 +2508,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2352,7 +2526,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2370,7 +2544,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2388,7 +2562,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2406,7 +2580,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2424,7 +2598,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2442,7 +2616,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2450,7 +2624,7 @@
       "kind": "logic_fn",
       "name": "system_prompt",
       "source": "ai_client.py:1385",
-      "signature": "system_prompt(plugins=…, agent_text=…, skills=…, agents=…, active_agent=…)",
+      "signature": "system_prompt(plugins=None, agent_text=None, skills=None, agents=None, active_agent=None)",
       "summary": "システムプロンプトを組み立てる。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -2460,7 +2634,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2478,7 +2652,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2496,7 +2670,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2504,7 +2678,7 @@
       "kind": "logic_fn",
       "name": "trim_history",
       "source": "ai_client.py:1279",
-      "signature": "trim_history(history, max_chars=…)",
+      "signature": "trim_history(history, max_chars=MAX_HISTORY_CHARS)",
       "summary": "会話履歴を max_chars 以内にする。古いターンから落とし、",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -2514,7 +2688,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2532,7 +2706,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2550,14 +2724,14 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "logic_fn.ai_panel.py:show_panel",
       "kind": "logic_fn",
       "name": "show_panel",
-      "source": "ai_panel.py:2312",
+      "source": "ai_panel.py:2534",
       "signature": "show_panel(iface, get_driver, panel)",
       "summary": "ドックを(必要なら生成して)表示し、インスタンスを返す。",
       "needs_runtime": true,
@@ -2568,7 +2742,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2586,7 +2760,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2604,7 +2778,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2622,7 +2796,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2640,7 +2814,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2658,7 +2832,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2676,7 +2850,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2694,14 +2868,14 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "logic_fn.devin_tasks.py:abort",
       "kind": "logic_fn",
       "name": "abort",
-      "source": "devin_tasks.py:369",
+      "source": "devin_tasks.py:426",
       "signature": "abort(task_id)",
       "summary": "実行中タスクをkillする。",
       "needs_runtime": false,
@@ -2712,15 +2886,33 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "standalone import+attr実在"
+    },
+    {
+      "id": "logic_fn.devin_tasks.py:cli_status",
+      "kind": "logic_fn",
+      "name": "cli_status",
+      "source": "devin_tasks.py:912",
+      "signature": "cli_status(agent)",
+      "summary": "エージェントCLIの検出状況を返す(パネル依存表示用)。",
+      "needs_runtime": false,
+      "standalone_ok": true,
+      "depends": [],
+      "verify": {
+        "standalone": "import→呼出→戻り値assert",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
       "id": "logic_fn.devin_tasks.py:find_exe",
       "kind": "logic_fn",
       "name": "find_exe",
-      "source": "devin_tasks.py:49",
-      "signature": "find_exe(exe=…)",
+      "source": "devin_tasks.py:102",
+      "signature": "find_exe(exe=None)",
       "summary": "devin.exe のパスを解決する。見つからなければ None。",
       "needs_runtime": false,
       "standalone_ok": true,
@@ -2730,15 +2922,33 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "standalone import+attr実在"
+    },
+    {
+      "id": "logic_fn.devin_tasks.py:install_cli",
+      "kind": "logic_fn",
+      "name": "install_cli",
+      "source": "devin_tasks.py:950",
+      "signature": "install_cli(agent, log=None)",
+      "summary": "エージェントCLIを公式手順でインストールする。",
+      "needs_runtime": false,
+      "standalone_ok": true,
+      "depends": [],
+      "verify": {
+        "standalone": "import→呼出→戻り値assert",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
       "id": "logic_fn.devin_tasks.py:result",
       "kind": "logic_fn",
       "name": "result",
-      "source": "devin_tasks.py:359",
-      "signature": "result(task_id, tail=…)",
+      "source": "devin_tasks.py:416",
+      "signature": "result(task_id, tail=20000)",
       "summary": "タスクの出力(ログ末尾)を返す。",
       "needs_runtime": false,
       "standalone_ok": true,
@@ -2748,15 +2958,15 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
       "id": "logic_fn.devin_tasks.py:run",
       "kind": "logic_fn",
       "name": "run",
-      "source": "devin_tasks.py:198",
-      "signature": "run(prompt, cwd=…, session_id=…, model=…, permission_mode=…, exe=…, live_dir=…, engine=…, agent=…)",
+      "source": "devin_tasks.py:255",
+      "signature": "run(prompt, cwd=None, session_id=None, model=None, permission_mode='dangerous', exe=None, live_dir=None, engine='auto', agent='devin')",
       "summary": "エージェントCLIセッションを非同期起動し、タスク情報を返す。",
       "needs_runtime": false,
       "standalone_ok": true,
@@ -2766,15 +2976,15 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
       "id": "logic_fn.devin_tasks.py:status",
       "kind": "logic_fn",
       "name": "status",
-      "source": "devin_tasks.py:346",
-      "signature": "status(task_id=…, tail=…)",
+      "source": "devin_tasks.py:403",
+      "signature": "status(task_id=None, tail=2000)",
       "summary": "タスク状態を返す。task_id省略時は全タスク一覧。",
       "needs_runtime": false,
       "standalone_ok": true,
@@ -2784,7 +2994,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -2792,7 +3002,7 @@
       "kind": "logic_fn",
       "name": "geo_suite_toolbar",
       "source": "geo_toolbar.py:16",
-      "signature": "geo_suite_toolbar(iface, ensure_visible=…)",
+      "signature": "geo_suite_toolbar(iface, ensure_visible=True)",
       "summary": "GeoSuiteツールバーを返す。無ければ作成する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -2802,7 +3012,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2820,7 +3030,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2828,7 +3038,7 @@
       "kind": "logic_fn",
       "name": "reload_plugins",
       "source": "hot_reload.py:47",
-      "signature": "reload_plugins(ids, notify=…)",
+      "signature": "reload_plugins(ids, notify=None)",
       "summary": "プラグインid群を順にリロードする。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -2838,7 +3048,112 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:catalog",
+      "kind": "logic_fn",
+      "name": "catalog",
+      "source": "i18n_json.py:49",
+      "signature": "catalog(plugin_dir, lang=None)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:install_translator",
+      "kind": "logic_fn",
+      "name": "install_translator",
+      "source": "i18n_json.py:90",
+      "signature": "install_translator(plugin_dir)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:lang_code",
+      "kind": "logic_fn",
+      "name": "lang_code",
+      "source": "i18n_json.py:35",
+      "signature": "lang_code()",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:lookup",
+      "kind": "logic_fn",
+      "name": "lookup",
+      "source": "i18n_json.py:66",
+      "signature": "lookup(cat, context, source)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:translate_text",
+      "kind": "logic_fn",
+      "name": "translate_text",
+      "source": "i18n_json.py:83",
+      "signature": "translate_text(plugin_dir, context, source, lang=None)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2846,7 +3161,7 @@
       "kind": "logic_fn",
       "name": "layer_attrs",
       "source": "layer_org.py:132",
-      "signature": "layer_attrs(layer, ctx=…)",
+      "signature": "layer_attrs(layer, ctx=None)",
       "summary": "ルール照合用の属性dictをレイヤ+コンテキストから作る。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -2856,7 +3171,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2874,7 +3189,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2892,7 +3207,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2910,7 +3225,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2928,7 +3243,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -2946,14 +3261,14 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "logic_fn.live_driver.py:reload_plugin_now",
       "kind": "logic_fn",
       "name": "reload_plugin_now",
-      "source": "live_driver.py:91",
+      "source": "live_driver.py:244",
       "signature": "reload_plugin_now(plugin_id)",
       "summary": "sys.modulesキャッシュを掃除してreloadPluginし、open_dialogを開き直す。",
       "needs_runtime": true,
@@ -2964,15 +3279,15 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "logic_fn.mcp_http.py:start_http",
       "kind": "logic_fn",
       "name": "start_http",
-      "source": "mcp_http.py:657",
-      "signature": "start_http(driver, host=…, port=…, api_keys=…, allowed=…)",
+      "source": "mcp_http.py:658",
+      "signature": "start_http(driver, host='127.0.0.1', port=0, api_keys=None, allowed=None)",
       "summary": "HTTPサーバをデーモンスレッドで起動し実ポートを返す。",
       "needs_runtime": false,
       "standalone_ok": true,
@@ -2982,7 +3297,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -3000,7 +3315,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -3018,7 +3333,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3036,7 +3351,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3054,7 +3369,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3072,7 +3387,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3090,7 +3405,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3108,7 +3423,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3116,7 +3431,7 @@
       "kind": "logic_fn",
       "name": "show_dialog",
       "source": "mode_switch.py:232",
-      "signature": "show_dialog(iface, own_file, notify=…)",
+      "signature": "show_dialog(iface, own_file, notify=None)",
       "summary": "モード切替ダイアログをモーダル表示する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -3126,7 +3441,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3144,7 +3459,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3162,7 +3477,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3180,7 +3495,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3198,7 +3513,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3216,7 +3531,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3234,7 +3549,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3252,7 +3567,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3270,7 +3585,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -3288,44 +3603,8 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
-    },
-    {
-      "id": "bridge_method.GeoDriverBridge.auditLog",
-      "kind": "bridge_method",
-      "name": "auditLog",
-      "source": "bridge.py:427",
-      "signature": "auditLog(n=50, filter=None)",
-      "summary": "監査ログ(~/.qgis-live/audit-*.jsonl)の直近n件をフィルタ付きで返す",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "bridge_call geo_driver auditLog → entries実在確認"
-      },
-      "last_result": "pending",
-      "last_verified": "",
-      "note": "issue #15 追加。次回verifyで確認"
-    },
-    {
-      "id": "bridge_method.GeoDriverBridge.auditSettings",
-      "kind": "bridge_method",
-      "name": "auditSettings",
-      "source": "bridge.py:443",
-      "signature": "auditSettings(enabled=None, max_bytes=None, max_files=None)",
-      "summary": "監査ログの有効化・サイズ/世代上限を取得/設定(QSettings)",
-      "needs_runtime": true,
-      "standalone_ok": false,
-      "depends": [],
-      "verify": {
-        "standalone": "",
-        "integrated": "bridge_call geo_driver auditSettings → enabled/max_bytes実在確認"
-      },
-      "last_result": "pending",
-      "last_verified": "",
-      "note": "issue #15 追加。次回verifyで確認"
     }
   ],
   "static": {
@@ -3341,7 +3620,7 @@
       "rc": 0,
       "out": "[main]\tINFO\tUsing ini file for skipped tests\n[main]\tINFO\tUsing command line arg for selected targets"
     },
-    "ran_at": "2026-11-15T22:33:28+09:00",
+    "ran_at": "2026-12-01T21:52:10+09:00",
     "reload": "skipped(制御チャンネル自身)"
   }
 }

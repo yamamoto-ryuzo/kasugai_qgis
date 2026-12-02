@@ -1,10 +1,13 @@
 {
-  "ts": "2026-11-15T22:33:28+09:00",
+  "ts": "2026-12-01T21:52:10+09:00",
   "catalog_methods": [
     "addSource",
     "deleteFunction",
+    "dependencies",
     "evalExpression",
+    "expansions",
     "fetchFromUrl",
+    "history",
     "listFunctions",
     "listMacros",
     "listSources",
@@ -17,6 +20,7 @@
     "saveFunction",
     "setEnabled",
     "status",
+    "testFunction",
     "updateFromUpstream"
   ]
 }

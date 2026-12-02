@@ -1,7 +1,7 @@
 # geo_userfunc — 完全ロジックシート
 
-- 種別: qgis_plugin / バージョン: 1.0.7
-- 生成: 2026-11-15T22:33:28+09:00 / 機能数: 38
+- 種別: qgis_plugin / バージョン: 1.0.12
+- 生成: 2026-12-01T22:31:12+09:00 / 機能数: 55
 
 ## トポロジ
 
@@ -13,6 +13,7 @@ flowchart LR
   end
   subgraph LOGIC["実装"]
     entry_point___init___py_classFactory["classFactory<br/><i>entry_point</i>"]
+    action_GeoUserfuncBridge_run["run<br/><i>action</i>"]
     action_MacroRegistry_run["run<br/><i>action</i>"]
     action_plugin_initGui["initGui<br/><i>action</i>"]
     action_plugin_unload["unload<br/><i>action</i>"]
@@ -22,8 +23,11 @@ flowchart LR
     ui_MacroRegistry_on_changed["on_changed<br/><i>ui_control</i>"]
     bridge_addSource["addSource<br/><i>bridge_method</i>"]
     bridge_deleteFunction["deleteFunction<br/><i>bridge_method</i>"]
+    bridge_dependencies["dependencies<br/><i>bridge_method</i>"]
     bridge_evalExpression["evalExpression<br/><i>bridge_method</i>"]
+    bridge_expansions["expansions<br/><i>bridge_method</i>"]
     bridge_fetchFromUrl["fetchFromUrl<br/><i>bridge_method</i>"]
+    bridge_history["history<br/><i>bridge_method</i>"]
     bridge_listFunctions["listFunctions<br/><i>bridge_method</i>"]
     bridge_listMacros["listMacros<br/><i>bridge_method</i>"]
     bridge_listSources["listSources<br/><i>bridge_method</i>"]
@@ -37,22 +41,35 @@ flowchart LR
     bridge_saveFunction["saveFunction<br/><i>bridge_method</i>"]
     bridge_setEnabled["setEnabled<br/><i>bridge_method</i>"]
     bridge_status["status<br/><i>bridge_method</i>"]
+    bridge_testFunction["testFunction<br/><i>bridge_method</i>"]
     bridge_updateFromUpstream["updateFromUpstream<br/><i>bridge_method</i>"]
     integration_bridge_py_488["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_bridge_py_711["QDesktopServices.openUrl<br/><i>integration</i>"]
     integration_manager_dialog_py_251["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_manager_dialog_py_291["QDesktopServices.openUrl<br/><i>integration</i>"]
     ai_bridge_route["bridge_call経由全到達<br/><i>ai_integration</i>"]
     ai_catalog["describe_plugins登録<br/><i>ai_integration</i>"]
     ai_pluginInfo["pluginInfo自己記述<br/><i>ai_integration</i>"]
+    logic_fn___init___py_classFactory["classFactory<br/><i>logic_fn</i>"]
+    logic_fn_deps_py_extract_plugin_deps["extract_plugin_deps<br/><i>logic_fn</i>"]
+    logic_fn_functions_line_width_py_line_width["line_width<br/><i>logic_fn</i>"]
     logic_fn_functions_user_functions_py_closeProject["closeProject<br/><i>logic_fn</i>"]
     logic_fn_functions_user_functions_py_han2zen["han2zen<br/><i>logic_fn</i>"]
     logic_fn_functions_user_functions_py_openProject["openProject<br/><i>logic_fn</i>"]
     logic_fn_functions_user_functions_py_saveProject["saveProject<br/><i>logic_fn</i>"]
     logic_fn_functions_user_functions_py_zen2han["zen2han<br/><i>logic_fn</i>"]
+    logic_fn_history_py_append_record["append_record<br/><i>logic_fn</i>"]
+    logic_fn_history_py_read_history["read_history<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_catalog["catalog<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_install_translator["install_translator<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_lang_code["lang_code<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_lookup["lookup<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_translate_text["translate_text<br/><i>logic_fn</i>"]
     logic_fn_library_py_analyze_source["analyze_source<br/><i>logic_fn</i>"]
     logic_fn_library_py_library_dir["library_dir<br/><i>logic_fn</i>"]
   end
-  AI --> bridge_addSource & bridge_deleteFunction & bridge_evalExpression & bridge_fetchFromUrl & bridge_listFunctions & bridge_listMacros & bridge_listSources & bridge_openLibraryDir …
-  UI --> action_MacroRegistry_run & action_plugin_initGui & action_plugin_unload & dialog_GeoUserfuncManagerDialog & dialog__FunctionEditDialog & ui_GeoUserfuncManagerDialog__on_item_changed & ui_MacroRegistry_on_changed
+  AI --> bridge_addSource & bridge_deleteFunction & bridge_dependencies & bridge_evalExpression & bridge_expansions & bridge_fetchFromUrl & bridge_history & bridge_listFunctions …
+  UI --> action_GeoUserfuncBridge_run & action_MacroRegistry_run & action_plugin_initGui & action_plugin_unload & dialog_GeoUserfuncManagerDialog & dialog__FunctionEditDialog & ui_GeoUserfuncManagerDialog__on_item_changed & ui_MacroRegistry_on_changed
   LOGIC --> QGIS["QGIS API / iface / QgsProject"]
   LOGIC --> EXT["外部連携(HTTP/subprocess/ファイル)"]
 ```
@@ -73,7 +90,24 @@ flowchart LR
 ```
 
 - 検証: 単独=import→呼出→戻り値assert / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — standalone経路のみ(要runtime依存無し)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — standalone経路のみ(要runtime依存無し)
+
+### action.GeoUserfuncBridge.run — run
+
+- kind: `action` / source: `bridge.py:383`
+- signature: `run(name, layer_id=None, feature_id=None, args=None, confirm=False)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_action_GeoUserfuncBridge_run["メニュー/ツールバー"] --> H_action_GeoUserfuncBridge_run["run"]
+  H_action_GeoUserfuncBridge_run --> R_action_GeoUserfuncBridge_run["QGIS/ランタイムAPI"]
+  R_action_GeoUserfuncBridge_run --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### action.MacroRegistry.run — run
 
@@ -90,11 +124,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### action.plugin.initGui — initGui
 
-- kind: `action` / source: `plugin.py:80`
+- kind: `action` / source: `plugin.py:127`
 - signature: `initGui()`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -107,11 +141,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### action.plugin.unload — unload
 
-- kind: `action` / source: `plugin.py:104`
+- kind: `action` / source: `plugin.py:151`
 - signature: `unload()`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -124,7 +158,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### dialog.GeoUserfuncManagerDialog — GeoUserfuncManagerDialog
 
@@ -141,7 +175,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=openDialog→screenshot→closeDialog
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### dialog._FunctionEditDialog — _FunctionEditDialog
 
@@ -158,11 +192,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=openDialog→screenshot→closeDialog
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.GeoUserfuncManagerDialog._on_item_changed — _on_item_changed
 
-- kind: `ui_control` / source: `manager_dialog.py:201`
+- kind: `ui_control` / source: `manager_dialog.py:225`
 - signature: `_on_item_changed(item)`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -175,7 +209,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.MacroRegistry.on_changed — on_changed
 
@@ -192,11 +226,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### bridge.addSource — addSource
 
-- kind: `bridge_method` / source: `bridge.py:443`
+- kind: `bridge_method` / source: `bridge.py:555`
 - signature: `addSource(file, url)`
 - 要約: sources.jsonへ更新元を追加する(ユーザdir側)。
 - needs_runtime=True / standalone_ok=False
@@ -209,11 +243,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call addSource → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 要実引数(応答あり): {'ok': False, 'error': 'file must be a .py file name'}
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.deleteFunction — deleteFunction
 
-- kind: `bridge_method` / source: `bridge.py:357`
+- kind: `bridge_method` / source: `bridge.py:469`
 - signature: `deleteFunction(name)`
 - 要約: ライブラリ内ファイルを削除する。反映はreload()。
 - needs_runtime=True / standalone_ok=False
@@ -226,12 +260,29 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call deleteFunction → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
+
+### bridge.dependencies — dependencies
+
+- kind: `bridge_method` / source: `bridge.py:695`
+- signature: `dependencies(name)`
+- 要約: ファイルの他プラグインbridge依存をASTから抽出して返す。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_bridge_dependencies["AI/bridge_call"] --> H_bridge_dependencies["dependencies"]
+  H_bridge_dependencies --> R_bridge_dependencies["QGIS/ランタイムAPI"]
+  R_bridge_dependencies --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=bridge_call method → 応答構造と副作用assert
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.evalExpression — evalExpression
 
-- kind: `bridge_method` / source: `bridge.py:313`
-- signature: `evalExpression(expression, layer_id=…, feature_id=…)`
+- kind: `bridge_method` / source: `bridge.py:411`
+- signature: `evalExpression(expression, layer_id=None, feature_id=None)`
 - 要約: 式を評価して結果を返す。式関数の動作確認用。
 - needs_runtime=True / standalone_ok=False
 
@@ -243,12 +294,29 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call evalExpression → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 要実引数(応答あり): {'ok': False, 'error': 'parser error: \nIncomplete expression. You might not have finished the full expression.'}
+- 結果: **pass** 2026-12-01T22:32:02+09:00 — 修正後コードを実機QGISへalias importし feature_id指定で属性値 alpha を取得できることを確認 [fix-runtime-probe/results.json]
+
+### bridge.expansions — expansions
+
+- kind: `bridge_method` / source: `bridge.py:344`
+- signature: `expansions()`
+- 要約: @expr: 宣言のある式関数の展開テーブルを返す。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_bridge_expansions["AI/bridge_call"] --> H_bridge_expansions["expansions"]
+  H_bridge_expansions --> R_bridge_expansions["QGIS/ランタイムAPI"]
+  R_bridge_expansions --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=bridge_call method → 応答構造と副作用assert
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.fetchFromUrl — fetchFromUrl
 
-- kind: `bridge_method` / source: `bridge.py:396`
-- signature: `fetchFromUrl(url, name=…)`
+- kind: `bridge_method` / source: `bridge.py:508`
+- signature: `fetchFromUrl(url, name=None)`
 - 要約: http/httpsのURLから.pyを取得してライブラリへ保存しreloadする。
 - needs_runtime=True / standalone_ok=False
 
@@ -260,11 +328,28 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call fetchFromUrl → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 要実引数(応答あり): {'ok': False, 'error': 'only http/https URLs are allowed'}
+- 結果: **skip** 2026-12-01T21:54:20+09:00 — 外部URL取得でライブラリを変更するため、今回はsaveFunction相当で代替 [full-runtime-latest.json]
+
+### bridge.history — history
+
+- kind: `bridge_method` / source: `bridge.py:594`
+- signature: `history(fn=None, limit=100)`
+- 要約: run/evalExpression の実行履歴を新しい順に返す。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_bridge_history["AI/bridge_call"] --> H_bridge_history["history"]
+  H_bridge_history --> R_bridge_history["QGIS/ランタイムAPI"]
+  R_bridge_history --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=bridge_call method → 応答構造と副作用assert
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.listFunctions — listFunctions
 
-- kind: `bridge_method` / source: `bridge.py:273`
+- kind: `bridge_method` / source: `bridge.py:340`
 - signature: `listFunctions()`
 - 要約: ライブラリ内ファイルの一覧と登録済み式関数を返す。
 - needs_runtime=True / standalone_ok=False
@@ -277,11 +362,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call listFunctions → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.listMacros — listMacros
 
-- kind: `bridge_method` / source: `bridge.py:277`
+- kind: `bridge_method` / source: `bridge.py:364`
 - signature: `listMacros()`
 - 要約: 実行可能マクロ一覧(ライブラリ内+登録済み)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -294,11 +379,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call listMacros → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.listSources — listSources
 
-- kind: `bridge_method` / source: `bridge.py:438`
+- kind: `bridge_method` / source: `bridge.py:550`
 - signature: `listSources()`
 - 要約: sources.json のupstream更新元一覧を返す。
 - needs_runtime=True / standalone_ok=False
@@ -311,11 +396,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call listSources → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.openLibraryDir — openLibraryDir
 
-- kind: `bridge_method` / source: `bridge.py:482`
+- kind: `bridge_method` / source: `bridge.py:704`
 - signature: `openLibraryDir()`
 - 要約: ライブラリフォルダをOSのファイルマネージャで開く。
 - needs_runtime=True / standalone_ok=False
@@ -328,11 +413,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call openLibraryDir → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.openManager — openManager
 
-- kind: `bridge_method` / source: `bridge.py:391`
+- kind: `bridge_method` / source: `bridge.py:503`
 - signature: `openManager()`
 - 要約: 管理ダイアログを開く。
 - needs_runtime=True / standalone_ok=False
@@ -345,11 +430,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call openManager → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.pluginInfo — pluginInfo
 
-- kind: `bridge_method` / source: `bridge.py:243`
+- kind: `bridge_method` / source: `bridge.py:310`
 - signature: `pluginInfo()`
 - 要約: プラグインの自己記述(id/summary/when_to_use/methods)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -362,11 +447,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call pluginInfo → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.readFunction — readFunction
 
-- kind: `bridge_method` / source: `bridge.py:345`
+- kind: `bridge_method` / source: `bridge.py:457`
 - signature: `readFunction(name)`
 - 要約: ライブラリ内ファイルのソースを返す。
 - needs_runtime=True / standalone_ok=False
@@ -379,11 +464,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call readFunction → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 要実引数(応答あり): {'ok': False, 'error': 'file not found: '}
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.reload — reload
 
-- kind: `bridge_method` / source: `bridge.py:376`
+- kind: `bridge_method` / source: `bridge.py:488`
 - signature: `reload()`
 - 要約: ライブラリを再スキャンして全再登録する。
 - needs_runtime=True / standalone_ok=False
@@ -396,11 +481,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call reload → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.removeSource — removeSource
 
-- kind: `bridge_method` / source: `bridge.py:468`
+- kind: `bridge_method` / source: `bridge.py:580`
 - signature: `removeSource(file)`
 - 要約: sources.jsonから更新元を削除する。
 - needs_runtime=True / standalone_ok=False
@@ -413,12 +498,12 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call removeSource → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.run — run
 
-- kind: `bridge_method` / source: `bridge.py:296`
-- signature: `run(name, layer_id=…, feature_id=…, args=…, confirm=…)`
+- kind: `bridge_method` / source: `bridge.py:383`
+- signature: `run(name, layer_id=None, feature_id=None, args=None, confirm=False)`
 - 要約: マクロを実行する。共有レジストリ優先、次にライブラリ内。
 - needs_runtime=True / standalone_ok=False
 
@@ -430,11 +515,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call run → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 要実引数(応答あり): {'ok': False, 'error': 'unknown macro: '}
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.saveFunction — saveFunction
 
-- kind: `bridge_method` / source: `bridge.py:350`
+- kind: `bridge_method` / source: `bridge.py:462`
 - signature: `saveFunction(name, source)`
 - 要約: 構文検証してからライブラリへ保存する。反映はreload()。
 - needs_runtime=True / standalone_ok=False
@@ -447,12 +532,12 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call saveFunction → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.setEnabled — setEnabled
 
-- kind: `bridge_method` / source: `bridge.py:365`
-- signature: `setEnabled(name, enabled=…)`
+- kind: `bridge_method` / source: `bridge.py:477`
+- signature: `setEnabled(name, enabled=True)`
 - 要約: ファイルの有効/無効をmanifestへ保存してreloadする。
 - needs_runtime=True / standalone_ok=False
 
@@ -464,11 +549,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call setEnabled → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.status — status
 
-- kind: `bridge_method` / source: `bridge.py:261`
+- kind: `bridge_method` / source: `bridge.py:328`
 - signature: `status()`
 - 要約: ライブラリの実行時状態を返す。
 - needs_runtime=True / standalone_ok=False
@@ -481,11 +566,28 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call status → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
+
+### bridge.testFunction — testFunction
+
+- kind: `bridge_method` / source: `bridge.py:603`
+- signature: `testFunction(name, cases=None)`
+- 要約: 式関数/マクロを複数ケースで実行し pass/fail を返す。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_bridge_testFunction["AI/bridge_call"] --> H_bridge_testFunction["testFunction"]
+  H_bridge_testFunction --> R_bridge_testFunction["QGIS/ランタイムAPI"]
+  R_bridge_testFunction --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=bridge_call method → 応答構造と副作用assert
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.updateFromUpstream — updateFromUpstream
 
-- kind: `bridge_method` / source: `bridge.py:383`
+- kind: `bridge_method` / source: `bridge.py:495`
 - signature: `updateFromUpstream()`
 - 要約: sources.json のURLからファイルを再取得してreloadする。
 - needs_runtime=True / standalone_ok=False
@@ -498,7 +600,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call updateFromUpstream → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **skip** 2026-12-01T21:54:20+09:00 — 登録済みupstreamを上書き取得するためユーザー環境では非実行 [full-runtime-latest.json]
 
 ### integration.bridge.py:488 — QDesktopServices.openUrl
 
@@ -515,7 +617,24 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 連携呼出点の記録(実連携実行はbridge_method等で確認)
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 連携呼出点の記録(実連携実行はbridge_method等で確認)
+
+### integration.bridge.py:711 — QDesktopServices.openUrl
+
+- kind: `integration` / source: `bridge.py:711`
+- signature: `QDesktopServices.openUrl(…)`
+- 要約: 外部連携呼出
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_integration_bridge_py_711["呼出元"] --> H_integration_bridge_py_711["QDesktopServices.openUrl"]
+  H_integration_bridge_py_711 --> R_integration_bridge_py_711["QGIS/ランタイムAPI"]
+  R_integration_bridge_py_711 --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=連携先の実在/生成物を確認
+- 結果: **skip** 2026-12-01T21:52:10+09:00 — 連携呼出点の記録(実連携実行はbridge_method等で確認)
 
 ### integration.manager_dialog.py:251 — QDesktopServices.openUrl
 
@@ -532,7 +651,24 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 連携呼出点の記録(実連携実行はbridge_method等で確認)
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 連携呼出点の記録(実連携実行はbridge_method等で確認)
+
+### integration.manager_dialog.py:291 — QDesktopServices.openUrl
+
+- kind: `integration` / source: `manager_dialog.py:291`
+- signature: `QDesktopServices.openUrl(…)`
+- 要約: 外部連携呼出
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_integration_manager_dialog_py_291["呼出元"] --> H_integration_manager_dialog_py_291["QDesktopServices.openUrl"]
+  H_integration_manager_dialog_py_291 --> R_integration_manager_dialog_py_291["QGIS/ランタイムAPI"]
+  R_integration_manager_dialog_py_291 --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=連携先の実在/生成物を確認
+- 結果: **skip** 2026-12-01T21:52:10+09:00 — 連携呼出点の記録(実連携実行はbridge_method等で確認)
 
 ### ai.bridge_route — bridge_call経由全到達
 
@@ -549,7 +685,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call 全method→ok/error記録
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 11メソッド到達可能
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 15メソッド到達可能
 
 ### ai.catalog — describe_plugins登録
 
@@ -566,7 +702,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=describe_plugins→plugins[]にid実在+methods非空
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — describe_plugins: methods=17
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — describe_plugins: methods=21
 
 ### ai.pluginInfo — pluginInfo自己記述
 
@@ -583,7 +719,57 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call pluginInfo→メタ一致assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 自己記述あり
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 自己記述あり
+
+### logic_fn.__init__.py:classFactory — classFactory
+
+- kind: `logic_fn` / source: `__init__.py:5`
+- signature: `classFactory(iface)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn___init___py_classFactory["呼出元"] --> H_logic_fn___init___py_classFactory["classFactory"]
+  H_logic_fn___init___py_classFactory --> R_logic_fn___init___py_classFactory["QGIS/ランタイムAPI"]
+  R_logic_fn___init___py_classFactory --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.deps.py:extract_plugin_deps — extract_plugin_deps
+
+- kind: `logic_fn` / source: `deps.py:53`
+- signature: `extract_plugin_deps(source)`
+- 要約: ソース中の他プラグイン参照を抽出する。
+- needs_runtime=False / standalone_ok=True
+
+```mermaid
+flowchart LR
+  E_logic_fn_deps_py_extract_plugin_deps["呼出元"] --> H_logic_fn_deps_py_extract_plugin_deps["extract_plugin_deps"]
+  H_logic_fn_deps_py_extract_plugin_deps --> OUT["結果"]
+```
+
+- 検証: 単独=import→呼出→戻り値assert / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — standalone import+attr実在
+
+### logic_fn.functions/line_width.py:line_width — line_width
+
+- kind: `logic_fn` / source: `functions/line_width.py:5`
+- signature: `line_width(base, minimum, ref_scale, scale, feature, parent)`
+- 要約: 縮尺連動の線幅(mm)を返す。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_functions_line_width_py_line_width["呼出元"] --> H_logic_fn_functions_line_width_py_line_width["line_width"]
+  H_logic_fn_functions_line_width_py_line_width --> R_logic_fn_functions_line_width_py_line_width["QGIS/ランタイムAPI"]
+  R_logic_fn_functions_line_width_py_line_width --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **removed** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval) / removed in current source
 
 ### logic_fn.functions/user_functions.py:closeProject — closeProject
 
@@ -600,7 +786,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **removed** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval) / removed in current source
 
 ### logic_fn.functions/user_functions.py:han2zen — han2zen
 
@@ -617,7 +803,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **removed** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval) / removed in current source
 
 ### logic_fn.functions/user_functions.py:openProject — openProject
 
@@ -634,7 +820,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **removed** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval) / removed in current source
 
 ### logic_fn.functions/user_functions.py:saveProject — saveProject
 
@@ -651,7 +837,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **removed** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval) / removed in current source
 
 ### logic_fn.functions/user_functions.py:zen2han — zen2han
 
@@ -668,12 +854,129 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **removed** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval) / removed in current source
+
+### logic_fn.history.py:append_record — append_record
+
+- kind: `logic_fn` / source: `history.py:13`
+- signature: `append_record(path, record)`
+- 要約: 履歴JSONLへ1レコード追記する。
+- needs_runtime=False / standalone_ok=True
+
+```mermaid
+flowchart LR
+  E_logic_fn_history_py_append_record["呼出元"] --> H_logic_fn_history_py_append_record["append_record"]
+  H_logic_fn_history_py_append_record --> OUT["結果"]
+```
+
+- 検証: 単独=import→呼出→戻り値assert / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — standalone import+attr実在
+
+### logic_fn.history.py:read_history — read_history
+
+- kind: `logic_fn` / source: `history.py:22`
+- signature: `read_history(path, target=None, limit=100)`
+- 要約: 履歴JSONLを新しい順で返す。target指定で対象名に絞り込む。
+- needs_runtime=False / standalone_ok=True
+
+```mermaid
+flowchart LR
+  E_logic_fn_history_py_read_history["呼出元"] --> H_logic_fn_history_py_read_history["read_history"]
+  H_logic_fn_history_py_read_history --> OUT["結果"]
+```
+
+- 検証: 単独=import→呼出→戻り値assert / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — standalone import+attr実在
+
+### logic_fn.i18n_json.py:catalog — catalog
+
+- kind: `logic_fn` / source: `i18n_json.py:49`
+- signature: `catalog(plugin_dir, lang=None)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_catalog["呼出元"] --> H_logic_fn_i18n_json_py_catalog["catalog"]
+  H_logic_fn_i18n_json_py_catalog --> R_logic_fn_i18n_json_py_catalog["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_catalog --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:install_translator — install_translator
+
+- kind: `logic_fn` / source: `i18n_json.py:90`
+- signature: `install_translator(plugin_dir)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_install_translator["呼出元"] --> H_logic_fn_i18n_json_py_install_translator["install_translator"]
+  H_logic_fn_i18n_json_py_install_translator --> R_logic_fn_i18n_json_py_install_translator["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_install_translator --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:lang_code — lang_code
+
+- kind: `logic_fn` / source: `i18n_json.py:35`
+- signature: `lang_code()`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_lang_code["呼出元"] --> H_logic_fn_i18n_json_py_lang_code["lang_code"]
+  H_logic_fn_i18n_json_py_lang_code --> R_logic_fn_i18n_json_py_lang_code["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_lang_code --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:lookup — lookup
+
+- kind: `logic_fn` / source: `i18n_json.py:66`
+- signature: `lookup(cat, context, source)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_lookup["呼出元"] --> H_logic_fn_i18n_json_py_lookup["lookup"]
+  H_logic_fn_i18n_json_py_lookup --> R_logic_fn_i18n_json_py_lookup["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_lookup --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:translate_text — translate_text
+
+- kind: `logic_fn` / source: `i18n_json.py:83`
+- signature: `translate_text(plugin_dir, context, source, lang=None)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_translate_text["呼出元"] --> H_logic_fn_i18n_json_py_translate_text["translate_text"]
+  H_logic_fn_i18n_json_py_translate_text --> R_logic_fn_i18n_json_py_translate_text["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_translate_text --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.library.py:analyze_source — analyze_source
 
 - kind: `logic_fn` / source: `library.py:76`
-- signature: `analyze_source(src, path=…)`
+- signature: `analyze_source(src, path='<string>')`
 - 要約: ソースをAST解析し、関数/フック/マクロの定義を返す。
 - needs_runtime=True / standalone_ok=False
 
@@ -685,7 +988,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.library.py:library_dir — library_dir
 
@@ -702,13 +1005,14 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ## 検証マトリクス
 
 | 機能 | kind | 単独 | 連携 | 結果 |
 |---|---|---|---|---|
 | entry_point.__init__.py:classFactory | entry_point | ○ | - | pass |
+| action.GeoUserfuncBridge.run | action | - | ○ | removed |
 | action.MacroRegistry.run | action | - | ○ | pass |
 | action.plugin.initGui | action | - | ○ | pass |
 | action.plugin.unload | action | - | ○ | pass |
@@ -716,33 +1020,49 @@ flowchart LR
 | dialog._FunctionEditDialog | dialog | - | ○ | pass |
 | ui.GeoUserfuncManagerDialog._on_item_changed | ui_control | - | ○ | pass |
 | ui.MacroRegistry.on_changed | ui_control | - | ○ | pass |
-| bridge.addSource | bridge_method | - | ○ | skip |
-| bridge.deleteFunction | bridge_method | - | ○ | skip |
-| bridge.evalExpression | bridge_method | - | ○ | skip |
+| bridge.addSource | bridge_method | - | ○ | pass |
+| bridge.deleteFunction | bridge_method | - | ○ | pass |
+| bridge.dependencies | bridge_method | - | ○ | pass |
+| bridge.evalExpression | bridge_method | - | ○ | pass |
+| bridge.expansions | bridge_method | - | ○ | pass |
 | bridge.fetchFromUrl | bridge_method | - | ○ | skip |
+| bridge.history | bridge_method | - | ○ | pass |
 | bridge.listFunctions | bridge_method | - | ○ | pass |
 | bridge.listMacros | bridge_method | - | ○ | pass |
 | bridge.listSources | bridge_method | - | ○ | pass |
-| bridge.openLibraryDir | bridge_method | - | ○ | skip |
-| bridge.openManager | bridge_method | - | ○ | skip |
+| bridge.openLibraryDir | bridge_method | - | ○ | pass |
+| bridge.openManager | bridge_method | - | ○ | pass |
 | bridge.pluginInfo | bridge_method | - | ○ | pass |
-| bridge.readFunction | bridge_method | - | ○ | skip |
+| bridge.readFunction | bridge_method | - | ○ | pass |
 | bridge.reload | bridge_method | - | ○ | pass |
-| bridge.removeSource | bridge_method | - | ○ | skip |
-| bridge.run | bridge_method | - | ○ | skip |
-| bridge.saveFunction | bridge_method | - | ○ | skip |
-| bridge.setEnabled | bridge_method | - | ○ | skip |
+| bridge.removeSource | bridge_method | - | ○ | pass |
+| bridge.run | bridge_method | - | ○ | pass |
+| bridge.saveFunction | bridge_method | - | ○ | pass |
+| bridge.setEnabled | bridge_method | - | ○ | pass |
 | bridge.status | bridge_method | - | ○ | pass |
+| bridge.testFunction | bridge_method | - | ○ | pass |
 | bridge.updateFromUpstream | bridge_method | - | ○ | skip |
-| integration.bridge.py:488 | integration | - | ○ | skip |
-| integration.manager_dialog.py:251 | integration | - | ○ | skip |
+| integration.bridge.py:488 | integration | - | ○ | removed |
+| integration.bridge.py:711 | integration | - | ○ | skip |
+| integration.manager_dialog.py:251 | integration | - | ○ | removed |
+| integration.manager_dialog.py:291 | integration | - | ○ | skip |
 | ai.bridge_route | ai_integration | - | ○ | pass |
 | ai.catalog | ai_integration | - | ○ | pass |
 | ai.pluginInfo | ai_integration | - | ○ | pass |
-| logic_fn.functions/user_functions.py:closeProject | logic_fn | - | ○ | pass |
-| logic_fn.functions/user_functions.py:han2zen | logic_fn | - | ○ | pass |
-| logic_fn.functions/user_functions.py:openProject | logic_fn | - | ○ | pass |
-| logic_fn.functions/user_functions.py:saveProject | logic_fn | - | ○ | pass |
-| logic_fn.functions/user_functions.py:zen2han | logic_fn | - | ○ | pass |
+| logic_fn.__init__.py:classFactory | logic_fn | - | ○ | removed |
+| logic_fn.deps.py:extract_plugin_deps | logic_fn | ○ | - | pass |
+| logic_fn.functions/line_width.py:line_width | logic_fn | - | ○ | removed |
+| logic_fn.functions/user_functions.py:closeProject | logic_fn | - | ○ | removed |
+| logic_fn.functions/user_functions.py:han2zen | logic_fn | - | ○ | removed |
+| logic_fn.functions/user_functions.py:openProject | logic_fn | - | ○ | removed |
+| logic_fn.functions/user_functions.py:saveProject | logic_fn | - | ○ | removed |
+| logic_fn.functions/user_functions.py:zen2han | logic_fn | - | ○ | removed |
+| logic_fn.history.py:append_record | logic_fn | ○ | - | pass |
+| logic_fn.history.py:read_history | logic_fn | ○ | - | pass |
+| logic_fn.i18n_json.py:catalog | logic_fn | - | ○ | removed |
+| logic_fn.i18n_json.py:install_translator | logic_fn | - | ○ | removed |
+| logic_fn.i18n_json.py:lang_code | logic_fn | - | ○ | removed |
+| logic_fn.i18n_json.py:lookup | logic_fn | - | ○ | removed |
+| logic_fn.i18n_json.py:translate_text | logic_fn | - | ○ | removed |
 | logic_fn.library.py:analyze_source | logic_fn | - | ○ | pass |
 | logic_fn.library.py:library_dir | logic_fn | - | ○ | pass |

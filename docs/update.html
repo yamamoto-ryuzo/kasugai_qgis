@@ -80,6 +80,17 @@ class="sourceCode json"><code class="sourceCode json"><span id="cb25-1"><a href=
 <li>インストーラーが <code>qgis_launcher.exe</code> を上書き後、新しい
 exe を起動して終了</li>
 </ol>
+<h3 id="配布プロファイル内プラグインのリポジトリ同期">配布プロファイル内プラグインのリポジトリ同期</h3>
+<p>ランチャー本体は起動時に、exe と同じフォルダにある <code>profiles/</code>
+内のプラグインを QGIS プラグインリポジトリ（既定:
+<code>https://plugins.qgis.org/plugins/plugins.xml</code>）と照合します。既にバンドルされているプラグインに新しい安定版があり、対象 QGIS バージョンに対応していれば ZIP をダウンロードして置き換えます。experimental / deprecated 版は既定で使いません。既定では前回チェックから 24 時間は再チェックしません。</p>
+<ul>
+<li>失敗時は既存の <code>profiles/</code> を使って起動を続行します</li>
+<li>反映後は通常のバンドルプラグイン同期で、バージョンが上がったプラグインをユーザープロファイルへコピーします。プロファイル全体を初期状態へ戻したい場合は Web UI の初期化機能を使ってください</li>
+<li>Web UI の「設定」タブにある「プラグイン更新を確認」ボタンから手動確認できます。最終確認日時と前回結果（更新されたプラグイン名・バージョン・エラー）も同じ場所に表示されます</li>
+<li>CLI での手動確認は <code>qgis_launcher.exe --force-plugin-repo-sync</code>、配布ソースのみの同期は <code>python run.py --sync-repo-plugins</code> で実行できます</li>
+<li>設定キー: <code>plugin_repository_sync</code>（既定 true）、<code>plugin_repository_sync_interval_hours</code>（既定 24）、<code>plugin_repository_allow_experimental</code>（既定 false）、<code>plugin_repository_url</code></li>
+</ul>
 <h3 id="リリース時の更新手順">リリース時の更新手順</h3>
 <ol type="1">
 <li><code>Cargo.toml</code> の <code>version</code> を更新</li>
@@ -100,8 +111,7 @@ exe を起動して終了</li>
 <code>update_url</code> が有効な場合のみ動作します</li>
 <li>更新確認に失敗しても、ランチャーは通常起動します（ネット不通時も安全）</li>
 <li>通常更新（EXEのみ版）は本体 <code>qgis_launcher.exe</code>
-のみを更新します。プロファイル・プラグイン等は <code>local_sync</code>
-機能または全体更新（<code>full: true</code>）で更新してください</li>
+のみを更新します。プロファイル構造や ini 等の同梱データは全体更新（<code>full: true</code>）で更新してください。なお、既にバンドルされているプラグインについては、起動時のリポジトリ同期により新しい安定版が <code>profiles/</code> へ取り込まれます</li>
 <li>全体更新でも <code>qgis_settings.json</code>
 は初回のみ配置されるため、ユーザー設定は上書きされません</li>
 </ul>

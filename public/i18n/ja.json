@@ -172,5 +172,17 @@
   "status_kill_fail": "プロセスの終了に失敗しました: {msg}",
   "elapsed_sec": "{n}秒",
   "elapsed_min": "{n}分",
-  "elapsed_hour": "{n}時間"
+  "elapsed_hour": "{n}時間",
+  "label_plugin_repo_sync": "配布プラグインの更新",
+  "tip_plugin_repo_sync": "QGIS プラグインリポジトリを確認し、配布プロファイルに同梱されたプラグインを更新します",
+  "note_plugin_repo_sync": "QGIS プラグインリポジトリで新しい安定版を確認し、配布プロファイル内のプラグインを更新します。ユーザープロファイルへの反映は次回起動時、またはプロファイル初期化で行われます。",
+  "btn_sync_profile_plugins": "プラグイン更新を確認",
+  "tip_btn_sync_profile_plugins": "QGIS プラグインリポジトリを今すぐ確認し、新しい安定版があれば同梱プラグインを更新します",
+  "plugin_sync_running": "QGIS プラグインリポジトリを確認しています…",
+  "plugin_sync_summary": "プラグイン確認完了: 更新 {updated} 件、失敗 {errors} 件（確認 {checked} 件）",
+  "plugin_sync_update_line": "{package}: {from} → {to}",
+  "plugin_sync_error_line": "エラー: {msg}",
+  "plugin_sync_failed": "プラグイン更新確認に失敗しました: {msg}",
+  "plugin_sync_last_check": "最終確認: {time}",
+  "plugin_sync_never_checked": "プラグインリポジトリの確認記録はまだありません。"
 }

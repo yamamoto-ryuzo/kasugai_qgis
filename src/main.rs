@@ -26,6 +26,8 @@ use std::io::Read;
 use axum::{extract::{Path, Query, State}, http::{header, StatusCode}, response::{Html, IntoResponse}, routing::{get, post}, Json, Router};
 use tower_http::cors::CorsLayer;
 
+mod profile_plugin_repo;
+
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct RcloneMount {
@@ -104,6 +106,18 @@ pub struct QgisSettings {
     /// 自動更新チェックを有効にするか。省略時は update_url が設定されていれば有効。
     #[serde(default)]
     pub update_check: Option<bool>,
+    /// QGIS プラグインリポジトリから配布 profiles/ のプラグインを更新するか。省略時は有効。
+    #[serde(default)]
+    pub plugin_repository_sync: Option<bool>,
+    /// QGIS プラグインリポジトリ XML URL。`{qgis}` は QGIS major.minor に置換される。
+    #[serde(default)]
+    pub plugin_repository_url: Option<String>,
+    /// experimental 版プラグインも更新対象にするか。省略時は安定版のみ。
+    #[serde(default)]
+    pub plugin_repository_allow_experimental: Option<bool>,
+    /// プラグインリポジトリ確認間隔（時間）。省略時は 24 時間。
+    #[serde(default)]
+    pub plugin_repository_sync_interval_hours: Option<u64>,
     /// API サーバー待ち受けポート。省略時は 8500。
     #[serde(default)]
     pub api_server_port: Option<u16>,
@@ -129,6 +143,10 @@ impl Default for QgisSettings {
             kasugai_qgis_version: None,
             update_url: None,
             update_check: None,
+            plugin_repository_sync: None,
+            plugin_repository_url: None,
+            plugin_repository_allow_experimental: None,
+            plugin_repository_sync_interval_hours: None,
             api_server_port: None,
             local_sync: None,
         }
@@ -230,6 +248,18 @@ struct Args {
     /// 更新チェックを完全に無効化する（更新直後の再起動時に使用し、更新ループを防ぐ）
     #[arg(long, default_value_t = false)]
     no_update_check: bool,
+
+    /// プラグインリポジトリ確認間隔を無視して配布 profiles/ のプラグインを確認する
+    #[arg(long, default_value_t = false)]
+    force_plugin_repo_sync: bool,
+
+    /// 配布 profiles/ のプラグインだけを確認・更新して終了する
+    #[arg(long, default_value_t = false)]
+    sync_profile_plugins_only: bool,
+
+    /// --sync-profile-plugins-only で更新する profiles フォルダ（未指定時は exe 隣接の profiles/）
+    #[arg(long, value_name = "DIR")]
+    sync_profile_plugins_dir: Option<PathBuf>,
 
     /// 外部プロセスからのヘッドレス起動トリガーとして渡される URI。
     /// 内容は参照しない。
@@ -908,6 +938,73 @@ fn verify_sha256(path: &std::path::Path, expected: &str) -> Result<(), String> {
     }
 }
 
+fn distribution_profiles_dir() -> PathBuf {
+    PathBuf::from(get_default_settings_dir()).join("profiles")
+}
+
+fn execute_plugin_repo_sync(
+    settings: &QgisSettings,
+    force: bool,
+    profiles_dir_override: Option<PathBuf>,
+) -> Result<(profile_plugin_repo::RepoSyncReport, PathBuf), String> {
+    if !settings.plugin_repository_sync.unwrap_or(true) {
+        return Err("QGIS プラグインリポジトリ同期は設定により無効です".to_string());
+    }
+    let profiles_dir = profiles_dir_override.unwrap_or_else(distribution_profiles_dir);
+    if !profiles_dir.exists() {
+        return Err(format!(
+            "QGIS プラグインリポジトリ同期: profiles が見つかりません: {}",
+            profiles_dir.display()
+        ));
+    }
+    let config = profile_plugin_repo::RepoSyncConfig {
+        allow_experimental: settings.plugin_repository_allow_experimental.unwrap_or(false),
+        repository_url: settings.plugin_repository_url.clone(),
+        interval_hours: settings.plugin_repository_sync_interval_hours,
+        force,
+    };
+    let report = profile_plugin_repo::sync_distribution_profiles(
+        &profiles_dir,
+        settings.qgis_executable.as_deref(),
+        &config,
+    )?;
+    Ok((report, profiles_dir))
+}
+
+fn sync_distribution_profile_plugins_from_repo(settings: &QgisSettings, force: bool, profiles_dir_override: Option<PathBuf>) -> bool {
+    match execute_plugin_repo_sync(settings, force, profiles_dir_override) {
+        Ok((report, profiles_dir)) => {
+            if report.skipped_by_interval {
+                return true;
+            }
+            for update in &report.updated {
+                println!(
+                    "配布プロファイルのプラグイン更新: {} {} -> {}",
+                    update.package, update.installed_version, update.repository_version
+                );
+            }
+            for error in &report.errors {
+                eprintln!("配布プロファイルのプラグイン更新失敗: {}", error);
+            }
+            if report.updated.is_empty() && report.errors.is_empty() {
+                println!("QGIS プラグインリポジトリ同期: 配布プロファイルは最新です ({})", profiles_dir.display());
+            } else {
+                println!(
+                    "QGIS プラグインリポジトリ同期: 更新 {} 件、失敗 {} 件 ({})",
+                    report.updated.len(),
+                    report.errors.len(),
+                    profiles_dir.display()
+                );
+            }
+            report.errors.is_empty()
+        }
+        Err(e) => {
+            eprintln!("QGIS プラグインリポジトリ同期失敗: {}", e);
+            false
+        }
+    }
+}
+
 fn main() {
     let args = Args::parse();
 
@@ -947,6 +1044,18 @@ fn main() {
         project_root_dir = compute_project_root(&settings, &resolved_settings_dir);
     }
 
+    if args.sync_profile_plugins_only {
+        if let Some(profiles_dir) = &args.sync_profile_plugins_dir {
+            if let Some(settings_parent) = profiles_dir.parent() {
+                if settings_parent.join("qgis_settings.json").exists() {
+                    settings = get_current_settings(&settings_parent.to_string_lossy());
+                }
+            }
+        }
+        let ok = sync_distribution_profile_plugins_from_repo(&settings, true, args.sync_profile_plugins_dir.clone());
+        std::process::exit(if ok { 0 } else { 1 });
+    }
+
     // 更新は起動時に自動適用しない（適用直後の再起動で再び更新が走り、無限ループになるため）。
     // 起動時は直近の更新試行が成功したかを照合するだけに留め、
     // 実際の適用は UI からのユーザー操作（POST /update/apply）でのみ行う。
@@ -965,8 +1074,9 @@ fn main() {
 
     let server_port = args.port.unwrap_or(settings.api_server_port.unwrap_or(8500));
     mount_drive_mappings(&settings.drive_mappings, &settings, None);
-    copy_profiles_at_startup(None);
     run_local_sync(&settings, &project_root_dir, None);
+    sync_distribution_profile_plugins_from_repo(&settings, args.force_plugin_repo_sync, None);
+    copy_profiles_at_startup(None);
     // URI 位置引数つき起動は外部プロセス（KASUGAI 埋め込みペイン等）からの
     // 呼び出しを想定しているため、ここではウィンドウを開かず
     // ヘッドレスサーバーとしてのみ動く
@@ -2245,6 +2355,7 @@ async fn run_api_server(port: u16, settings_dir: &str, project_root_dir: &str, u
         .route("/project-version", get(project_version_handler))
         .route("/update", get(update_check_handler))
         .route("/update/apply", post(update_apply_handler))
+        .route("/api/plugin-repo-sync", get(plugin_repo_sync_state_handler).post(plugin_repo_sync_handler))
         .route("/api/pick-folder", get(pick_folder_handler))
         .route("/api/pick-file", get(pick_file_handler))
         .route("/api/drive-letters", get(drive_letters_handler))
@@ -2644,6 +2755,70 @@ async fn project_version_handler(State(state): State<AppState>, Query(q): Query<
     .await
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     Ok(Json(serde_json::json!({ "version": version })))
+}
+
+async fn plugin_repo_sync_state_handler(State(state): State<AppState>) -> Json<serde_json::Value> {
+    let settings_dir = state.settings_dir;
+    let result = tokio::task::spawn_blocking(move || {
+        let settings = get_current_settings(&settings_dir);
+        let profiles_dir = distribution_profiles_dir();
+        let (last_check_epoch, last_report) = profile_plugin_repo::sync_state_for(&profiles_dir);
+        serde_json::json!({
+            "enabled": settings.plugin_repository_sync.unwrap_or(true),
+            "profiles_dir": profiles_dir.to_string_lossy(),
+            "profiles_exists": profiles_dir.exists(),
+            "last_check_epoch": last_check_epoch,
+            "last_report": last_report,
+        })
+    })
+    .await;
+    match result {
+        Ok(value) => Json(value),
+        Err(e) => {
+            eprintln!("plugin repository sync state join error: {}", e);
+            Json(serde_json::json!({
+                "enabled": false,
+                "profiles_exists": false,
+                "last_check_epoch": null,
+                "last_report": null,
+            }))
+        }
+    }
+}
+
+async fn plugin_repo_sync_handler(State(state): State<AppState>) -> Json<serde_json::Value> {
+    let settings_dir = state.settings_dir;
+    let result = tokio::task::spawn_blocking(move || {
+        let settings = get_current_settings(&settings_dir);
+        execute_plugin_repo_sync(&settings, true, None)
+    })
+    .await;
+
+    match result {
+        Ok(Ok((report, profiles_dir))) => {
+            let ok = report.errors.is_empty();
+            Json(serde_json::json!({
+                "ok": ok,
+                "profiles_dir": profiles_dir.to_string_lossy(),
+                "skipped_by_interval": report.skipped_by_interval,
+                "checked_plugins": report.checked_plugins,
+                "updated": report.updated,
+                "errors": report.errors,
+                "finished_epoch": report.finished_epoch,
+            }))
+        }
+        Ok(Err(e)) => Json(serde_json::json!({
+            "ok": false,
+            "message": e
+        })),
+        Err(e) => {
+            eprintln!("plugin repository sync join error: {}", e);
+            Json(serde_json::json!({
+                "ok": false,
+                "message": "プラグインリポジトリ同期処理の実行に失敗しました"
+            }))
+        }
+    }
 }
 
 async fn update_check_handler(State(state): State<AppState>) -> Result<Json<serde_json::Value>, StatusCode> {

@@ -1,7 +1,7 @@
 {
   "component": "geo_launcher",
   "component_type": "qgis_plugin",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "driver": {
     "type": "qgis_live_harness",
     "detect": "GET http://127.0.0.1:<http_port>/api/health",
@@ -10,7 +10,7 @@
     "control": "POST /api/cmd Bearer <live_dir token>",
     "detected_from": "scripts/qgis-session.mjs, live_driver.py"
   },
-  "updated": "2026-11-15T22:33:28+09:00",
+  "updated": "2026-12-01T22:31:12+09:00",
   "features": [
     {
       "id": "entry_point.__init__.py:classFactory",
@@ -27,14 +27,14 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone経路のみ(要runtime依存無し)"
     },
     {
       "id": "action.plugin.initGui",
       "kind": "action",
       "name": "initGui",
-      "source": "plugin.py:57",
+      "source": "plugin.py:104",
       "signature": "initGui()",
       "summary": "",
       "needs_runtime": true,
@@ -45,14 +45,14 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "action.plugin.open_dialog",
       "kind": "action",
       "name": "open_dialog",
-      "source": "plugin.py:103",
+      "source": "plugin.py:150",
       "signature": "open_dialog()",
       "summary": "状態パネルを開く(既にあれば前面に出す)。",
       "needs_runtime": true,
@@ -63,14 +63,14 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "action.plugin.unload",
       "kind": "action",
       "name": "unload",
-      "source": "plugin.py:89",
+      "source": "plugin.py:136",
       "signature": "unload()",
       "summary": "",
       "needs_runtime": true,
@@ -81,7 +81,7 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -99,7 +99,7 @@
         "integrated": "openDialog→screenshot→closeDialog"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -117,7 +117,7 @@
         "integrated": "openDialog→screenshot→closeDialog"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -135,7 +135,7 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -153,7 +153,7 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -171,7 +171,7 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -189,7 +189,7 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -207,7 +207,7 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -228,15 +228,15 @@
         "integrated": "bridge_call getSettings → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.install",
       "kind": "bridge_method",
       "name": "install",
       "source": "bridge.py:198",
-      "signature": "install(silent=…)",
+      "signature": "install(silent=None)",
       "summary": "setup.exe を DL→インストーラー起動(非同期。installStatus で追跡)。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -249,8 +249,8 @@
         "integrated": "bridge_call install → 応答assert"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "既にインストール済み。インストーラ実行はシステム状態を変えるため非実行 [full-runtime-latest.json]"
     },
     {
       "id": "bridge.installStatus",
@@ -269,9 +269,9 @@
         "standalone": "",
         "integrated": "bridge_call installStatus → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.isInstalled",
@@ -291,8 +291,8 @@
         "integrated": "bridge_call isInstalled → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.launch",
@@ -311,9 +311,9 @@
         "standalone": "",
         "integrated": "bridge_call launch → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.openDialog",
@@ -332,9 +332,9 @@
         "standalone": "",
         "integrated": "bridge_call openDialog → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.openDocs",
@@ -353,9 +353,9 @@
         "standalone": "",
         "integrated": "bridge_call openDocs → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.openSettings",
@@ -374,9 +374,9 @@
         "standalone": "",
         "integrated": "bridge_call openSettings → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.pluginInfo",
@@ -396,15 +396,15 @@
         "integrated": "bridge_call pluginInfo → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.setSettings",
       "kind": "bridge_method",
       "name": "setSettings",
       "source": "bridge.py:218",
-      "signature": "setSettings(new_settings=…)",
+      "signature": "setSettings(new_settings=None)",
       "summary": "設定を保存する(exe_path/silent_install)。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -416,9 +416,9 @@
         "standalone": "",
         "integrated": "bridge_call setSettings → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [results.json]"
     },
     {
       "id": "bridge.status",
@@ -438,15 +438,15 @@
         "integrated": "bridge_call status → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.uninstall",
       "kind": "bridge_method",
       "name": "uninstall",
       "source": "bridge.py:206",
-      "signature": "uninstall(silent=…)",
+      "signature": "uninstall(silent=None)",
       "summary": "アンインストーラーを起動する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -459,8 +459,8 @@
         "integrated": "bridge_call uninstall → 応答assert"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "アンインストールは破壊的なシステム変更のため非実行 [full-runtime-latest.json]"
     },
     {
       "id": "integration.bridge.py:242",
@@ -477,7 +477,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -495,7 +495,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -513,7 +513,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -531,7 +531,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -549,7 +549,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -567,7 +567,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -585,7 +585,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -603,7 +603,7 @@
         "integrated": "連携先の実在/生成物を確認"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -621,7 +621,7 @@
         "integrated": "bridge_call 全method→ok/error記録"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "4メソッド到達可能"
     },
     {
@@ -639,7 +639,7 @@
         "integrated": "describe_plugins→plugins[]にid実在+methods非空"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "describe_plugins: methods=11"
     },
     {
@@ -657,15 +657,141 @@
         "integrated": "bridge_call pluginInfo→メタ一致assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "自己記述あり"
+    },
+    {
+      "id": "logic_fn.__init__.py:classFactory",
+      "kind": "logic_fn",
+      "name": "classFactory",
+      "source": "__init__.py:5",
+      "signature": "classFactory(iface)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:catalog",
+      "kind": "logic_fn",
+      "name": "catalog",
+      "source": "i18n_json.py:49",
+      "signature": "catalog(plugin_dir, lang=None)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:install_translator",
+      "kind": "logic_fn",
+      "name": "install_translator",
+      "source": "i18n_json.py:90",
+      "signature": "install_translator(plugin_dir)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:lang_code",
+      "kind": "logic_fn",
+      "name": "lang_code",
+      "source": "i18n_json.py:35",
+      "signature": "lang_code()",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:lookup",
+      "kind": "logic_fn",
+      "name": "lookup",
+      "source": "i18n_json.py:66",
+      "signature": "lookup(cat, context, source)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:translate_text",
+      "kind": "logic_fn",
+      "name": "translate_text",
+      "source": "i18n_json.py:83",
+      "signature": "translate_text(plugin_dir, context, source, lang=None)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "logic_fn.launcher.py:exe_version",
       "kind": "logic_fn",
       "name": "exe_version",
       "source": "launcher.py:39",
-      "signature": "exe_version(exe=…)",
+      "signature": "exe_version(exe=None)",
       "summary": "`qgis_launcher.exe --version` の出力からバージョン文字列を取り出す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -675,7 +801,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -683,7 +809,7 @@
       "kind": "logic_fn",
       "name": "find_uninstaller",
       "source": "launcher.py:108",
-      "signature": "find_uninstaller(exe=…)",
+      "signature": "find_uninstaller(exe=None)",
       "summary": "インストール先の uninstall.exe を返す。見つからなければ None。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -693,7 +819,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -711,7 +837,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -729,7 +855,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -737,7 +863,7 @@
       "kind": "logic_fn",
       "name": "run_installer",
       "source": "launcher.py:98",
-      "signature": "run_installer(installer_path, silent=…)",
+      "signature": "run_installer(installer_path, silent=None)",
       "summary": "DL 済みのセットアップを実行する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -747,7 +873,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -755,7 +881,7 @@
       "kind": "logic_fn",
       "name": "uninstall",
       "source": "launcher.py:117",
-      "signature": "uninstall(silent=…)",
+      "signature": "uninstall(silent=None)",
       "summary": "アンインストーラー(uninstall.exe)を startDetached で実行する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -765,7 +891,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -783,7 +909,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -801,7 +927,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -819,7 +945,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -827,7 +953,7 @@
       "kind": "logic_fn",
       "name": "save_settings",
       "source": "settings.py:75",
-      "signature": "save_settings(exe_path_value=…, silent_install_value=…)",
+      "signature": "save_settings(exe_path_value=None, silent_install_value=None)",
       "summary": "",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -837,7 +963,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -855,7 +981,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -873,7 +999,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -891,7 +1017,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     }
   ],
@@ -900,7 +1026,7 @@
       "rc": 0,
       "out": ""
     },
-    "ran_at": "2026-11-15T22:33:28+09:00",
+    "ran_at": "2026-12-01T21:52:10+09:00",
     "reload": {
       "loaded": true,
       "opened": false,
@@ -910,7 +1036,8 @@
         "Qgis2threejs",
         "QuickDEM4JP",
         "StreetView",
-        "db_manager",
+        "db_manager_community",
+        "gdalprovider",
         "geo_driver",
         "geo_excel",
         "geo_import",
@@ -926,6 +1053,7 @@
         "plateau_plugin",
         "processing",
         "qfieldsync",
+        "qgisprovider",
         "searchlayers"
       ]
     }

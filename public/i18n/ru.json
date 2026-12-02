@@ -172,5 +172,17 @@
   "status_kill_fail": "Не удалось завершить процесс: {msg}",
   "elapsed_sec": "{n} с",
   "elapsed_min": "{n} мин",
-  "elapsed_hour": "{n} ч"
+  "elapsed_hour": "{n} ч",
+  "label_plugin_repo_sync": "Обновления распространяемых плагинов",
+  "tip_plugin_repo_sync": "Проверяет репозиторий плагинов QGIS и обновляет плагины, включённые в распространяемый профиль",
+  "note_plugin_repo_sync": "Проверяет репозиторий плагинов QGIS на наличие новых стабильных версий и обновляет плагины в распространяемом профиле. Они применяются к профилям пользователей при следующем запуске launcher или при сбросе профиля.",
+  "btn_sync_profile_plugins": "Проверить обновления плагинов",
+  "tip_btn_sync_profile_plugins": "Немедленно проверить репозиторий плагинов QGIS и обновить встроенные плагины при наличии новых стабильных версий",
+  "plugin_sync_running": "Проверка репозитория плагинов QGIS…",
+  "plugin_sync_summary": "Проверка плагинов завершена: обновлено {updated}, ошибок {errors} (проверено {checked})",
+  "plugin_sync_update_line": "{package}: {from} → {to}",
+  "plugin_sync_error_line": "Ошибка: {msg}",
+  "plugin_sync_failed": "Не удалось проверить обновления плагинов: {msg}",
+  "plugin_sync_last_check": "Последняя проверка: {time}",
+  "plugin_sync_never_checked": "Записей о проверке репозитория плагинов пока нет."
 }

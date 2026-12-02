@@ -1,5 +1,5 @@
 {
-  "ts": "2026-11-18T02:15:18+09:00",
+  "ts": "2026-12-01T21:52:10+09:00",
   "catalog_methods": [
     "addFirewallRule",
     "applyTheme",
@@ -22,16 +22,21 @@
     "listBookmarks",
     "listThemes",
     "liveAddFeatures",
+    "liveAddToCanvas",
+    "liveControls",
+    "liveSetControls",
     "liveSyncFlush",
     "liveSyncStart",
     "liveSyncStatus",
     "liveSyncStop",
+    "liveView",
     "liveWriteback",
     "macAuth",
     "navigate",
     "navigateTo",
     "openExportFolder",
     "openExternal",
+    "openKasugaiAdmin",
     "openPanel",
     "openPresent",
     "receivedHistory",
@@ -41,6 +46,7 @@
     "setSettings",
     "startServer",
     "status",
-    "stopServer"
+    "stopServer",
+    "xyzExport"
   ]
 }

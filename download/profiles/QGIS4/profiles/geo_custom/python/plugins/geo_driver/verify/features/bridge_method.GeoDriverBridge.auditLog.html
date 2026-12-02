@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<title>bridge_method.GeoDriverBridge.auditLog</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;margin:2em;line-height:1.6;color:#222}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #ccc;padding:4px 8px;font-size:13px;text-align:left}
+th{background:#f0f0f0}
+.pass{color:#0a7d2c;font-weight:600}.fail{color:#c0392b;font-weight:600}
+.skip,.untested{color:#888}.removed{color:#999;text-decoration:line-through}
+code{background:#f5f5f5;padding:1px 4px}
+.meta{color:#666;font-size:13px}
+h1{font-size:1.4em}h2{font-size:1.1em;border-bottom:1px solid #ddd}
+</style></head><body>
+<h1>auditLog <code>bridge_method.GeoDriverBridge.auditLog</code></h1>
+<p class='meta'>kind=bridge_method / source=<code>bridge.py:427</code> / signature=<code>auditLog(n=50, filter=None)</code></p>
+<p>監査ログ(~/.qgis-live/audit-*.jsonl)の直近n件をフィルタ付きで返す</p>
+<h2>ロジック</h2>
+<pre class='mermaid'>
+flowchart LR
+  E_bridge_method_GeoDriverBridge_auditLog["AI/bridge_call"] --> H_bridge_method_GeoDriverBridge_auditLog["auditLog"]
+  H_bridge_method_GeoDriverBridge_auditLog --> R_bridge_method_GeoDriverBridge_auditLog["QGIS/ランタイムAPI"]
+  R_bridge_method_GeoDriverBridge_auditLog --> OUT["結果"]
+</pre>
+<h2>検証手順</h2><ul>
+<li><b>連携:</b> <code>bridge_call geo_driver auditLog → entries実在確認</code></li>
+</ul>
+<h2>検証結果</h2><p class='removed'><b>REMOVED</b> </p>
+<p class='meta'>issue #15 追加。次回verifyで確認 / removed in current source</p>
+<p class='meta'><a href='../index.html'>← 一覧へ</a></p>
+<script>mermaid.initialize({startOnLoad:true});</script></body></html>

@@ -172,5 +172,17 @@
   "status_kill_fail": "Error al detener el proceso: {msg}",
   "elapsed_sec": "{n} s",
   "elapsed_min": "{n} min",
-  "elapsed_hour": "{n} h"
+  "elapsed_hour": "{n} h",
+  "label_plugin_repo_sync": "Actualizaciones de plugins distribuidos",
+  "tip_plugin_repo_sync": "Comprueba el repositorio de plugins de QGIS y actualiza los plugins incluidos en el perfil de distribución",
+  "note_plugin_repo_sync": "Comprueba si hay versiones estables más recientes en el repositorio de plugins de QGIS y actualiza los plugins del perfil de distribución. Se aplican a los perfiles de usuario en el siguiente inicio del launcher o al restablecer el perfil.",
+  "btn_sync_profile_plugins": "Comprobar actualizaciones de plugins",
+  "tip_btn_sync_profile_plugins": "Comprueba ahora el repositorio de plugins de QGIS y actualiza los plugins incluidos si hay versiones estables más recientes",
+  "plugin_sync_running": "Comprobando el repositorio de plugins de QGIS…",
+  "plugin_sync_summary": "Comprobación de plugins completada: {updated} actualizados, {errors} con error ({checked} comprobados)",
+  "plugin_sync_update_line": "{package}: {from} → {to}",
+  "plugin_sync_error_line": "Error: {msg}",
+  "plugin_sync_failed": "Error al comprobar actualizaciones de plugins: {msg}",
+  "plugin_sync_last_check": "Última comprobación: {time}",
+  "plugin_sync_never_checked": "Aún no hay ninguna comprobación del repositorio de plugins registrada."
 }

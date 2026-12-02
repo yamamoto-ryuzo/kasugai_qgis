@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.9.0] - 2026-12-02
+
+### Added
+- QGIS プラグインリポジトリから配布プロファイル内プラグインを自動更新する機能を追加。ランチャー起動時に exe 隣接 `profiles/` 内のバンドル済みプラグインをリポジトリ XML と照合し、対象 QGIS バージョンに対応する新しい安定版があれば ZIP を取得して原子的に置き換える。既定24時間間隔、experimental/deprecated は既定対象外。`plugin_repository_sync` / `plugin_repository_sync_interval_hours` / `plugin_repository_allow_experimental` / `plugin_repository_url` で設定可能
+- 開発・リリース用に `python run.py --sync-repo-plugins` を追加。`run.py --build` でもリリース EXE 作成後に同じ Rust 同期処理を best-effort で実行する
+- Web UI の設定タブに「プラグイン更新を確認」ボタン、最終確認日時、前回同期結果（更新プラグイン・バージョン・エラー）の表示を追加。`GET /api/plugin-repo-sync` で状態、`POST /api/plugin-repo-sync` で強制同期を実行できる
+- 同梱プラグインを QGIS プラグインリポジトリ公開版へ更新（qfieldsync v4.24.1、geo_driver 1.0.7、geo_excel 1.10.2、geo_import 2.10.19、geo_userfunc 1.0.12 等）。プロファイル同梱物の変更のため本リリースは full update（update.json `full=true`）
+
 ## [2.8.2] - 2026-11-24
 
 ### Changed

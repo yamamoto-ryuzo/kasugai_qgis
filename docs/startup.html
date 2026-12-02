@@ -22,7 +22,7 @@
 <h3
 id="全体シーケンス">図1: 全体シーケンス（起動～初期化）</h3>
 <pre class="mermaid">flowchart TD
-    A(["qgis_launcher.exe 起動"]) --> B["CLI 引数をパース<br/>--port / --no-update-check<br/>位置引数 URI（ヘッドレス起動トリガー）"]
+    A(["qgis_launcher.exe 起動"]) --> B["CLI 引数をパース<br/>--port / --no-update-check<br/>--force-plugin-repo-sync / --sync-profile-plugins-only<br/>位置引数 URI（ヘッドレス起動トリガー）"]
     B --> D["カレントディレクトリを EXE 所在フォルダへ変更"]
     D --> E["設定読込（3段マージ・後勝ち）<br/>① qgis_settings.json（ベース）<br/>② qgis_settings_override.json（全ユーザー強制）<br/>③ qgis_settings_USERNAME.json（最終適用）"]
     E --> F["project_root 解決<br/>未指定 → 設定ファイル所在フォルダ<br/>project_root 内に別 qgis_settings.json が<br/>存在すればそちらを正として再読込"]
@@ -37,16 +37,17 @@ id="全体シーケンス">図1: 全体シーケンス（起動～初期化）</
     P3 --> P3A["mode=subst（既定）: subst_drive<br/>・local_cache 必須（未指定はエラーでスキップ）<br/>・robocopy_src 指定時は先に robocopy で<br/>  local_cache へミラーリング<br/>  （/MIR /MT:8 /R:1 /W:0、robocopy_exclude は /XD 除外）<br/>・既存割当は subst /D で解除 → 500ms 待機<br/>・subst drive=local_cache でドライブ割当"]
     P3 --> P3B["mode=sync: sync_drive<br/>・remote と local_cache が必須<br/>  （local_cache フォルダは自動作成）<br/>・rclone sync remote → local_cache（変更分のみ）<br/>・既存割当は subst /D で解除 → 500ms 待機<br/>・subst drive=local_cache でドライブ割当"]
     P3 --> P3C["mode=mount: mount_drive（要 WinFsp）<br/>・remote 必須<br/>・既存マウントは mountvol /D で解除 → 500ms 待機<br/>・rclone mount remote drive --no-console<br/>  をバックグラウンドで spawn<br/>・read_only → --read-only<br/>  vfs_cache_* / vfs_write_back をオプション透過<br/>・ドライブ出現を最大30秒ポーリング<br/>  （タイムアウトでも起動は続行）"]
-    P3A --> P4["copy_profiles_at_startup<br/>起動フォルダの profiles\ 直下を<br/>%APPDATA%\QGIS\QGIS{major}\ へコピー<br/>（既存はスキップ）"]
+    P3A --> P4["run_local_sync<br/>qgislocalsync.config ＞ local_sync の順で設定解決<br/>SYNC_SRC → SYNC_DST を robocopy /MIR でミラー同期<br/>EXCLUDE_DIRS 指定フォルダを除外"]
     P3B --> P4
     P3C --> P4
-    P4 --> P5["run_local_sync<br/>qgislocalsync.config ＞ local_sync の順で設定解決<br/>SYNC_SRC → SYNC_DST を robocopy /MIR でミラー同期<br/>EXCLUDE_DIRS 指定フォルダを除外"]
+    P4 --> P45["sync_distribution_profile_plugins_from_repo<br/>QGIS プラグインリポジトリ XML を照合し、<br/>exe 隣接 profiles\ 内のバンドル済みプラグインを<br/>新しい安定版で置換（既定24時間間隔）<br/>失敗時は既存 profiles/ で続行"]
+    P45 --> P5["copy_profiles_at_startup<br/>起動フォルダの profiles\ 直下を<br/>%APPDATA%\QGIS\QGIS{major}\ へコピー<br/>（既存はスキップ）"]
     P5 --> Q{"ヘッドレス?<br/>URI 起動"}
     Q -- "はい（開発用）" --> R1["run_api_server_sync<br/>axum サーバを同一スレッドで起動"]
     Q -- "いいえ" --> R2["run_gui_server<br/>axum をバックグラウンドスレッドで起動"]
     R2 --> R3["bind 完了通知を待機<br/>mpsc チャネル recv（最大90秒）"]
     R3 --> R4["wry/tao の WebView2 ウィンドウに<br/>http://127.0.0.1:PORT/ を表示<br/>（ユーザーデータは %LOCALAPPDATA%\kasugai_qgis\webview2。<br/>Runtime 非搭載時はエラー終了）"]
-    R1 --> T["axum ルート群（両モード共通）<br/>GET / → Web UI（public/index.html 埋込）<br/>GET /health /settings /qgis /profiles /projects<br/>/progress /project-version /update /version<br/>GET /i18n.js /i18n/*file /favicon.ico<br/>POST /settings /launch /reset /update/apply<br/>POST /api/v1/server/stop  GET /api/v1/server/info"]
+    R1 --> T["axum ルート群（両モード共通）<br/>GET / → Web UI（public/index.html 埋込）<br/>GET /health /settings /qgis /profiles /projects<br/>/progress /project-version /update /version<br/>GET /i18n.js /i18n/*file /favicon.ico<br/>POST /settings /launch /reset /update/apply<br/>GET/POST /api/plugin-repo-sync<br/>POST /api/v1/server/stop  GET /api/v1/server/info"]
     R2 -- "共通 axum サーバ" --> T
     T --> U{"ポート bind"}
     U -- "競合" --> U1["既存インスタンスの /health 応答を確認 →<br/>POST /api/v1/server/stop → 解放待ち → 再 bind"]
@@ -60,7 +61,7 @@ id="全体シーケンス">図1: 全体シーケンス（起動～初期化）</
     classDef profile fill:#e9f7ee,stroke:#2e9e56,color:#1a2230
     classDef drive fill:#e3f0fb,stroke:#2b6cb0,color:#1a2230
     classDef dev fill:#ffffff,stroke:#94a3b8,color:#475569
-    class P4,Y profile
+    class P45,P5,Y profile
     class P3,P3A,P3B,P3C drive
     class Q,R1 dev</pre>
 <blockquote>

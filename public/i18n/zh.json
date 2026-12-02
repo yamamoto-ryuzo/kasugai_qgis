@@ -172,5 +172,17 @@
   "status_kill_fail": "结束进程失败: {msg}",
   "elapsed_sec": "{n}秒",
   "elapsed_min": "{n}分钟",
-  "elapsed_hour": "{n}小时"
+  "elapsed_hour": "{n}小时",
+  "label_plugin_repo_sync": "分发插件更新",
+  "tip_plugin_repo_sync": "检查 QGIS 插件仓库并更新分发配置文件中捆绑的插件",
+  "note_plugin_repo_sync": "检查 QGIS 插件仓库中较新的稳定版本，并更新分发配置文件中的插件。这些插件会在下次启动器启动时或通过重置配置文件应用到用户配置文件。",
+  "btn_sync_profile_plugins": "检查插件更新",
+  "tip_btn_sync_profile_plugins": "立即强制检查 QGIS 插件仓库，如有较新的稳定版本则更新捆绑插件",
+  "plugin_sync_running": "正在检查 QGIS 插件仓库…",
+  "plugin_sync_summary": "插件检查完成：已更新 {updated} 个，失败 {errors} 个（共检查 {checked} 个）",
+  "plugin_sync_update_line": "{package}: {from} → {to}",
+  "plugin_sync_error_line": "错误：{msg}",
+  "plugin_sync_failed": "插件更新检查失败：{msg}",
+  "plugin_sync_last_check": "上次检查：{time}",
+  "plugin_sync_never_checked": "尚未记录插件仓库检查。"
 }

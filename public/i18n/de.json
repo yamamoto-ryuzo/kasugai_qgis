@@ -172,5 +172,17 @@
   "status_kill_fail": "Prozess konnte nicht beendet werden: {msg}",
   "elapsed_sec": "{n} s",
   "elapsed_min": "{n} Min.",
-  "elapsed_hour": "{n} Std."
+  "elapsed_hour": "{n} Std.",
+  "label_plugin_repo_sync": "Updates der verteilten Plugins",
+  "tip_plugin_repo_sync": "Prüft das QGIS-Plugin-Repository und aktualisiert die im Verteilungsprofil enthaltenen Plugins",
+  "note_plugin_repo_sync": "Prüft das QGIS-Plugin-Repository auf neuere stabile Versionen und aktualisiert Plugins im Verteilungsprofil. Sie werden beim nächsten Launcher-Start oder durch Zurücksetzen des Profils auf Benutzerprofile angewendet.",
+  "btn_sync_profile_plugins": "Plugin-Updates prüfen",
+  "tip_btn_sync_profile_plugins": "Prüft das QGIS-Plugin-Repository jetzt und aktualisiert enthaltene Plugins, falls neuere stabile Versionen verfügbar sind",
+  "plugin_sync_running": "QGIS-Plugin-Repository wird geprüft…",
+  "plugin_sync_summary": "Plugin-Prüfung abgeschlossen: {updated} aktualisiert, {errors} fehlgeschlagen ({checked} geprüft)",
+  "plugin_sync_update_line": "{package}: {from} → {to}",
+  "plugin_sync_error_line": "Fehler: {msg}",
+  "plugin_sync_failed": "Plugin-Update-Prüfung fehlgeschlagen: {msg}",
+  "plugin_sync_last_check": "Letzte Prüfung: {time}",
+  "plugin_sync_never_checked": "Es wurde noch keine Plugin-Repository-Prüfung aufgezeichnet."
 }

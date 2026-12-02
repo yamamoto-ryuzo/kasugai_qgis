@@ -52,11 +52,12 @@ from qgis.utils import iface
 from qfieldsync.core.cloud_api import CloudNetworkAccessManager
 from qfieldsync.core.cloud_project import CloudProject, ProjectFile, ProjectFileCheckout
 from qfieldsync.core.cloud_transferrer import CloudTransferrer, TransferFileLogsModel
-from qfieldsync.core.errors import QFieldSyncError
+from qfieldsync.core.errors import CannotUploadFileError, QFieldSyncError
 from qfieldsync.core.preferences import Preferences
 from qfieldsync.gui.checker_feedback_table import CheckerFeedbackTable
 from qfieldsync.gui.storage_widget import StorageWidget
 from qfieldsync.utils.file_utils import filesizeformat10
+from qfieldsync.utils.permissions import check_can_upload_file
 from qfieldsync.utils.qt_utils import make_folder_selector, make_icon, make_pixmap
 
 CloudTransferDialogUi, _ = loadUiType(
@@ -222,12 +223,7 @@ class CloudTransferDialog(QDialog, CloudTransferDialogUi):
         self._update_window_title()
 
         if self.cloud_project:
-            self.storage_widget.set_owner(self.cloud_project.owner)
-
-            if self.cloud_project.local_dir:
-                self.show_project_compatibility_page()
-            else:
-                self.show_project_local_dir_selection()
+            self.show_project_files_fetching_page()
         else:
             if self.network_manager.projects_cache.is_currently_open_project_cloud_local:
                 reply = self.network_manager.projects_cache.refresh()
@@ -290,6 +286,8 @@ class CloudTransferDialog(QDialog, CloudTransferDialogUi):
                 self.show_project_files_fetching_page()
 
             self.is_project_compatible_page_prepared = True
+        else:
+            self.check_localized_datasets()
 
     def refresh_project_compatibility_page(self):
         if not self.cloud_project or not self.cloud_project.is_current_qgis_project:
@@ -326,7 +324,17 @@ class CloudTransferDialog(QDialog, CloudTransferDialogUi):
             reply = self.network_manager.projects_cache.get_project_files(
                 self.cloud_project.id
             )
-            reply.finished.connect(lambda: self.check_localized_datasets())
+            reply.finished.connect(self.process_project_files_received)
+
+    def process_project_files_received(self):
+        assert self.cloud_project
+
+        self.storage_widget.set_owner(self.cloud_project.owner)
+
+        if self.cloud_project.local_dir:
+            self.show_project_compatibility_page()
+        else:
+            self.show_project_local_dir_selection()
 
     def show_end_page(
         self, feedback: str = "", logs_model: Optional[TransferFileLogsModel] = None
@@ -727,14 +735,27 @@ class CloudTransferDialog(QDialog, CloudTransferDialogUi):
                 )
                 return
             elif get_qgis_files_within_dir(self.localDirectoryLineEdit.text()):
-                QMessageBox.warning(
-                    None,
-                    self.tr("Warning"),
-                    self.tr(
-                        "The local directory already contains a project file, please pick a different directory."
-                    ),
-                )
-                return
+                if self.cloud_project.cloud_files:
+                    QMessageBox.warning(
+                        None,
+                        self.tr("Warning"),
+                        self.tr(
+                            "The local directory already contains a QGIS project file, please pick a different directory."
+                        ),
+                    )
+                    return
+                elif (
+                    len(get_qgis_files_within_dir(self.localDirectoryLineEdit.text()))
+                    > 1
+                ):
+                    QMessageBox.warning(
+                        None,
+                        self.tr("Warning"),
+                        self.tr(
+                            "The local directory contains multiple QGIS project files, please pick a different directory."
+                        ),
+                    )
+                    return
             elif (
                 os.makedirs(self.localDirectoryLineEdit.text(), exist_ok=True) is False
             ):
@@ -880,11 +901,19 @@ class CloudTransferDialog(QDialog, CloudTransferDialogUi):
     ) -> None:
         assert self.cloud_project
 
-        is_local_enabled = self.cloud_project.user_role != "reader"
+        local_checkbox = QCheckBox()
+
+        try:
+            check_can_upload_file(self.cloud_project, project_file.path)
+            local_checkbox.setEnabled(True)
+        except CannotUploadFileError as err:
+            local_checkbox.setEnabled(False)
+            local_checkbox.setToolTip(str(err))
+
         is_cloud_enabled = bool(project_file.checkout & ProjectFileCheckout.Cloud)
         is_local_checked = False
 
-        if is_local_enabled and project_file.local_path_exists:
+        if local_checkbox.isEnabled() and project_file.local_path_exists:
             assert self.cloud_project.local_dir
 
             local_updated_at = datetime.fromtimestamp(
@@ -899,8 +928,6 @@ class CloudTransferDialog(QDialog, CloudTransferDialogUi):
             else:
                 is_local_checked = True
 
-        local_checkbox = QCheckBox()
-        local_checkbox.setEnabled(is_local_enabled)
         local_checkbox.setChecked(
             is_local_checked and (not is_cloud_enabled or not is_offline_layer)
         )

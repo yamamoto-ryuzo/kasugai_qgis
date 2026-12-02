@@ -1,7 +1,7 @@
 # geo_report — 完全ロジックシート
 
-- 種別: qgis_plugin / バージョン: 2.9.8
-- 生成: 2026-11-15T22:33:28+09:00 / 機能数: 43
+- 種別: qgis_plugin / バージョン: 2.10.1
+- 生成: 2026-12-01T21:52:10+09:00 / 機能数: 51
 
 ## トポロジ
 
@@ -41,6 +41,8 @@ flowchart LR
     bridge_openLayoutManager["openLayoutManager<br/><i>bridge_method</i>"]
     bridge_openPanel["openPanel<br/><i>bridge_method</i>"]
     bridge_pluginInfo["pluginInfo<br/><i>bridge_method</i>"]
+    bridge_previewLayout["previewLayout<br/><i>bridge_method</i>"]
+    bridge_previewThumbnails["previewThumbnails<br/><i>bridge_method</i>"]
     bridge_printOptions["printOptions<br/><i>bridge_method</i>"]
     bridge_refresh["refresh<br/><i>bridge_method</i>"]
     bridge_removeLayout["removeLayout<br/><i>bridge_method</i>"]
@@ -53,7 +55,13 @@ flowchart LR
     ai_bridge_route["bridge_call経由全到達<br/><i>ai_integration</i>"]
     ai_catalog["describe_plugins登録<br/><i>ai_integration</i>"]
     ai_pluginInfo["pluginInfo自己記述<br/><i>ai_integration</i>"]
+    logic_fn___init___py_classFactory["classFactory<br/><i>logic_fn</i>"]
     logic_fn___init___py_log_message["log_message<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_catalog["catalog<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_install_translator["install_translator<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_lang_code["lang_code<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_lookup["lookup<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_translate_text["translate_text<br/><i>logic_fn</i>"]
     logic_fn_plugin_py_log_message["log_message<br/><i>logic_fn</i>"]
   end
   AI --> bridge_addStandardLayout & bridge_closePanel & bridge_createLayout & bridge_duplicateLayout & bridge_itemProperties & bridge_layoutInfo & bridge_listItems & bridge_listLayouts …
@@ -78,11 +86,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — classFactory→プラグインロード済
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — classFactory→プラグインロード済
 
 ### action.GeoReport.initGui — initGui
 
-- kind: `action` / source: `plugin.py:345`
+- kind: `action` / source: `plugin.py:392`
 - signature: `initGui()`
 - 要約: Create the menu entries and toolbar icons inside the QGIS GUI.
 - needs_runtime=True / standalone_ok=False
@@ -95,11 +103,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### action.GeoReport.run — run
 
-- kind: `action` / source: `plugin.py:441`
+- kind: `action` / source: `plugin.py:488`
 - signature: `run()`
 - 要約: Run method that performs all the real work
 - needs_runtime=True / standalone_ok=False
@@ -112,11 +120,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### action.GeoReport.unload — unload
 
-- kind: `action` / source: `plugin.py:377`
+- kind: `action` / source: `plugin.py:424`
 - signature: `unload()`
 - 要約: Removes the plugin menu item and icon from QGIS GUI.
 - needs_runtime=True / standalone_ok=False
@@ -129,11 +137,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### dialog.LayoutFileSelectDialog — LayoutFileSelectDialog
 
-- kind: `dialog` / source: `plugin.py:2625`
+- kind: `dialog` / source: `plugin.py:2742`
 - signature: `LayoutFileSelectDialog`
 - 要約: レイアウトファイル選択ダイアログ
 - needs_runtime=True / standalone_ok=False
@@ -146,11 +154,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=openDialog→screenshot→closeDialog
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### dialog.LayoutSelectorDialog — LayoutSelectorDialog
 
-- kind: `dialog` / source: `plugin.py:611`
+- kind: `dialog` / source: `plugin.py:658`
 - signature: `LayoutSelectorDialog`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -163,11 +171,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=openDialog→screenshot→closeDialog
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.GeoReport._on_dock_visibility_changed — _on_dock_visibility_changed
 
-- kind: `ui_control` / source: `plugin.py:391`
+- kind: `ui_control` / source: `plugin.py:438`
 - signature: `_on_dock_visibility_changed(visible)`
 - 要約: ドックウィジェットの表示状態が変更されたときの処理
 - needs_runtime=True / standalone_ok=False
@@ -180,11 +188,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.LayoutFileSelectDialog.on_file_double_clicked — on_file_double_clicked
 
-- kind: `ui_control` / source: `plugin.py:2728`
+- kind: `ui_control` / source: `plugin.py:2845`
 - signature: `on_file_double_clicked(item)`
 - 要約: ファイルがダブルクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -197,11 +205,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.LayoutFileSelectDialog.on_selection_changed — on_selection_changed
 
-- kind: `ui_control` / source: `plugin.py:2719`
+- kind: `ui_control` / source: `plugin.py:2836`
 - signature: `on_selection_changed(current, previous)`
 - 要約: 選択が変更された時の処理
 - needs_runtime=True / standalone_ok=False
@@ -214,11 +222,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.LayoutSelectorDialog._on_layouts_changed — _on_layouts_changed
 
-- kind: `ui_control` / source: `plugin.py:1050`
+- kind: `ui_control` / source: `plugin.py:1103`
 - signature: `_on_layouts_changed(*args)`
 - 要約: レイアウト構成の変更時に一覧を再読込する
 - needs_runtime=True / standalone_ok=False
@@ -231,11 +239,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.LayoutSelectorDialog.on_item_selected — on_item_selected
 
-- kind: `ui_control` / source: `plugin.py:1661`
+- kind: `ui_control` / source: `plugin.py:1715`
 - signature: `on_item_selected(current, previous)`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -248,11 +256,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.LayoutSelectorDialog.on_layout_selected — on_layout_selected
 
-- kind: `ui_control` / source: `plugin.py:1206`
+- kind: `ui_control` / source: `plugin.py:1259`
 - signature: `on_layout_selected(current, previous)`
 - 要約: レイアウトが選択された時の処理
 - needs_runtime=True / standalone_ok=False
@@ -265,11 +273,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.LayoutSelectorDialog.on_property_changed — on_property_changed
 
-- kind: `ui_control` / source: `plugin.py:1797`
+- kind: `ui_control` / source: `plugin.py:1851`
 - signature: `on_property_changed()`
 - 要約: プロパティが変更された時の処理（リアルタイム更新のための準備）
 - needs_runtime=True / standalone_ok=False
@@ -282,11 +290,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.LayoutSelectorDialog.on_tab_changed — on_tab_changed
 
-- kind: `ui_control` / source: `plugin.py:1157`
+- kind: `ui_control` / source: `plugin.py:1210`
 - signature: `on_tab_changed(index)`
 - 要約: タブが切り替わったときの処理。
 - needs_runtime=True / standalone_ok=False
@@ -299,11 +307,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### bridge.addStandardLayout — addStandardLayout
 
-- kind: `bridge_method` / source: `bridge.py:513`
+- kind: `bridge_method` / source: `bridge.py:529`
 - signature: `addStandardLayout(name=…)`
 - 要約: 標準レイアウトテンプレートをプロジェクトへ追加する。
 - needs_runtime=True / standalone_ok=False
@@ -316,11 +324,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call addStandardLayout → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [results.json]
 
 ### bridge.closePanel — closePanel
 
-- kind: `bridge_method` / source: `bridge.py:316`
+- kind: `bridge_method` / source: `bridge.py:332`
 - signature: `closePanel()`
 - 要約: ドックパネルを閉じる。
 - needs_runtime=True / standalone_ok=False
@@ -333,11 +341,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call closePanel → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.createLayout — createLayout
 
-- kind: `bridge_method` / source: `bridge.py:681`
+- kind: `bridge_method` / source: `bridge.py:697`
 - signature: `createLayout(name)`
 - 要約: 空の印刷レイアウトを新規作成する。
 - needs_runtime=True / standalone_ok=False
@@ -350,11 +358,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call createLayout → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.duplicateLayout — duplicateLayout
 
-- kind: `bridge_method` / source: `bridge.py:669`
+- kind: `bridge_method` / source: `bridge.py:685`
 - signature: `duplicateLayout(layout, new_name=…)`
 - 要約: レイアウトを複製する。
 - needs_runtime=True / standalone_ok=False
@@ -367,11 +375,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call duplicateLayout → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=['']
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.itemProperties — itemProperties
 
-- kind: `bridge_method` / source: `bridge.py:413`
+- kind: `bridge_method` / source: `bridge.py:429`
 - signature: `itemProperties(item=…)`
 - 要約: アイテムのプロパティを返す。
 - needs_runtime=True / standalone_ok=False
@@ -384,11 +392,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call itemProperties → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.layoutInfo — layoutInfo
 
-- kind: `bridge_method` / source: `bridge.py:590`
+- kind: `bridge_method` / source: `bridge.py:606`
 - signature: `layoutInfo()`
 - 要約: 選択中レイアウトの情報テキストを返す。
 - needs_runtime=True / standalone_ok=False
@@ -401,11 +409,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call layoutInfo → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.listItems — listItems
 
-- kind: `bridge_method` / source: `bridge.py:392`
+- kind: `bridge_method` / source: `bridge.py:408`
 - signature: `listItems()`
 - 要約: 選択中レイアウトのアイテム一覧を返す。
 - needs_runtime=True / standalone_ok=False
@@ -418,11 +426,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call listItems → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.listLayouts — listLayouts
 
-- kind: `bridge_method` / source: `bridge.py:323`
+- kind: `bridge_method` / source: `bridge.py:339`
 - signature: `listLayouts()`
 - 要約: プロジェクトの印刷レイアウト一覧を返す。
 - needs_runtime=True / standalone_ok=False
@@ -435,11 +443,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call listLayouts → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [results.json]
 
 ### bridge.listPropertyFiles — listPropertyFiles
 
-- kind: `bridge_method` / source: `bridge.py:604`
+- kind: `bridge_method` / source: `bridge.py:620`
 - signature: `listPropertyFiles()`
 - 要約: ~/QGIS_Layouts の保存済みプロパティJSON一覧を返す。
 - needs_runtime=True / standalone_ok=False
@@ -452,11 +460,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call listPropertyFiles → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.listStandardLayouts — listStandardLayouts
 
-- kind: `bridge_method` / source: `bridge.py:507`
+- kind: `bridge_method` / source: `bridge.py:523`
 - signature: `listStandardLayouts()`
 - 要約: 同梱 composer/*.qpt の標準レイアウト名一覧を返す。
 - needs_runtime=True / standalone_ok=False
@@ -469,11 +477,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call listStandardLayouts → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.loadLayoutProperties — loadLayoutProperties
 
-- kind: `bridge_method` / source: `bridge.py:463`
+- kind: `bridge_method` / source: `bridge.py:479`
 - signature: `loadLayoutProperties(path)`
 - 要約: JSONからプロパティを読み込み選択中レイアウトへ適用。
 - needs_runtime=True / standalone_ok=False
@@ -486,11 +494,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call loadLayoutProperties → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 要実引数(応答あり): {'ok': False, 'error': 'path required'}
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — focused probe with absolute existing JSON path passed [focused-probes.json]
 
 ### bridge.manageLayouts — manageLayouts
 
-- kind: `bridge_method` / source: `bridge.py:488`
+- kind: `bridge_method` / source: `bridge.py:504`
 - signature: `manageLayouts()`
 - 要約: QGISレイアウトマネージャ(削除・名前変更・複製が可能)を開く。
 - needs_runtime=True / standalone_ok=False
@@ -503,11 +511,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call manageLayouts → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.openLayoutManager — openLayoutManager
 
-- kind: `bridge_method` / source: `bridge.py:480`
+- kind: `bridge_method` / source: `bridge.py:496`
 - signature: `openLayoutManager()`
 - 要約: 選択中レイアウトをレイアウトデザイナで開く。
 - needs_runtime=True / standalone_ok=False
@@ -520,11 +528,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call openLayoutManager → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.openPanel — openPanel
 
-- kind: `bridge_method` / source: `bridge.py:304`
+- kind: `bridge_method` / source: `bridge.py:320`
 - signature: `openPanel()`
 - 要約: レイアウト選択ドックパネルを開く。
 - needs_runtime=True / standalone_ok=False
@@ -537,11 +545,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call openPanel → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [results.json]
 
 ### bridge.pluginInfo — pluginInfo
 
-- kind: `bridge_method` / source: `bridge.py:267`
+- kind: `bridge_method` / source: `bridge.py:283`
 - signature: `pluginInfo()`
 - 要約: プラグインの自己記述(id/summary/when_to_use/methods)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -554,11 +562,45 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call pluginInfo → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
+
+### bridge.previewLayout — previewLayout
+
+- kind: `bridge_method` / source: `bridge.py:724`
+- signature: `previewLayout(layout=…, format=…, dpi=…, path=…, includeBase64=…)`
+- 要約: レイアウトを一時描画し生成ファイルのパスを返す。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_bridge_previewLayout["AI/bridge_call"] --> H_bridge_previewLayout["previewLayout"]
+  H_bridge_previewLayout --> R_bridge_previewLayout["QGIS/ランタイムAPI"]
+  R_bridge_previewLayout --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=bridge_call listLayouts → 応答assert
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
+
+### bridge.previewThumbnails — previewThumbnails
+
+- kind: `bridge_method` / source: `bridge.py:777`
+- signature: `previewThumbnails(layouts=…, dpi=…)`
+- 要約: 全(または指定)レイアウトのサムネイルPNGを一括生成する。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_bridge_previewThumbnails["AI/bridge_call"] --> H_bridge_previewThumbnails["previewThumbnails"]
+  H_bridge_previewThumbnails --> R_bridge_previewThumbnails["QGIS/ランタイムAPI"]
+  R_bridge_previewThumbnails --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=bridge_call listLayouts → 応答assert
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.printOptions — printOptions
 
-- kind: `bridge_method` / source: `bridge.py:366`
+- kind: `bridge_method` / source: `bridge.py:382`
 - signature: `printOptions(options=…)`
 - 要約: スケール・角度の取得/設定。{scale, angle} を渡すと設定。
 - needs_runtime=True / standalone_ok=False
@@ -571,11 +613,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call printOptions → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.refresh — refresh
 
-- kind: `bridge_method` / source: `bridge.py:577`
+- kind: `bridge_method` / source: `bridge.py:593`
 - signature: `refresh()`
 - 要約: アイテム情報とレイアウト情報を再読込する。
 - needs_runtime=True / standalone_ok=False
@@ -588,11 +630,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call refresh → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.removeLayout — removeLayout
 
-- kind: `bridge_method` / source: `bridge.py:639`
+- kind: `bridge_method` / source: `bridge.py:655`
 - signature: `removeLayout(layout)`
 - 要約: レイアウトを削除する(確認なし)。
 - needs_runtime=True / standalone_ok=False
@@ -605,11 +647,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call removeLayout → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.renameLayout — renameLayout
 
-- kind: `bridge_method` / source: `bridge.py:649`
+- kind: `bridge_method` / source: `bridge.py:665`
 - signature: `renameLayout(layout, new_name)`
 - 要約: レイアウト名を変更する。
 - needs_runtime=True / standalone_ok=False
@@ -622,11 +664,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call renameLayout → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 要実引数(応答あり): {'ok': False, 'error': 'new_name is empty'}
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.saveLayoutProperties — saveLayoutProperties
 
-- kind: `bridge_method` / source: `bridge.py:447`
+- kind: `bridge_method` / source: `bridge.py:463`
 - signature: `saveLayoutProperties(path=…)`
 - 要約: 選択中レイアウトのアイテムプロパティをJSONへ保存。
 - needs_runtime=True / standalone_ok=False
@@ -639,11 +681,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call saveLayoutProperties → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — focused probe with absolute existing output directory passed [focused-probes.json]
 
 ### bridge.selectLayout — selectLayout
 
-- kind: `bridge_method` / source: `bridge.py:342`
+- kind: `bridge_method` / source: `bridge.py:358`
 - signature: `selectLayout(layout)`
 - 要約: レイアウトを選択する(index/名前)。
 - needs_runtime=True / standalone_ok=False
@@ -656,11 +698,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call selectLayout → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=['']
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [results.json]
 
 ### bridge.setItemProperties — setItemProperties
 
-- kind: `bridge_method` / source: `bridge.py:428`
+- kind: `bridge_method` / source: `bridge.py:444`
 - signature: `setItemProperties(item, properties)`
 - 要約: アイテムのプロパティを部分適用する。
 - needs_runtime=True / standalone_ok=False
@@ -673,11 +715,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call setItemProperties → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.showPrintArea — showPrintArea
 
-- kind: `bridge_method` / source: `bridge.py:379`
+- kind: `bridge_method` / source: `bridge.py:395`
 - signature: `showPrintArea(visible=…)`
 - 要約: 印刷範囲の地図上表示を切り替える。
 - needs_runtime=True / standalone_ok=False
@@ -690,11 +732,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call showPrintArea → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.status — status
 
-- kind: `bridge_method` / source: `bridge.py:284`
+- kind: `bridge_method` / source: `bridge.py:300`
 - signature: `status()`
 - 要約: パネル・選択レイアウト・印刷範囲表示の状態を返す。
 - needs_runtime=True / standalone_ok=False
@@ -707,7 +749,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call status → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### ai.bridge_route — bridge_call経由全到達
 
@@ -724,7 +766,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call 全method→ok/error記録
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 16メソッド到達可能
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 18メソッド到達可能
 
 ### ai.catalog — describe_plugins登録
 
@@ -741,7 +783,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=describe_plugins→plugins[]にid実在+methods非空
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — describe_plugins: methods=23
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — describe_plugins: methods=25
 
 ### ai.pluginInfo — pluginInfo自己記述
 
@@ -758,7 +800,24 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call pluginInfo→メタ一致assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 自己記述あり
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 自己記述あり
+
+### logic_fn.__init__.py:classFactory — classFactory
+
+- kind: `logic_fn` / source: `__init__.py:57`
+- signature: `classFactory(iface)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn___init___py_classFactory["呼出元"] --> H_logic_fn___init___py_classFactory["classFactory"]
+  H_logic_fn___init___py_classFactory --> R_logic_fn___init___py_classFactory["QGIS/ランタイムAPI"]
+  R_logic_fn___init___py_classFactory --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.__init__.py:log_message — log_message
 
@@ -775,7 +834,92 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:catalog — catalog
+
+- kind: `logic_fn` / source: `i18n_json.py:49`
+- signature: `catalog(plugin_dir, lang=None)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_catalog["呼出元"] --> H_logic_fn_i18n_json_py_catalog["catalog"]
+  H_logic_fn_i18n_json_py_catalog --> R_logic_fn_i18n_json_py_catalog["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_catalog --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:install_translator — install_translator
+
+- kind: `logic_fn` / source: `i18n_json.py:90`
+- signature: `install_translator(plugin_dir)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_install_translator["呼出元"] --> H_logic_fn_i18n_json_py_install_translator["install_translator"]
+  H_logic_fn_i18n_json_py_install_translator --> R_logic_fn_i18n_json_py_install_translator["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_install_translator --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:lang_code — lang_code
+
+- kind: `logic_fn` / source: `i18n_json.py:35`
+- signature: `lang_code()`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_lang_code["呼出元"] --> H_logic_fn_i18n_json_py_lang_code["lang_code"]
+  H_logic_fn_i18n_json_py_lang_code --> R_logic_fn_i18n_json_py_lang_code["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_lang_code --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:lookup — lookup
+
+- kind: `logic_fn` / source: `i18n_json.py:66`
+- signature: `lookup(cat, context, source)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_lookup["呼出元"] --> H_logic_fn_i18n_json_py_lookup["lookup"]
+  H_logic_fn_i18n_json_py_lookup --> R_logic_fn_i18n_json_py_lookup["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_lookup --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:translate_text — translate_text
+
+- kind: `logic_fn` / source: `i18n_json.py:83`
+- signature: `translate_text(plugin_dir, context, source, lang=None)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_translate_text["呼出元"] --> H_logic_fn_i18n_json_py_translate_text["translate_text"]
+  H_logic_fn_i18n_json_py_translate_text --> R_logic_fn_i18n_json_py_translate_text["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_translate_text --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.plugin.py:log_message — log_message
 
@@ -792,7 +936,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ## 検証マトリクス
 
@@ -813,8 +957,8 @@ flowchart LR
 | ui.LayoutSelectorDialog.on_property_changed | ui_control | - | ○ | pass |
 | ui.LayoutSelectorDialog.on_tab_changed | ui_control | - | ○ | pass |
 | bridge.addStandardLayout | bridge_method | - | ○ | pass |
-| bridge.closePanel | bridge_method | - | ○ | skip |
-| bridge.createLayout | bridge_method | - | ○ | skip |
+| bridge.closePanel | bridge_method | - | ○ | pass |
+| bridge.createLayout | bridge_method | - | ○ | pass |
 | bridge.duplicateLayout | bridge_method | - | ○ | pass |
 | bridge.itemProperties | bridge_method | - | ○ | pass |
 | bridge.layoutInfo | bridge_method | - | ○ | pass |
@@ -822,22 +966,30 @@ flowchart LR
 | bridge.listLayouts | bridge_method | - | ○ | pass |
 | bridge.listPropertyFiles | bridge_method | - | ○ | pass |
 | bridge.listStandardLayouts | bridge_method | - | ○ | pass |
-| bridge.loadLayoutProperties | bridge_method | - | ○ | skip |
+| bridge.loadLayoutProperties | bridge_method | - | ○ | pass |
 | bridge.manageLayouts | bridge_method | - | ○ | pass |
-| bridge.openLayoutManager | bridge_method | - | ○ | skip |
-| bridge.openPanel | bridge_method | - | ○ | skip |
+| bridge.openLayoutManager | bridge_method | - | ○ | pass |
+| bridge.openPanel | bridge_method | - | ○ | pass |
 | bridge.pluginInfo | bridge_method | - | ○ | pass |
+| bridge.previewLayout | bridge_method | - | ○ | pass |
+| bridge.previewThumbnails | bridge_method | - | ○ | pass |
 | bridge.printOptions | bridge_method | - | ○ | pass |
 | bridge.refresh | bridge_method | - | ○ | pass |
-| bridge.removeLayout | bridge_method | - | ○ | skip |
-| bridge.renameLayout | bridge_method | - | ○ | skip |
-| bridge.saveLayoutProperties | bridge_method | - | ○ | skip |
+| bridge.removeLayout | bridge_method | - | ○ | pass |
+| bridge.renameLayout | bridge_method | - | ○ | pass |
+| bridge.saveLayoutProperties | bridge_method | - | ○ | pass |
 | bridge.selectLayout | bridge_method | - | ○ | pass |
-| bridge.setItemProperties | bridge_method | - | ○ | skip |
-| bridge.showPrintArea | bridge_method | - | ○ | skip |
+| bridge.setItemProperties | bridge_method | - | ○ | pass |
+| bridge.showPrintArea | bridge_method | - | ○ | pass |
 | bridge.status | bridge_method | - | ○ | pass |
 | ai.bridge_route | ai_integration | - | ○ | pass |
 | ai.catalog | ai_integration | - | ○ | pass |
 | ai.pluginInfo | ai_integration | - | ○ | pass |
+| logic_fn.__init__.py:classFactory | logic_fn | - | ○ | removed |
 | logic_fn.__init__.py:log_message | logic_fn | - | ○ | pass |
+| logic_fn.i18n_json.py:catalog | logic_fn | - | ○ | removed |
+| logic_fn.i18n_json.py:install_translator | logic_fn | - | ○ | removed |
+| logic_fn.i18n_json.py:lang_code | logic_fn | - | ○ | removed |
+| logic_fn.i18n_json.py:lookup | logic_fn | - | ○ | removed |
+| logic_fn.i18n_json.py:translate_text | logic_fn | - | ○ | removed |
 | logic_fn.plugin.py:log_message | logic_fn | - | ○ | pass |

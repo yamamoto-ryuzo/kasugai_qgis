@@ -5,7 +5,7 @@ qgisMaximumVersion=4.99
 description=Output vector layer attributes as Excel reports — a plugin wrapper for the QGIS-exportExcel script set (Windows; requires Microsoft Excel and pywin32)
 about=QGIS-exportExcel (https://github.com/yamamoto-ryuzo/QGIS-exportExcel) のレイヤアクション用スクリプト(exportList/exportSingle/exportSingleBulk)を、プラグインメニューからアクティブレイヤ・選択地物に対して実行します。実行にはレイヤ変数(xlsout_*)とwin32com(pywin32)及びExcelが必要です。
 about[en]=Runs the layer-action scripts from QGIS-exportExcel (https://github.com/yamamoto-ryuzo/QGIS-exportExcel) — exportList / exportSingle / exportSingleBulk — from the plugin menu against the active layer or selected features, producing Excel reports from templates. Requires layer variables (xlsout_*), pywin32 (win32com), and Microsoft Excel; Windows only.
-version=1.10.1
+version=1.10.2
 author=yamamoto-ryuzo
 email=ryu@yamakun.net
 homepage=https://github.com/yamamoto-ryuzo/qgis_live_harness/tree/master/qgis-plugin/geo_excel
@@ -13,6 +13,10 @@ tracker=https://github.com/yamamoto-ryuzo/qgis_live_harness/issues
 repository=https://github.com/yamamoto-ryuzo/qgis_live_harness/tree/master/qgis-plugin/geo_excel
 hasProcessingProvider=no
 changelog=
+    Version 1.10.2:
+    - C:/... 形式パスで Excel COM 出力が失敗する問題を修正
+      (帳票パスを normpath で正規化)
+    - bridge run() は出力未達時に ok:false と失敗詳細を返す
     Version 1.10.0:
     - 帳票出力前のドライラン検証 validateRun とテンプレートの
       プレースホルダ/フィールド対応表 fieldMapping をbridgeに追加

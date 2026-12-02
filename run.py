@@ -417,6 +417,21 @@ def sync_bundle_plugins():
     return subprocess.run([sys.executable, str(script)], cwd=ROOT).returncode
 
 
+def sync_profile_plugins_from_repo(use_cargo=False):
+    """Rust 本体で QGIS プラグインリポジトリから download/profiles を更新する。"""
+    args = [
+        "--sync-profile-plugins-only",
+        "--sync-profile-plugins-dir", str(DOWNLOAD_DIR / "profiles"),
+    ]
+    if use_cargo:
+        return subprocess.run(["cargo", "run", "--", *args], cwd=ROOT).returncode
+    exe = ROOT / "target" / "release" / f"{APP_NAME}.exe"
+    if not exe.exists():
+        print(f"ERROR: {exe} not found. Run release build first.")
+        return 1
+    return subprocess.run([str(exe), *args], cwd=ROOT).returncode
+
+
 def build_release_bundle(with_zip=True, full_update=None):
     """リリース一式をビルドし、バージョン情報を同期する。"""
     version = read_cargo_version()
@@ -432,6 +447,11 @@ def build_release_bundle(with_zip=True, full_update=None):
     rc = cargo_build_release()
     if rc != 0:
         return rc
+    # QGIS プラグインリポジトリの公開版を download/profiles へ反映する。
+    # 実際の XML 解析・ZIP ダウンロード・置換は Rust 本体が行う。
+    rc = sync_profile_plugins_from_repo()
+    if rc != 0:
+        print("WARNING: QGIS プラグインリポジトリ同期に失敗しました。既存の download/profiles でビルドを続行します。")
     if with_zip:
         rc = build_zip()
         if rc != 0:
@@ -462,6 +482,8 @@ def main():
                         help="バージョン整合性のみ確認する")
     parser.add_argument("--sync-plugins", action="store_true",
                         help="download/profiles 同梱プラグインを qgis-plugin/* と同期するのみ")
+    parser.add_argument("--sync-repo-plugins", action="store_true",
+                        help="QGIS プラグインリポジトリの公開版を Rust 本体で download/profiles へ同期するのみ")
     parser.add_argument("--tag", action="store_true",
                         help="git tag vX.Y.Z 作成 → push --follow-tags → Pages デプロイ確認まで実行する")
     parser.add_argument("--publish", action="store_true",
@@ -481,6 +503,8 @@ def main():
         return verify_release_consistency(read_cargo_version())
     if args.sync_plugins:
         return sync_bundle_plugins()
+    if args.sync_repo_plugins:
+        return sync_profile_plugins_from_repo(use_cargo=True)
     if args.bump:
         if not re.fullmatch(r"\d+\.\d+\.\d+", args.bump):
             print("ERROR: バージョンは X.Y.Z 形式で指定してください")

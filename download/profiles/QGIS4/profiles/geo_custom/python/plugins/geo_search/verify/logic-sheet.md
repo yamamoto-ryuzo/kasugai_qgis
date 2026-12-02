@@ -1,7 +1,7 @@
 # geo_search — 完全ロジックシート
 
-- 種別: qgis_plugin / バージョン: 4.5.2
-- 生成: 2026-11-15T22:33:28+09:00 / 機能数: 81
+- 種別: qgis_plugin / バージョン: 4.5.4
+- 生成: 2026-12-01T21:52:10+09:00 / 機能数: 87
 
 ## トポロジ
 
@@ -63,12 +63,18 @@ flowchart LR
     ai_bridge_route["bridge_call経由全到達<br/><i>ai_integration</i>"]
     ai_catalog["describe_plugins登録<br/><i>ai_integration</i>"]
     ai_pluginInfo["pluginInfo自己記述<br/><i>ai_integration</i>"]
+    logic_fn___init___py_classFactory["classFactory<br/><i>logic_fn</i>"]
     logic_fn_geocode_py_ensure_address_layer["ensure_address_layer<br/><i>logic_fn</i>"]
     logic_fn_geocode_py_parse_coordinate_query["parse_coordinate_query<br/><i>logic_fn</i>"]
     logic_fn_geocode_py_resolve_api_key["resolve_api_key<br/><i>logic_fn</i>"]
     logic_fn_geocode_py_resolve_yahoo_app_id["resolve_yahoo_app_id<br/><i>logic_fn</i>"]
     logic_fn_geocode_py_results_to_features["results_to_features<br/><i>logic_fn</i>"]
     logic_fn_geocode_py_search["search<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_catalog["catalog<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_install_translator["install_translator<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_lang_code["lang_code<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_lookup["lookup<br/><i>logic_fn</i>"]
+    logic_fn_i18n_json_py_translate_text["translate_text<br/><i>logic_fn</i>"]
     logic_fn_log_py_log_message["log_message<br/><i>logic_fn</i>"]
     logic_fn_theme_py_apply_legend_visibility["apply_legend_visibility<br/><i>logic_fn</i>"]
     logic_fn_theme_py_apply_theme["apply_theme<br/><i>logic_fn</i>"]
@@ -115,7 +121,7 @@ flowchart LR
 ```
 
 - 検証: 単独=import→呼出→戻り値assert / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — standalone経路のみ(要runtime依存無し)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — standalone経路のみ(要runtime依存無し)
 
 ### action.SearchAddressFeature.unload — unload
 
@@ -132,7 +138,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### action.SearchFeature.unload — unload
 
@@ -149,7 +155,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### action.SearchOwnerFeature.unload — unload
 
@@ -166,7 +172,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### action.SearchTextFeature.unload — unload
 
@@ -183,7 +189,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### action.SearchTibanFeature.unload — unload
 
@@ -200,11 +206,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### action.plugin.initGui — initGui
 
-- kind: `action` / source: `plugin.py:83`
+- kind: `action` / source: `plugin.py:131`
 - signature: `initGui()`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -217,11 +223,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### action.plugin.run — run
 
-- kind: `action` / source: `plugin.py:1456`
+- kind: `action` / source: `plugin.py:1510`
 - signature: `run(state=…, layer=…, view_fields=…)`
 - 要約: 検索ダイアログを表示する
 - needs_runtime=True / standalone_ok=False
@@ -234,11 +240,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### action.plugin.unload — unload
 
-- kind: `action` / source: `plugin.py:839`
+- kind: `action` / source: `plugin.py:893`
 - signature: `unload()`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -251,7 +257,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call/generic trigger→実在確認
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### dialog.ResultDialog — ResultDialog
 
@@ -268,7 +274,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=openDialog→screenshot→closeDialog
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### dialog.SearchDialog — SearchDialog
 
@@ -285,7 +291,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=openDialog→screenshot→closeDialog
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### dialog.SearchWidget — SearchWidget
 
@@ -302,7 +308,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=openDialog→screenshot→closeDialog
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### dialog.SettingsDialog — SettingsDialog
 
@@ -319,7 +325,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=openDialog→screenshot→closeDialog
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.ResultDialog._on_tab_changed — _on_tab_changed
 
@@ -336,11 +342,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.plugin._on_additive_toggled — _on_additive_toggled
 
-- kind: `ui_control` / source: `plugin.py:354`
+- kind: `ui_control` / source: `plugin.py:408`
 - signature: `_on_additive_toggled(checked)`
 - 要約: Handler for additive_theme_action.toggled
 - needs_runtime=True / standalone_ok=False
@@ -353,11 +359,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.plugin._on_map_themes_changed — _on_map_themes_changed
 
-- kind: `ui_control` / source: `plugin.py:807`
+- kind: `ui_control` / source: `plugin.py:861`
 - signature: `_on_map_themes_changed(*args, **kwargs)`
 - 要約: Wrapper for mapThemesChanged signal: log and delegate.
 - needs_runtime=True / standalone_ok=False
@@ -370,11 +376,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.plugin._on_theme_collection_changed — _on_theme_collection_changed
 
-- kind: `ui_control` / source: `plugin.py:823`
+- kind: `ui_control` / source: `plugin.py:877`
 - signature: `_on_theme_collection_changed(*args, **kwargs)`
 - 要約: Wrapper for legacy theme collection 'changed' signal.
 - needs_runtime=True / standalone_ok=False
@@ -387,11 +393,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.plugin.on_group_changed — on_group_changed
 
-- kind: `ui_control` / source: `plugin.py:424`
+- kind: `ui_control` / source: `plugin.py:478`
 - signature: `on_group_changed(index)`
 - 要約: Called when user selects a group; filter themes accordingly.
 - needs_runtime=True / standalone_ok=False
@@ -404,11 +410,11 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### ui.plugin.on_project_saved — on_project_saved
 
-- kind: `ui_control` / source: `plugin.py:1636`
+- kind: `ui_control` / source: `plugin.py:1690`
 - signature: `on_project_saved()`
 - 要約: プロジェクトが保存された時の処理
 - needs_runtime=True / standalone_ok=False
@@ -421,7 +427,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### bridge.addTab — addTab
 
@@ -438,7 +444,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call addTab → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 要実引数(応答あり): {'ok': False, 'error': 'config must be an object with Title'}
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.addTabFromCurrentLayer — addTabFromCurrentLayer
 
@@ -455,7 +461,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call addTabFromCurrentLayer → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.applyTheme — applyTheme
 
@@ -472,7 +478,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call applyTheme → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.closeDialog — closeDialog
 
@@ -489,7 +495,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call closeDialog → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.getSettings — getSettings
 
@@ -506,7 +512,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call getSettings → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.listTabs — listTabs
 
@@ -523,7 +529,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call listTabs → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.listThemes — listThemes
 
@@ -540,7 +546,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call listThemes → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.loadUserTheme — loadUserTheme
 
@@ -557,7 +563,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call loadUserTheme → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 要実引数(応答あり): {'ok': False, 'error': 'failed to read user theme: '}
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.openDialog — openDialog
 
@@ -574,7 +580,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call openDialog → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.openSettings — openSettings
 
@@ -591,7 +597,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call openSettings → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.pluginInfo — pluginInfo
 
@@ -608,7 +614,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call pluginInfo → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.reloadDialog — reloadDialog
 
@@ -625,7 +631,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call reloadDialog → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.removeTab — removeTab
 
@@ -642,7 +648,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call removeTab → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.resultDisplayMode — resultDisplayMode
 
@@ -659,7 +665,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call resultDisplayMode → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.resultPage — resultPage
 
@@ -676,7 +682,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call resultPage → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.results — results
 
@@ -693,7 +699,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call results → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.saveUserTheme — saveUserTheme
 
@@ -710,7 +716,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call saveUserTheme → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.search — search
 
@@ -727,7 +733,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call search → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.searchAddress — searchAddress
 
@@ -744,7 +750,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call searchAddress → 応答assert
-- 結果: **pass** 2026-11-15T22:35:31+09:00 — 実クエリ検証で pass: searchAddress('35.6812,139.7671') → ok:true provider=coords count=1 zoomed=true (2026-11-15再確認)。ランナーが全引数デフォルトのメソッドを無引数で呼び 'empty query' となった検証手順上の誤り。verify runner の引数合成の改善課題は Issue 参照
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.searchOptions — searchOptions
 
@@ -761,7 +767,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call searchOptions → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.selectTab — selectTab
 
@@ -778,7 +784,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call selectTab → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.setSettings — setSettings
 
@@ -795,7 +801,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call setSettings → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **skip** 2026-12-01T21:54:20+09:00 — 検索設定ファイル差替えはユーザ設定へ影響するため今回は非実行 [full-runtime-latest.json]
 
 ### bridge.setTabSetting — setTabSetting
 
@@ -812,7 +818,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call setTabSetting → 応答assert
-- 結果: **skip** 2026-11-15T22:33:28+09:00 — 副作用/破壊的/外部通信操作のため手動検証対象
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.status — status
 
@@ -829,7 +835,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call status → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.suggest — suggest
 
@@ -846,7 +852,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call suggest → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.tabOptions — tabOptions
 
@@ -863,7 +869,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call tabOptions → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.tabSetting — tabSetting
 
@@ -880,7 +886,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call tabSetting → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.themeAdditive — themeAdditive
 
@@ -897,7 +903,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call themeAdditive → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### bridge.zoom — zoom
 
@@ -914,7 +920,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call zoom → 応答assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — bridge_call応答あり args=[]
+- 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
 ### ai.bridge_route — bridge_call経由全到達
 
@@ -931,7 +937,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call 全method→ok/error記録
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 21メソッド到達可能
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 21メソッド到達可能
 
 ### ai.catalog — describe_plugins登録
 
@@ -948,7 +954,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=describe_plugins→plugins[]にid実在+methods非空
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — describe_plugins: methods=28
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — describe_plugins: methods=28
 
 ### ai.pluginInfo — pluginInfo自己記述
 
@@ -965,7 +971,24 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=bridge_call pluginInfo→メタ一致assert
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 自己記述あり
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 自己記述あり
+
+### logic_fn.__init__.py:classFactory — classFactory
+
+- kind: `logic_fn` / source: `__init__.py:8`
+- signature: `classFactory(iface)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn___init___py_classFactory["呼出元"] --> H_logic_fn___init___py_classFactory["classFactory"]
+  H_logic_fn___init___py_classFactory --> R_logic_fn___init___py_classFactory["QGIS/ランタイムAPI"]
+  R_logic_fn___init___py_classFactory --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.geocode.py:ensure_address_layer — ensure_address_layer
 
@@ -982,7 +1005,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.geocode.py:parse_coordinate_query — parse_coordinate_query
 
@@ -999,7 +1022,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.geocode.py:resolve_api_key — resolve_api_key
 
@@ -1016,7 +1039,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.geocode.py:resolve_yahoo_app_id — resolve_yahoo_app_id
 
@@ -1033,7 +1056,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.geocode.py:results_to_features — results_to_features
 
@@ -1050,7 +1073,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.geocode.py:search — search
 
@@ -1067,7 +1090,92 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:catalog — catalog
+
+- kind: `logic_fn` / source: `i18n_json.py:49`
+- signature: `catalog(plugin_dir, lang=None)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_catalog["呼出元"] --> H_logic_fn_i18n_json_py_catalog["catalog"]
+  H_logic_fn_i18n_json_py_catalog --> R_logic_fn_i18n_json_py_catalog["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_catalog --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:install_translator — install_translator
+
+- kind: `logic_fn` / source: `i18n_json.py:90`
+- signature: `install_translator(plugin_dir)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_install_translator["呼出元"] --> H_logic_fn_i18n_json_py_install_translator["install_translator"]
+  H_logic_fn_i18n_json_py_install_translator --> R_logic_fn_i18n_json_py_install_translator["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_install_translator --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:lang_code — lang_code
+
+- kind: `logic_fn` / source: `i18n_json.py:35`
+- signature: `lang_code()`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_lang_code["呼出元"] --> H_logic_fn_i18n_json_py_lang_code["lang_code"]
+  H_logic_fn_i18n_json_py_lang_code --> R_logic_fn_i18n_json_py_lang_code["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_lang_code --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:lookup — lookup
+
+- kind: `logic_fn` / source: `i18n_json.py:66`
+- signature: `lookup(cat, context, source)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_lookup["呼出元"] --> H_logic_fn_i18n_json_py_lookup["lookup"]
+  H_logic_fn_i18n_json_py_lookup --> R_logic_fn_i18n_json_py_lookup["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_lookup --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
+
+### logic_fn.i18n_json.py:translate_text — translate_text
+
+- kind: `logic_fn` / source: `i18n_json.py:83`
+- signature: `translate_text(plugin_dir, context, source, lang=None)`
+- 要約: 
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_i18n_json_py_translate_text["呼出元"] --> H_logic_fn_i18n_json_py_translate_text["translate_text"]
+  H_logic_fn_i18n_json_py_translate_text --> R_logic_fn_i18n_json_py_translate_text["QGIS/ランタイムAPI"]
+  R_logic_fn_i18n_json_py_translate_text --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=runtime import/inspect + 呼出経路または代表動作で検証
+- 結果: **removed** 2026-12-01T21:45:34+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.log.py:log_message — log_message
 
@@ -1084,7 +1192,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:apply_legend_visibility — apply_legend_visibility
 
@@ -1101,7 +1209,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:apply_theme — apply_theme
 
@@ -1118,7 +1226,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:apply_user_theme — apply_user_theme
 
@@ -1135,7 +1243,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:collect_visible_layer_reload — collect_visible_layer_reload
 
@@ -1152,7 +1260,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:collect_visible_layer_snapshot — collect_visible_layer_snapshot
 
@@ -1169,7 +1277,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:get_layer_legend_state — get_layer_legend_state
 
@@ -1186,7 +1294,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:get_visible_layer_snapshot — get_visible_layer_snapshot
 
@@ -1203,7 +1311,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:group_themes — group_themes
 
@@ -1220,7 +1328,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:list_visible_layer_snapshots — list_visible_layer_snapshots
 
@@ -1237,7 +1345,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:load_user_theme — load_user_theme
 
@@ -1254,7 +1362,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:log_layer_legend_state — log_layer_legend_state
 
@@ -1271,7 +1379,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:log_layer_legend_state_by_name — log_layer_legend_state_by_name
 
@@ -1288,7 +1396,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:parse_theme_group — parse_theme_group
 
@@ -1305,7 +1413,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:remove_temp_theme — remove_temp_theme
 
@@ -1322,7 +1430,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:restore_temp_theme — restore_temp_theme
 
@@ -1339,7 +1447,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:save_current_state_as_temp_theme — save_current_state_as_temp_theme
 
@@ -1356,7 +1464,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.theme.py:save_user_theme — save_user_theme
 
@@ -1373,7 +1481,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.utils.py:get_feature_by_id — get_feature_by_id
 
@@ -1390,7 +1498,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.utils.py:name2layer — name2layer
 
@@ -1407,7 +1515,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.utils.py:name2layers — name2layers
 
@@ -1424,7 +1532,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.utils.py:remove_entry_from_json_file — remove_entry_from_json_file
 
@@ -1441,7 +1549,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.utils.py:set_project_variable — set_project_variable
 
@@ -1458,7 +1566,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ### logic_fn.utils.py:unique_values — unique_values
 
@@ -1475,7 +1583,7 @@ flowchart LR
 ```
 
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
-- 結果: **pass** 2026-11-15T22:33:28+09:00 — 属性/シンボル実在確認(pyeval)
+- 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
 ## 検証マトリクス
 
@@ -1500,29 +1608,29 @@ flowchart LR
 | ui.plugin._on_theme_collection_changed | ui_control | - | ○ | pass |
 | ui.plugin.on_group_changed | ui_control | - | ○ | pass |
 | ui.plugin.on_project_saved | ui_control | - | ○ | pass |
-| bridge.addTab | bridge_method | - | ○ | skip |
+| bridge.addTab | bridge_method | - | ○ | pass |
 | bridge.addTabFromCurrentLayer | bridge_method | - | ○ | pass |
-| bridge.applyTheme | bridge_method | - | ○ | skip |
-| bridge.closeDialog | bridge_method | - | ○ | skip |
+| bridge.applyTheme | bridge_method | - | ○ | pass |
+| bridge.closeDialog | bridge_method | - | ○ | pass |
 | bridge.getSettings | bridge_method | - | ○ | pass |
 | bridge.listTabs | bridge_method | - | ○ | pass |
 | bridge.listThemes | bridge_method | - | ○ | pass |
-| bridge.loadUserTheme | bridge_method | - | ○ | skip |
-| bridge.openDialog | bridge_method | - | ○ | skip |
-| bridge.openSettings | bridge_method | - | ○ | skip |
+| bridge.loadUserTheme | bridge_method | - | ○ | pass |
+| bridge.openDialog | bridge_method | - | ○ | pass |
+| bridge.openSettings | bridge_method | - | ○ | pass |
 | bridge.pluginInfo | bridge_method | - | ○ | pass |
 | bridge.reloadDialog | bridge_method | - | ○ | pass |
-| bridge.removeTab | bridge_method | - | ○ | skip |
+| bridge.removeTab | bridge_method | - | ○ | pass |
 | bridge.resultDisplayMode | bridge_method | - | ○ | pass |
 | bridge.resultPage | bridge_method | - | ○ | pass |
 | bridge.results | bridge_method | - | ○ | pass |
-| bridge.saveUserTheme | bridge_method | - | ○ | skip |
+| bridge.saveUserTheme | bridge_method | - | ○ | pass |
 | bridge.search | bridge_method | - | ○ | pass |
 | bridge.searchAddress | bridge_method | - | ○ | pass |
 | bridge.searchOptions | bridge_method | - | ○ | pass |
 | bridge.selectTab | bridge_method | - | ○ | pass |
 | bridge.setSettings | bridge_method | - | ○ | skip |
-| bridge.setTabSetting | bridge_method | - | ○ | skip |
+| bridge.setTabSetting | bridge_method | - | ○ | pass |
 | bridge.status | bridge_method | - | ○ | pass |
 | bridge.suggest | bridge_method | - | ○ | pass |
 | bridge.tabOptions | bridge_method | - | ○ | pass |
@@ -1532,12 +1640,18 @@ flowchart LR
 | ai.bridge_route | ai_integration | - | ○ | pass |
 | ai.catalog | ai_integration | - | ○ | pass |
 | ai.pluginInfo | ai_integration | - | ○ | pass |
+| logic_fn.__init__.py:classFactory | logic_fn | - | ○ | removed |
 | logic_fn.geocode.py:ensure_address_layer | logic_fn | - | ○ | pass |
 | logic_fn.geocode.py:parse_coordinate_query | logic_fn | - | ○ | pass |
 | logic_fn.geocode.py:resolve_api_key | logic_fn | - | ○ | pass |
 | logic_fn.geocode.py:resolve_yahoo_app_id | logic_fn | - | ○ | pass |
 | logic_fn.geocode.py:results_to_features | logic_fn | - | ○ | pass |
 | logic_fn.geocode.py:search | logic_fn | - | ○ | pass |
+| logic_fn.i18n_json.py:catalog | logic_fn | - | ○ | removed |
+| logic_fn.i18n_json.py:install_translator | logic_fn | - | ○ | removed |
+| logic_fn.i18n_json.py:lang_code | logic_fn | - | ○ | removed |
+| logic_fn.i18n_json.py:lookup | logic_fn | - | ○ | removed |
+| logic_fn.i18n_json.py:translate_text | logic_fn | - | ○ | removed |
 | logic_fn.log.py:log_message | logic_fn | - | ○ | pass |
 | logic_fn.theme.py:apply_legend_visibility | logic_fn | - | ○ | pass |
 | logic_fn.theme.py:apply_theme | logic_fn | - | ○ | pass |

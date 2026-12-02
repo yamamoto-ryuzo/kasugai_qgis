@@ -1,0 +1,45 @@
+{
+  "compileall": {
+    "rc": 0,
+    "out": ""
+  },
+  "flake8": {
+    "rc": 1,
+    "out": "C:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\line_width.py:1:1: F403 'from qgis.core import *' used; unable to detect undefined names\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\line_width.py:4:2: F405 'qgsfunction' may be undefined, or defined from star imports: qgis.core\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:1:1: F403 'from qgis.core import *' used; unable to detect undefined names\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:2:1: F403 'from qgis.gui import *' used; unable to detect undefined names\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:17:2: F405 'qgsfunction' may be undefined, or defined from star imports: qgis.core, qgis.gui\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:25:5: F841 local variable 'FULLWIDTH_ALL' is assigned to but never used\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:30:54: W605 invalid escape sequence '\\]'\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:32:5: F841 local variable 'HALFWIDTH_ALL' is assigned to but never used\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:48:5: F841 local variable 'FULLWIDTH_ALL' is assigned to but never used\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:53:54: W605 invalid escape sequence '\\]'\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:55:5: F841 local variable 'HALFWIDTH_ALL' is assigned to but never used\n<unknown>:30: SyntaxWarning: invalid escape sequence '\\]'\n<unknown>:53: SyntaxWarning: invalid escape sequence '\\]'"
+  },
+  "bandit": {
+    "rc": 0,
+    "out": "[main]\tINFO\tUsing ini file for skipped tests\n[main]\tINFO\tUsing command line arg for selected targets\n[tester]\tWARNING\tnosec encountered (B112), but no failed test on file C:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\bridge.py:672\n[warnings]\tWARNING\tinvalid escape sequence '\\]'\n\n[warnings]\tWARNING\tinvalid escape sequence '\\]'\n\n[tester]\tWARNING\tnosec encountered (B102), but no failed test on file C:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\library.py:269"
+  },
+  "ran_at": "2026-12-01T21:52:10+09:00",
+  "reload": {
+    "loaded": true,
+    "opened": false,
+    "plugins": [
+      "ImportPhotos",
+      "MetaSearch",
+      "Qgis2threejs",
+      "QuickDEM4JP",
+      "StreetView",
+      "db_manager_community",
+      "gdalprovider",
+      "geo_driver",
+      "geo_excel",
+      "geo_import",
+      "geo_launcher",
+      "geo_legend",
+      "geo_report",
+      "geo_search",
+      "geo_userfunc",
+      "geo_webview",
+      "menu_from_project",
+      "mmqgis",
+      "mojxml_plugin",
+      "plateau_plugin",
+      "processing",
+      "qfieldsync",
+      "qgisprovider",
+      "searchlayers"
+    ]
+  }
+}

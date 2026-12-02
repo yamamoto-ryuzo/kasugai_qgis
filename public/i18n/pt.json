@@ -172,5 +172,17 @@
   "status_kill_fail": "Falha ao terminar o processo: {msg}",
   "elapsed_sec": "{n} s",
   "elapsed_min": "{n} min",
-  "elapsed_hour": "{n} h"
+  "elapsed_hour": "{n} h",
+  "label_plugin_repo_sync": "Atualizações de plugins distribuídos",
+  "tip_plugin_repo_sync": "Verifica o repositório de plugins do QGIS e atualiza os plugins incluídos no perfil de distribuição",
+  "note_plugin_repo_sync": "Verifica versões estáveis mais recentes no repositório de plugins do QGIS e atualiza os plugins do perfil de distribuição. Eles são aplicados aos perfis de usuário na próxima inicialização do launcher ou ao redefinir o perfil.",
+  "btn_sync_profile_plugins": "Verificar atualizações de plugins",
+  "tip_btn_sync_profile_plugins": "Verifica agora o repositório de plugins do QGIS e atualiza os plugins incluídos se houver versões estáveis mais recentes",
+  "plugin_sync_running": "Verificando o repositório de plugins do QGIS…",
+  "plugin_sync_summary": "Verificação de plugins concluída: {updated} atualizados, {errors} com falha ({checked} verificados)",
+  "plugin_sync_update_line": "{package}: {from} → {to}",
+  "plugin_sync_error_line": "Erro: {msg}",
+  "plugin_sync_failed": "Falha ao verificar atualizações de plugins: {msg}",
+  "plugin_sync_last_check": "Última verificação: {time}",
+  "plugin_sync_never_checked": "Ainda não há verificação do repositório de plugins registrada."
 }

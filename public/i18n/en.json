@@ -172,5 +172,17 @@
   "status_kill_fail": "Failed to stop process: {msg}",
   "elapsed_sec": "{n}s",
   "elapsed_min": "{n}m",
-  "elapsed_hour": "{n}h"
+  "elapsed_hour": "{n}h",
+  "label_plugin_repo_sync": "Distribution plugin updates",
+  "tip_plugin_repo_sync": "Check the QGIS plugin repository and update plugins bundled in the distribution profile",
+  "note_plugin_repo_sync": "Checks the QGIS plugin repository for newer stable versions and updates plugins in the distribution profile. They are applied to user profiles on the next launcher startup or by resetting the profile.",
+  "btn_sync_profile_plugins": "Check plugin updates",
+  "tip_btn_sync_profile_plugins": "Force-check the QGIS plugin repository now and update bundled plugins if newer stable versions are available",
+  "plugin_sync_running": "Checking the QGIS plugin repository…",
+  "plugin_sync_summary": "Plugin check completed: {updated} updated, {errors} failed ({checked} checked)",
+  "plugin_sync_update_line": "{package}: {from} → {to}",
+  "plugin_sync_error_line": "Error: {msg}",
+  "plugin_sync_failed": "Plugin update check failed: {msg}",
+  "plugin_sync_last_check": "Last check: {time}",
+  "plugin_sync_never_checked": "No plugin repository check has been recorded yet."
 }

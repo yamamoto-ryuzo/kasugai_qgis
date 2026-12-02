@@ -154,6 +154,13 @@ class CloudProjectsDialog(QDialog, CloudProjectsDialogUi):
 
         self.projectsSearch.textChanged.connect(self.filter_projects_search)
 
+        self.projectsTable.setWordWrap(False)
+        self.projectsTable.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch
+        )
+        self.projectsTable.horizontalHeader().hide()
+        self.projectsTable.verticalHeader().hide()
+
         self.cloud_projects_model = CloudProjectsModel(self.network_manager, self)
         self.cloud_projects_model.set_include_public(False)
         self.cloud_projects_model.refreshed.connect(
@@ -764,9 +771,9 @@ class CloudProjectsDialog(QDialog, CloudProjectsDialogUi):
         self.launch()
 
     def on_project_delete_button_clicked(self) -> None:
-        username = self.network_manager.user_details["username"]
+        project_owner = self.current_cloud_project.owner
         project_name = self.current_cloud_project.name
-        expected_input = f"{username}/{project_name}"
+        expected_input = f"{project_owner}/{project_name}"
 
         def ask(maybe_warning: str = ""):
             delete_msg = self.tr("Delete QFieldCloud project")
@@ -831,6 +838,19 @@ class CloudProjectsDialog(QDialog, CloudProjectsDialogUi):
         self.show_project_form()
 
     def on_create_button_clicked(self) -> None:
+        project_storage_type = QgsProject.instance().projectStorage()
+
+        if project_storage_type is not None:
+            QMessageBox.warning(
+                self,
+                self.tr("Warning"),
+                self.tr(
+                    "The QGIS project file must be stored as a `.qgs`/`.qgz` file! "
+                    f'Storing within a database "{project_storage_type.type()}" is not supported.'
+                ),
+            )
+            return
+
         self.show_create_project()
 
     def show_project_form(self) -> None:

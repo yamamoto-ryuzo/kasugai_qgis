@@ -13,7 +13,7 @@ code{background:#f5f5f5;padding:1px 4px}
 h1{font-size:1.4em}h2{font-size:1.1em;border-bottom:1px solid #ddd}
 </style></head><body>
 <h1>xyzExport <code>bridge.xyzExport</code></h1>
-<p class='meta'>kind=bridge_method / source=<code>bridge.py:1281</code> / signature=<code>xyzExport(layers=…, zmin=…, zmax=…, out_dir=…, add_to_project=…, progress_cb=…)</code></p>
+<p class='meta'>kind=bridge_method / source=<code>bridge.py:1403</code> / signature=<code>xyzExport(layers=…, zmin=…, zmax=…, out_dir=…, add_to_project=…, progress_cb=…)</code></p>
 <p>指定レイヤだけを XYZ タイルへ焼き付ける(独立機能)。</p>
 <p class='meta'>依存: QGISプラグインロード, geo_driver</p>
 <h2>ロジック</h2>
@@ -26,7 +26,7 @@ flowchart LR
 <h2>検証手順</h2><ul>
 <li><b>連携:</b> <code>bridge_call xyzExport → 応答assert</code></li>
 </ul>
-<h2>検証結果</h2><p class='untested'><b>UNTESTED</b> </p>
-<p class='meta'>auto-added</p>
+<h2>検証結果</h2><p class='pass'><b>PASS</b> 2026-12-01T21:54:20+09:00</p>
+<p class='meta'>実機 bridge_call 検証 pass [full-runtime-latest.json]</p>
 <p class='meta'><a href='../index.html'>← 一覧へ</a></p>
 <script>mermaid.initialize({startOnLoad:true});</script></body></html>

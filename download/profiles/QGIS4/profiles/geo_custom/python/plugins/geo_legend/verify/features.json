@@ -1,7 +1,7 @@
 {
   "component": "geo_legend",
   "component_type": "qgis_plugin",
-  "version": "2.8.0",
+  "version": "2.10.1",
   "driver": {
     "type": "qgis_live_harness",
     "detect": "GET http://127.0.0.1:<http_port>/api/health",
@@ -10,7 +10,7 @@
     "control": "POST /api/cmd Bearer <live_dir token>",
     "detected_from": "scripts/qgis-session.mjs, live_driver.py"
   },
-  "updated": "2026-11-15T22:33:28+09:00",
+  "updated": "2026-12-01T22:31:12+09:00",
   "features": [
     {
       "id": "entry_point.__init__.py:classFactory",
@@ -27,14 +27,14 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone経路のみ(要runtime依存無し)"
     },
     {
       "id": "action.LegendView.initGui",
       "kind": "action",
       "name": "initGui",
-      "source": "legend_view.py:210",
+      "source": "legend_view.py:257",
       "signature": "initGui()",
       "summary": "Create the menu entries and toolbar icons inside the QGIS GUI.",
       "needs_runtime": true,
@@ -45,14 +45,14 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "action.LegendView.run",
       "kind": "action",
       "name": "run",
-      "source": "legend_view.py:255",
+      "source": "legend_view.py:302",
       "signature": "run()",
       "summary": "Run method that loads and starts the plugin",
       "needs_runtime": true,
@@ -63,14 +63,14 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "action.LegendView.unload",
       "kind": "action",
       "name": "unload",
-      "source": "legend_view.py:241",
+      "source": "legend_view.py:288",
       "signature": "unload()",
       "summary": "Removes the plugin menu item and icon from QGIS GUI.",
       "needs_runtime": true,
@@ -81,14 +81,14 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "dialog.LegendViewDockWidget",
       "kind": "dialog",
       "name": "LegendViewDockWidget",
-      "source": "legend_view_dockwidget.py:52",
+      "source": "legend_view_dockwidget.py:53",
       "signature": "LegendViewDockWidget",
       "summary": "",
       "needs_runtime": true,
@@ -99,15 +99,15 @@
         "integrated": "openDialog→screenshot→closeDialog"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "bridge.addLayoutLegend",
       "kind": "bridge_method",
       "name": "addLayoutLegend",
-      "source": "bridge.py:915",
-      "signature": "addLayoutLegend(layout=…, title=…, x=…, y=…, w=…, h=…, layers=…, linked_map=…, filter_by_map=…)",
+      "source": "bridge.py:938",
+      "signature": "addLayoutLegend(layout=None, title='凡例', x=None, y=None, w=None, h=None, layers=None, linked_map=None, filter_by_map=False)",
       "summary": "印刷レイアウトに凡例アイテムを追加する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -120,15 +120,15 @@
         "integrated": "bridge_call addLayoutLegend → レイアウトに凡例アイテム実在assert(実測pass)"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "focused probe with explicitly created print layout passed [focused-probes.json]"
     },
     {
       "id": "bridge.applyCategories",
       "kind": "bridge_method",
       "name": "applyCategories",
-      "source": "bridge.py:721",
-      "signature": "applyCategories(layer=…, field=…, ramp=…, labels=…, colors=…)",
+      "source": "bridge.py:744",
+      "signature": "applyCategories(layer=None, field=None, ramp=None, labels=None, colors=None)",
       "summary": "個別値分類レンダラを作成し凡例を作る。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -140,16 +140,16 @@
         "standalone": "",
         "integrated": "bridge_call applyCategories → renderer=categorizedSymbol+legendSymbolItems assert(実測pass)"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.applyGraduated",
       "kind": "bridge_method",
       "name": "applyGraduated",
-      "source": "bridge.py:761",
-      "signature": "applyGraduated(layer=…, field=…, classes=…, ramp=…, method=…)",
+      "source": "bridge.py:784",
+      "signature": "applyGraduated(layer=None, field=None, classes=5, ramp=None, method='equal')",
       "summary": "数値フィールドの階級区分レンダラを作成し凡例を作る。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -161,16 +161,16 @@
         "standalone": "",
         "integrated": "bridge_call applyGraduated → renderer=graduatedSymbol+レンジassert(実測pass)"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.applyRules",
       "kind": "bridge_method",
       "name": "applyRules",
-      "source": "bridge.py:842",
-      "signature": "applyRules(layer=…, rules=…, else_label=…)",
+      "source": "bridge.py:865",
+      "signature": "applyRules(layer=None, rules=None, else_label=None)",
       "summary": "ルールベースレンダラを作成し凡例を作る。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -182,16 +182,16 @@
         "standalone": "",
         "integrated": "bridge_call applyRules → renderer=RuleRenderer+ルールラベルassert(実測pass)"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.applySingleSymbol",
       "kind": "bridge_method",
       "name": "applySingleSymbol",
-      "source": "bridge.py:903",
-      "signature": "applySingleSymbol(layer=…, color=…)",
+      "source": "bridge.py:926",
+      "signature": "applySingleSymbol(layer=None, color=None)",
       "summary": "単一シンボルレンダラに戻す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -203,15 +203,15 @@
         "standalone": "",
         "integrated": "bridge_call applySingleSymbol → renderer=singleSymbol assert(実測pass)"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.closeDock",
       "kind": "bridge_method",
       "name": "closeDock",
-      "source": "bridge.py:335",
+      "source": "bridge.py:358",
       "signature": "closeDock()",
       "summary": "凡例ドックを閉じる。",
       "needs_runtime": true,
@@ -224,15 +224,15 @@
         "standalone": "",
         "integrated": "bridge_call closeDock → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.deleteLegendVariable",
       "kind": "bridge_method",
       "name": "deleteLegendVariable",
-      "source": "bridge.py:497",
+      "source": "bridge.py:520",
       "signature": "deleteLegendVariable(name)",
       "summary": "legend_* プロジェクト変数を削除する。",
       "needs_runtime": true,
@@ -245,17 +245,59 @@
         "standalone": "",
         "integrated": "bridge_call deleteLegendVariable → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
+    },
+    {
+      "id": "bridge.exportLegend",
+      "kind": "bridge_method",
+      "name": "exportLegend",
+      "source": "bridge.py:1031",
+      "signature": "exportLegend(path=None, layers=None, title='凡例', dpi=96, format='png')",
+      "summary": "凡例だけの画像をPNG/SVGで出力する。",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "bridge_call method → 応答構造と副作用assert"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
+    },
+    {
+      "id": "bridge.exportLegendHtml",
+      "kind": "bridge_method",
+      "name": "exportLegendHtml",
+      "source": "bridge.py:1079",
+      "signature": "exportLegendHtml(path=None, layers=None, title='凡例', icon_size=None)",
+      "summary": "凡例の自己完結HTMLを生成する(シンボル画像=data URI埋め込み)。",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "bridge_call method → 応答構造と副作用assert"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.exportLegendImage",
       "kind": "bridge_method",
       "name": "exportLegendImage",
-      "source": "bridge.py:969",
-      "signature": "exportLegendImage(path=…, layers=…, title=…, dpi=…)",
-      "summary": "凡例だけの画像(PNG)を出力する。",
+      "source": "bridge.py:1026",
+      "signature": "exportLegendImage(path=None, layers=None, title='凡例', dpi=96)",
+      "summary": "凡例だけの画像(PNG)を出力する(exportLegend(format='png')相当)。",
       "needs_runtime": true,
       "standalone_ok": false,
       "depends": [
@@ -266,15 +308,15 @@
         "standalone": "",
         "integrated": "bridge_call exportLegendImage → PNG生成(10KB)+内容目視assert(実測pass)"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.legend",
       "kind": "bridge_method",
       "name": "legend",
-      "source": "bridge.py:383",
+      "source": "bridge.py:406",
       "signature": "legend()",
       "summary": "選択中レイヤの凡例項目一覧を返す。",
       "needs_runtime": true,
@@ -288,15 +330,15 @@
         "integrated": "bridge_call legend → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.legendSpec",
       "kind": "bridge_method",
       "name": "legendSpec",
-      "source": "bridge.py:669",
-      "signature": "legendSpec(layer=…)",
+      "source": "bridge.py:692",
+      "signature": "legendSpec(layer=None)",
       "summary": "レイヤの現在のレンダラ(凡例)定義を返す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -309,14 +351,14 @@
         "integrated": "bridge_call legendSpec → type/items/legend_items応答assert(実測pass)"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.legendVariables",
       "kind": "bridge_method",
       "name": "legendVariables",
-      "source": "bridge.py:531",
+      "source": "bridge.py:554",
       "signature": "legendVariables()",
       "summary": "legend_* プロジェクト変数の一覧を返す。",
       "needs_runtime": true,
@@ -330,14 +372,14 @@
         "integrated": "bridge_call legendVariables → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.listDatasets",
       "kind": "bridge_method",
       "name": "listDatasets",
-      "source": "bridge.py:342",
+      "source": "bridge.py:365",
       "signature": "listDatasets()",
       "summary": "凡例対象コンボの一覧を返す。",
       "needs_runtime": true,
@@ -351,14 +393,14 @@
         "integrated": "bridge_call listDatasets → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.listStyles",
       "kind": "bridge_method",
       "name": "listStyles",
-      "source": "bridge.py:422",
+      "source": "bridge.py:445",
       "signature": "listStyles()",
       "summary": "選択中レイヤの名前付きスタイル一覧を返す。",
       "needs_runtime": true,
@@ -372,15 +414,15 @@
         "integrated": "bridge_call listStyles → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.opacity",
       "kind": "bridge_method",
       "name": "opacity",
-      "source": "bridge.py:407",
-      "signature": "opacity(value=…)",
+      "source": "bridge.py:430",
+      "signature": "opacity(value=None)",
       "summary": "選択中レイヤの不透明度を取得/設定する(0.0-1.0)。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -393,14 +435,14 @@
         "integrated": "bridge_call opacity → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.openDock",
       "kind": "bridge_method",
       "name": "openDock",
-      "source": "bridge.py:323",
+      "source": "bridge.py:346",
       "signature": "openDock()",
       "summary": "凡例ドックを開く。",
       "needs_runtime": true,
@@ -413,15 +455,15 @@
         "standalone": "",
         "integrated": "bridge_call openDock → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.pluginInfo",
       "kind": "bridge_method",
       "name": "pluginInfo",
-      "source": "bridge.py:284",
+      "source": "bridge.py:307",
       "signature": "pluginInfo()",
       "summary": "プラグインの自己記述(id/summary/when_to_use/methods)を返す。",
       "needs_runtime": true,
@@ -435,14 +477,14 @@
         "integrated": "bridge_call pluginInfo → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.refresh",
       "kind": "bridge_method",
       "name": "refresh",
-      "source": "bridge.py:523",
+      "source": "bridge.py:546",
       "signature": "refresh()",
       "summary": "凡例対象コンボを再構築する。",
       "needs_runtime": true,
@@ -456,15 +498,15 @@
         "integrated": "bridge_call refresh → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.registerCurrentLayer",
       "kind": "bridge_method",
       "name": "registerCurrentLayer",
-      "source": "bridge.py:458",
-      "signature": "registerCurrentLayer(priority=…)",
+      "source": "bridge.py:481",
+      "signature": "registerCurrentLayer(priority=None)",
       "summary": "アクティブレイヤを legend_* プロジェクト変数として登録する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -476,16 +518,16 @@
         "standalone": "",
         "integrated": "bridge_call registerCurrentLayer → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.registerLayer",
       "kind": "bridge_method",
       "name": "registerLayer",
-      "source": "bridge.py:462",
-      "signature": "registerLayer(layer_id=…, priority=…)",
+      "source": "bridge.py:485",
+      "signature": "registerLayer(layer_id=None, priority=None)",
       "summary": "指定レイヤを legend_* プロジェクト変数として登録する。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -497,15 +539,15 @@
         "standalone": "",
         "integrated": "bridge_call registerLayer → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.selectCurrentLayer",
       "kind": "bridge_method",
       "name": "selectCurrentLayer",
-      "source": "bridge.py:448",
+      "source": "bridge.py:471",
       "signature": "selectCurrentLayer()",
       "summary": "凡例対象をアクティブレイヤに合わせる。",
       "needs_runtime": true,
@@ -519,14 +561,14 @@
         "integrated": "bridge_call selectCurrentLayer → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.selectDataset",
       "kind": "bridge_method",
       "name": "selectDataset",
-      "source": "bridge.py:354",
+      "source": "bridge.py:377",
       "signature": "selectDataset(dataset)",
       "summary": "凡例対象を選択する(index/表示名/layer_id)。",
       "needs_runtime": true,
@@ -539,15 +581,15 @@
         "standalone": "",
         "integrated": "bridge_call selectDataset → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "要実引数(応答あり): {'ok': False, 'error': 'dataset not found: {}'}"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.setLegendVariable",
       "kind": "bridge_method",
       "name": "setLegendVariable",
-      "source": "bridge.py:483",
+      "source": "bridge.py:506",
       "signature": "setLegendVariable(name, value)",
       "summary": "legend_* プロジェクト変数の値を設定する。",
       "needs_runtime": true,
@@ -560,15 +602,15 @@
         "standalone": "",
         "integrated": "bridge_call setLegendVariable → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.setStyle",
       "kind": "bridge_method",
       "name": "setStyle",
-      "source": "bridge.py:434",
+      "source": "bridge.py:457",
       "signature": "setStyle(name)",
       "summary": "選択中レイヤの名前付きスタイルを切り替える。",
       "needs_runtime": true,
@@ -581,15 +623,15 @@
         "standalone": "",
         "integrated": "bridge_call setStyle → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.status",
       "kind": "bridge_method",
       "name": "status",
-      "source": "bridge.py:302",
+      "source": "bridge.py:325",
       "signature": "status()",
       "summary": "ドック・選択レイヤ・凡例の状態を返す。",
       "needs_runtime": true,
@@ -603,8 +645,8 @@
         "integrated": "bridge_call status → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "ai.bridge_route",
@@ -621,7 +663,7 @@
         "integrated": "bridge_call 全method→ok/error記録"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "12メソッド到達可能"
     },
     {
@@ -639,8 +681,8 @@
         "integrated": "describe_plugins→plugins[]にid実在+methods非空"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "describe_plugins: methods=23"
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "describe_plugins: methods=25"
     },
     {
       "id": "ai.pluginInfo",
@@ -657,8 +699,29 @@
         "integrated": "bridge_call pluginInfo→メタ一致assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "自己記述あり"
+    },
+    {
+      "id": "logic_fn.__init__.py:classFactory",
+      "kind": "logic_fn",
+      "name": "classFactory",
+      "source": "__init__.py:28",
+      "signature": "classFactory(iface)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "logic_fn.create_zip.py:bump_version",
@@ -675,7 +738,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -693,7 +756,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -711,7 +774,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -729,7 +792,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -747,8 +810,155 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:catalog",
+      "kind": "logic_fn",
+      "name": "catalog",
+      "source": "i18n_json.py:49",
+      "signature": "catalog(plugin_dir, lang=None)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:install_translator",
+      "kind": "logic_fn",
+      "name": "install_translator",
+      "source": "i18n_json.py:90",
+      "signature": "install_translator(plugin_dir)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:lang_code",
+      "kind": "logic_fn",
+      "name": "lang_code",
+      "source": "i18n_json.py:35",
+      "signature": "lang_code()",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:lookup",
+      "kind": "logic_fn",
+      "name": "lookup",
+      "source": "i18n_json.py:66",
+      "signature": "lookup(cat, context, source)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:translate_text",
+      "kind": "logic_fn",
+      "name": "translate_text",
+      "source": "i18n_json.py:83",
+      "signature": "translate_text(plugin_dir, context, source, lang=None)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.resources_rc.py:qCleanupResources",
+      "kind": "logic_fn",
+      "name": "qCleanupResources",
+      "source": "resources_rc.py:72",
+      "signature": "qCleanupResources()",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.resources_rc.py:qInitResources",
+      "kind": "logic_fn",
+      "name": "qInitResources",
+      "source": "resources_rc.py:68",
+      "signature": "qInitResources()",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "logic_fn.validate_package.py:main",
@@ -765,7 +975,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -783,7 +993,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -801,7 +1011,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -819,7 +1029,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -837,7 +1047,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -855,7 +1065,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -863,7 +1073,7 @@
       "kind": "logic_fn",
       "name": "bump_version",
       "source": "version_manager.py:128",
-      "signature": "bump_version(component, prerelease=…)",
+      "signature": "bump_version(component, prerelease='')",
       "summary": "Bump version component",
       "needs_runtime": false,
       "standalone_ok": true,
@@ -873,7 +1083,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -891,7 +1101,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -909,7 +1119,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -927,7 +1137,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -945,7 +1155,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     },
     {
@@ -953,7 +1163,7 @@
       "kind": "logic_fn",
       "name": "write_version",
       "source": "version_manager.py:36",
-      "signature": "write_version(major, minor, patch, prerelease=…)",
+      "signature": "write_version(major, minor, patch, prerelease='')",
       "summary": "Write new version to version.py",
       "needs_runtime": false,
       "standalone_ok": true,
@@ -963,7 +1173,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone import+attr実在"
     }
   ],
@@ -980,7 +1190,7 @@
       "rc": 0,
       "out": "[main]\tINFO\tUsing ini file for skipped tests\n[main]\tINFO\tUsing command line arg for selected targets"
     },
-    "ran_at": "2026-11-15T22:33:28+09:00",
+    "ran_at": "2026-12-01T21:52:10+09:00",
     "reload": {
       "loaded": true,
       "opened": false,
@@ -990,7 +1200,8 @@
         "Qgis2threejs",
         "QuickDEM4JP",
         "StreetView",
-        "db_manager",
+        "db_manager_community",
+        "gdalprovider",
         "geo_driver",
         "geo_excel",
         "geo_import",
@@ -1006,6 +1217,7 @@
         "plateau_plugin",
         "processing",
         "qfieldsync",
+        "qgisprovider",
         "searchlayers"
       ]
     }

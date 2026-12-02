@@ -31,7 +31,6 @@ from qgis.core import (
     QgsExpression,
     QgsExpressionContext,
     QgsExpressionContextUtils,
-    QgsFeatureRequest,
     QgsProject,
     QgsVectorLayer,
 )
@@ -437,7 +436,7 @@ class GeoUserfuncBridge:
         if isinstance(layer, QgsVectorLayer):
             ctx.appendScope(QgsExpressionContextUtils.layerScope(layer))
             if feature_id is not None:
-                feat = layer.getFeature(QgsFeatureRequest(int(feature_id)))
+                feat = layer.getFeature(int(feature_id))
                 if feat.isValid():
                     ctx.setFeature(feat)
                 else:

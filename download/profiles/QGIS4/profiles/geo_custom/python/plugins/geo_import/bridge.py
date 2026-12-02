@@ -28,6 +28,8 @@ import json
 from qgis.PyQt.QtCore import QSettings, Qt
 from qgis.PyQt.QtWidgets import QMessageBox
 
+from .settings import infer_custom_server_type, normalize_custom_server_url
+
 _CHECKED = Qt.CheckState.Checked
 _UNCHECKED = Qt.CheckState.Unchecked
 _USER_ROLE = Qt.ItemDataRole.UserRole
@@ -820,14 +822,16 @@ class GeoImportBridge:
             if scheme not in ("http", "https"):
                 return self._err("url must be http(s), file://, local:// "
                                  "or a local folder path")
+        url = normalize_custom_server_url(url)
+        server_type = infer_custom_server_type(url)
         st.custom_servers = dict(st.custom_servers or {})
-        st.custom_servers[name] = {"url": url}
+        st.custom_servers[name] = {"url": url, "type": server_type}
         sel = [s for s in (st.selected_ckan_servers or "").split("|") if s]
         if name not in sel:
             sel.append(name)
         st.selected_ckan_servers = "|".join(sel)
         st.save()
-        return self._ok({"added": name, "url": url,
+        return self._ok({"added": name, "url": url, "type": server_type,
                          "selected": sel})
 
     def removeServer(self, name):

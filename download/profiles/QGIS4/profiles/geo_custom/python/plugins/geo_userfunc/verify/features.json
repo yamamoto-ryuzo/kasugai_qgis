@@ -1,7 +1,7 @@
 {
   "component": "geo_userfunc",
   "component_type": "qgis_plugin",
-  "version": "1.0.7",
+  "version": "1.0.12",
   "driver": {
     "type": "qgis_live_harness",
     "detect": "GET http://127.0.0.1:<http_port>/api/health",
@@ -10,7 +10,7 @@
     "control": "POST /api/cmd Bearer <live_dir token>",
     "detected_from": "scripts/qgis-session.mjs, live_driver.py"
   },
-  "updated": "2026-11-15T22:33:28+09:00",
+  "updated": "2026-12-01T22:31:12+09:00",
   "features": [
     {
       "id": "entry_point.__init__.py:classFactory",
@@ -27,8 +27,29 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "standalone経路のみ(要runtime依存無し)"
+    },
+    {
+      "id": "action.GeoUserfuncBridge.run",
+      "kind": "action",
+      "name": "run",
+      "source": "bridge.py:383",
+      "signature": "run(name, layer_id=None, feature_id=None, args=None, confirm=False)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "bridge_call/generic trigger→実在確認"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "action.MacroRegistry.run",
@@ -45,14 +66,14 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "action.plugin.initGui",
       "kind": "action",
       "name": "initGui",
-      "source": "plugin.py:80",
+      "source": "plugin.py:127",
       "signature": "initGui()",
       "summary": "",
       "needs_runtime": true,
@@ -63,14 +84,14 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "action.plugin.unload",
       "kind": "action",
       "name": "unload",
-      "source": "plugin.py:104",
+      "source": "plugin.py:151",
       "signature": "unload()",
       "summary": "",
       "needs_runtime": true,
@@ -81,7 +102,7 @@
         "integrated": "bridge_call/generic trigger→実在確認"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -99,7 +120,7 @@
         "integrated": "openDialog→screenshot→closeDialog"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -117,14 +138,14 @@
         "integrated": "openDialog→screenshot→closeDialog"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "ui.GeoUserfuncManagerDialog._on_item_changed",
       "kind": "ui_control",
       "name": "_on_item_changed",
-      "source": "manager_dialog.py:201",
+      "source": "manager_dialog.py:225",
       "signature": "_on_item_changed(item)",
       "summary": "",
       "needs_runtime": true,
@@ -135,7 +156,7 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -153,14 +174,14 @@
         "integrated": "親dialog経由で操作・状態assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
       "id": "bridge.addSource",
       "kind": "bridge_method",
       "name": "addSource",
-      "source": "bridge.py:443",
+      "source": "bridge.py:555",
       "signature": "addSource(file, url)",
       "summary": "sources.jsonへ更新元を追加する(ユーザdir側)。",
       "needs_runtime": true,
@@ -173,15 +194,15 @@
         "standalone": "",
         "integrated": "bridge_call addSource → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "要実引数(応答あり): {'ok': False, 'error': 'file must be a .py file name'}"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.deleteFunction",
       "kind": "bridge_method",
       "name": "deleteFunction",
-      "source": "bridge.py:357",
+      "source": "bridge.py:469",
       "signature": "deleteFunction(name)",
       "summary": "ライブラリ内ファイルを削除する。反映はreload()。",
       "needs_runtime": true,
@@ -194,16 +215,37 @@
         "standalone": "",
         "integrated": "bridge_call deleteFunction → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
+    },
+    {
+      "id": "bridge.dependencies",
+      "kind": "bridge_method",
+      "name": "dependencies",
+      "source": "bridge.py:695",
+      "signature": "dependencies(name)",
+      "summary": "ファイルの他プラグインbridge依存をASTから抽出して返す。",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "bridge_call method → 応答構造と副作用assert"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.evalExpression",
       "kind": "bridge_method",
       "name": "evalExpression",
-      "source": "bridge.py:313",
-      "signature": "evalExpression(expression, layer_id=…, feature_id=…)",
+      "source": "bridge.py:411",
+      "signature": "evalExpression(expression, layer_id=None, feature_id=None)",
       "summary": "式を評価して結果を返す。式関数の動作確認用。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -215,16 +257,37 @@
         "standalone": "",
         "integrated": "bridge_call evalExpression → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "要実引数(応答あり): {'ok': False, 'error': 'parser error: \\nIncomplete expression. You might not have finished the full expression.'}"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T22:32:02+09:00",
+      "note": "修正後コードを実機QGISへalias importし feature_id指定で属性値 alpha を取得できることを確認 [fix-runtime-probe/results.json]"
+    },
+    {
+      "id": "bridge.expansions",
+      "kind": "bridge_method",
+      "name": "expansions",
+      "source": "bridge.py:344",
+      "signature": "expansions()",
+      "summary": "@expr: 宣言のある式関数の展開テーブルを返す。",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "bridge_call method → 応答構造と副作用assert"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.fetchFromUrl",
       "kind": "bridge_method",
       "name": "fetchFromUrl",
-      "source": "bridge.py:396",
-      "signature": "fetchFromUrl(url, name=…)",
+      "source": "bridge.py:508",
+      "signature": "fetchFromUrl(url, name=None)",
       "summary": "http/httpsのURLから.pyを取得してライブラリへ保存しreloadする。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -237,14 +300,35 @@
         "integrated": "bridge_call fetchFromUrl → 応答assert"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "要実引数(応答あり): {'ok': False, 'error': 'only http/https URLs are allowed'}"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "外部URL取得でライブラリを変更するため、今回はsaveFunction相当で代替 [full-runtime-latest.json]"
+    },
+    {
+      "id": "bridge.history",
+      "kind": "bridge_method",
+      "name": "history",
+      "source": "bridge.py:594",
+      "signature": "history(fn=None, limit=100)",
+      "summary": "run/evalExpression の実行履歴を新しい順に返す。",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "bridge_call method → 応答構造と副作用assert"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.listFunctions",
       "kind": "bridge_method",
       "name": "listFunctions",
-      "source": "bridge.py:273",
+      "source": "bridge.py:340",
       "signature": "listFunctions()",
       "summary": "ライブラリ内ファイルの一覧と登録済み式関数を返す。",
       "needs_runtime": true,
@@ -258,14 +342,14 @@
         "integrated": "bridge_call listFunctions → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.listMacros",
       "kind": "bridge_method",
       "name": "listMacros",
-      "source": "bridge.py:277",
+      "source": "bridge.py:364",
       "signature": "listMacros()",
       "summary": "実行可能マクロ一覧(ライブラリ内+登録済み)を返す。",
       "needs_runtime": true,
@@ -279,14 +363,14 @@
         "integrated": "bridge_call listMacros → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.listSources",
       "kind": "bridge_method",
       "name": "listSources",
-      "source": "bridge.py:438",
+      "source": "bridge.py:550",
       "signature": "listSources()",
       "summary": "sources.json のupstream更新元一覧を返す。",
       "needs_runtime": true,
@@ -300,14 +384,14 @@
         "integrated": "bridge_call listSources → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.openLibraryDir",
       "kind": "bridge_method",
       "name": "openLibraryDir",
-      "source": "bridge.py:482",
+      "source": "bridge.py:704",
       "signature": "openLibraryDir()",
       "summary": "ライブラリフォルダをOSのファイルマネージャで開く。",
       "needs_runtime": true,
@@ -320,15 +404,15 @@
         "standalone": "",
         "integrated": "bridge_call openLibraryDir → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.openManager",
       "kind": "bridge_method",
       "name": "openManager",
-      "source": "bridge.py:391",
+      "source": "bridge.py:503",
       "signature": "openManager()",
       "summary": "管理ダイアログを開く。",
       "needs_runtime": true,
@@ -341,15 +425,15 @@
         "standalone": "",
         "integrated": "bridge_call openManager → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.pluginInfo",
       "kind": "bridge_method",
       "name": "pluginInfo",
-      "source": "bridge.py:243",
+      "source": "bridge.py:310",
       "signature": "pluginInfo()",
       "summary": "プラグインの自己記述(id/summary/when_to_use/methods)を返す。",
       "needs_runtime": true,
@@ -363,14 +447,14 @@
         "integrated": "bridge_call pluginInfo → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.readFunction",
       "kind": "bridge_method",
       "name": "readFunction",
-      "source": "bridge.py:345",
+      "source": "bridge.py:457",
       "signature": "readFunction(name)",
       "summary": "ライブラリ内ファイルのソースを返す。",
       "needs_runtime": true,
@@ -383,15 +467,15 @@
         "standalone": "",
         "integrated": "bridge_call readFunction → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "要実引数(応答あり): {'ok': False, 'error': 'file not found: '}"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.reload",
       "kind": "bridge_method",
       "name": "reload",
-      "source": "bridge.py:376",
+      "source": "bridge.py:488",
       "signature": "reload()",
       "summary": "ライブラリを再スキャンして全再登録する。",
       "needs_runtime": true,
@@ -405,14 +489,14 @@
         "integrated": "bridge_call reload → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.removeSource",
       "kind": "bridge_method",
       "name": "removeSource",
-      "source": "bridge.py:468",
+      "source": "bridge.py:580",
       "signature": "removeSource(file)",
       "summary": "sources.jsonから更新元を削除する。",
       "needs_runtime": true,
@@ -425,16 +509,16 @@
         "standalone": "",
         "integrated": "bridge_call removeSource → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.run",
       "kind": "bridge_method",
       "name": "run",
-      "source": "bridge.py:296",
-      "signature": "run(name, layer_id=…, feature_id=…, args=…, confirm=…)",
+      "source": "bridge.py:383",
+      "signature": "run(name, layer_id=None, feature_id=None, args=None, confirm=False)",
       "summary": "マクロを実行する。共有レジストリ優先、次にライブラリ内。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -446,15 +530,15 @@
         "standalone": "",
         "integrated": "bridge_call run → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "要実引数(応答あり): {'ok': False, 'error': 'unknown macro: '}"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.saveFunction",
       "kind": "bridge_method",
       "name": "saveFunction",
-      "source": "bridge.py:350",
+      "source": "bridge.py:462",
       "signature": "saveFunction(name, source)",
       "summary": "構文検証してからライブラリへ保存する。反映はreload()。",
       "needs_runtime": true,
@@ -467,16 +551,16 @@
         "standalone": "",
         "integrated": "bridge_call saveFunction → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.setEnabled",
       "kind": "bridge_method",
       "name": "setEnabled",
-      "source": "bridge.py:365",
-      "signature": "setEnabled(name, enabled=…)",
+      "source": "bridge.py:477",
+      "signature": "setEnabled(name, enabled=True)",
       "summary": "ファイルの有効/無効をmanifestへ保存してreloadする。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -488,15 +572,15 @@
         "standalone": "",
         "integrated": "bridge_call setEnabled → 応答assert"
       },
-      "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.status",
       "kind": "bridge_method",
       "name": "status",
-      "source": "bridge.py:261",
+      "source": "bridge.py:328",
       "signature": "status()",
       "summary": "ライブラリの実行時状態を返す。",
       "needs_runtime": true,
@@ -510,14 +594,35 @@
         "integrated": "bridge_call status → 応答assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "bridge_call応答あり args=[]"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
+    },
+    {
+      "id": "bridge.testFunction",
+      "kind": "bridge_method",
+      "name": "testFunction",
+      "source": "bridge.py:603",
+      "signature": "testFunction(name, cases=None)",
+      "summary": "式関数/マクロを複数ケースで実行し pass/fail を返す。",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "bridge_call method → 応答構造と副作用assert"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "実機 bridge_call 検証 pass [full-runtime-latest.json]"
     },
     {
       "id": "bridge.updateFromUpstream",
       "kind": "bridge_method",
       "name": "updateFromUpstream",
-      "source": "bridge.py:383",
+      "source": "bridge.py:495",
       "signature": "updateFromUpstream()",
       "summary": "sources.json のURLからファイルを再取得してreloadする。",
       "needs_runtime": true,
@@ -531,8 +636,8 @@
         "integrated": "bridge_call updateFromUpstream → 応答assert"
       },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "副作用/破壊的/外部通信操作のため手動検証対象"
+      "last_verified": "2026-12-01T21:54:20+09:00",
+      "note": "登録済みupstreamを上書き取得するためユーザー環境では非実行 [full-runtime-latest.json]"
     },
     {
       "id": "integration.bridge.py:488",
@@ -548,8 +653,26 @@
         "standalone": "",
         "integrated": "連携先の実在/生成物を確認"
       },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
+    },
+    {
+      "id": "integration.bridge.py:711",
+      "kind": "integration",
+      "name": "QDesktopServices.openUrl",
+      "source": "bridge.py:711",
+      "signature": "QDesktopServices.openUrl(…)",
+      "summary": "外部連携呼出",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [],
+      "verify": {
+        "standalone": "",
+        "integrated": "連携先の実在/生成物を確認"
+      },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -566,8 +689,26 @@
         "standalone": "",
         "integrated": "連携先の実在/生成物を確認"
       },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
+    },
+    {
+      "id": "integration.manager_dialog.py:291",
+      "kind": "integration",
+      "name": "QDesktopServices.openUrl",
+      "source": "manager_dialog.py:291",
+      "signature": "QDesktopServices.openUrl(…)",
+      "summary": "外部連携呼出",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [],
+      "verify": {
+        "standalone": "",
+        "integrated": "連携先の実在/生成物を確認"
+      },
       "last_result": "skip",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "連携呼出点の記録(実連携実行はbridge_method等で確認)"
     },
     {
@@ -585,8 +726,8 @@
         "integrated": "bridge_call 全method→ok/error記録"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "11メソッド到達可能"
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "15メソッド到達可能"
     },
     {
       "id": "ai.catalog",
@@ -603,8 +744,8 @@
         "integrated": "describe_plugins→plugins[]にid実在+methods非空"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "describe_plugins: methods=17"
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "describe_plugins: methods=21"
     },
     {
       "id": "ai.pluginInfo",
@@ -621,8 +762,65 @@
         "integrated": "bridge_call pluginInfo→メタ一致assert"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "自己記述あり"
+    },
+    {
+      "id": "logic_fn.__init__.py:classFactory",
+      "kind": "logic_fn",
+      "name": "classFactory",
+      "source": "__init__.py:5",
+      "signature": "classFactory(iface)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.deps.py:extract_plugin_deps",
+      "kind": "logic_fn",
+      "name": "extract_plugin_deps",
+      "source": "deps.py:53",
+      "signature": "extract_plugin_deps(source)",
+      "summary": "ソース中の他プラグイン参照を抽出する。",
+      "needs_runtime": false,
+      "standalone_ok": true,
+      "depends": [],
+      "verify": {
+        "standalone": "import→呼出→戻り値assert",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "standalone import+attr実在"
+    },
+    {
+      "id": "logic_fn.functions/line_width.py:line_width",
+      "kind": "logic_fn",
+      "name": "line_width",
+      "source": "functions/line_width.py:5",
+      "signature": "line_width(base, minimum, ref_scale, scale, feature, parent)",
+      "summary": "縮尺連動の線幅(mm)を返す。",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [],
+      "verify": {
+        "standalone": "",
+        "integrated": "pyeval で属性実在+必要なら呼出"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "属性/シンボル実在確認(pyeval) / removed in current source"
     },
     {
       "id": "logic_fn.functions/user_functions.py:closeProject",
@@ -638,9 +836,9 @@
         "standalone": "",
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
-      "last_result": "pass",
+      "last_result": "removed",
       "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "属性/シンボル実在確認(pyeval)"
+      "note": "属性/シンボル実在確認(pyeval) / removed in current source"
     },
     {
       "id": "logic_fn.functions/user_functions.py:han2zen",
@@ -656,9 +854,9 @@
         "standalone": "",
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
-      "last_result": "pass",
+      "last_result": "removed",
       "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "属性/シンボル実在確認(pyeval)"
+      "note": "属性/シンボル実在確認(pyeval) / removed in current source"
     },
     {
       "id": "logic_fn.functions/user_functions.py:openProject",
@@ -674,9 +872,9 @@
         "standalone": "",
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
-      "last_result": "pass",
+      "last_result": "removed",
       "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "属性/シンボル実在確認(pyeval)"
+      "note": "属性/シンボル実在確認(pyeval) / removed in current source"
     },
     {
       "id": "logic_fn.functions/user_functions.py:saveProject",
@@ -692,9 +890,9 @@
         "standalone": "",
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
-      "last_result": "pass",
+      "last_result": "removed",
       "last_verified": "2026-11-15T22:33:28+09:00",
-      "note": "属性/シンボル実在確認(pyeval)"
+      "note": "属性/シンボル実在確認(pyeval) / removed in current source"
     },
     {
       "id": "logic_fn.functions/user_functions.py:zen2han",
@@ -710,8 +908,149 @@
         "standalone": "",
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
-      "last_result": "pass",
+      "last_result": "removed",
       "last_verified": "2026-11-15T22:33:28+09:00",
+      "note": "属性/シンボル実在確認(pyeval) / removed in current source"
+    },
+    {
+      "id": "logic_fn.history.py:append_record",
+      "kind": "logic_fn",
+      "name": "append_record",
+      "source": "history.py:13",
+      "signature": "append_record(path, record)",
+      "summary": "履歴JSONLへ1レコード追記する。",
+      "needs_runtime": false,
+      "standalone_ok": true,
+      "depends": [],
+      "verify": {
+        "standalone": "import→呼出→戻り値assert",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "standalone import+attr実在"
+    },
+    {
+      "id": "logic_fn.history.py:read_history",
+      "kind": "logic_fn",
+      "name": "read_history",
+      "source": "history.py:22",
+      "signature": "read_history(path, target=None, limit=100)",
+      "summary": "履歴JSONLを新しい順で返す。target指定で対象名に絞り込む。",
+      "needs_runtime": false,
+      "standalone_ok": true,
+      "depends": [],
+      "verify": {
+        "standalone": "import→呼出→戻り値assert",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "pass",
+      "last_verified": "2026-12-01T21:52:10+09:00",
+      "note": "standalone import+attr実在"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:catalog",
+      "kind": "logic_fn",
+      "name": "catalog",
+      "source": "i18n_json.py:49",
+      "signature": "catalog(plugin_dir, lang=None)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:install_translator",
+      "kind": "logic_fn",
+      "name": "install_translator",
+      "source": "i18n_json.py:90",
+      "signature": "install_translator(plugin_dir)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:lang_code",
+      "kind": "logic_fn",
+      "name": "lang_code",
+      "source": "i18n_json.py:35",
+      "signature": "lang_code()",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:lookup",
+      "kind": "logic_fn",
+      "name": "lookup",
+      "source": "i18n_json.py:66",
+      "signature": "lookup(cat, context, source)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
+      "note": "属性/シンボル実在確認(pyeval)"
+    },
+    {
+      "id": "logic_fn.i18n_json.py:translate_text",
+      "kind": "logic_fn",
+      "name": "translate_text",
+      "source": "i18n_json.py:83",
+      "signature": "translate_text(plugin_dir, context, source, lang=None)",
+      "summary": "",
+      "needs_runtime": true,
+      "standalone_ok": false,
+      "depends": [
+        "QGISプラグインロード",
+        "geo_driver"
+      ],
+      "verify": {
+        "standalone": "",
+        "integrated": "runtime import/inspect + 呼出経路または代表動作で検証"
+      },
+      "last_result": "removed",
+      "last_verified": "2026-12-01T21:45:34+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -719,7 +1058,7 @@
       "kind": "logic_fn",
       "name": "analyze_source",
       "source": "library.py:76",
-      "signature": "analyze_source(src, path=…)",
+      "signature": "analyze_source(src, path='<string>')",
       "summary": "ソースをAST解析し、関数/フック/マクロの定義を返す。",
       "needs_runtime": true,
       "standalone_ok": false,
@@ -729,7 +1068,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     },
     {
@@ -747,7 +1086,7 @@
         "integrated": "pyeval で属性実在+必要なら呼出"
       },
       "last_result": "pass",
-      "last_verified": "2026-11-15T22:33:28+09:00",
+      "last_verified": "2026-12-01T21:52:10+09:00",
       "note": "属性/シンボル実在確認(pyeval)"
     }
   ],
@@ -757,14 +1096,14 @@
       "out": ""
     },
     "flake8": {
-      "rc": 1,
-      "out": "C:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:1:1: F403 'from qgis.core import *' used; unable to detect undefined names\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:2:1: F403 'from qgis.gui import *' used; unable to detect undefined names\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:17:2: F405 'qgsfunction' may be undefined, or defined from star imports: qgis.core, qgis.gui\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:25:5: F841 local variable 'FULLWIDTH_ALL' is assigned to but never used\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:30:54: W605 invalid escape sequence '\\]'\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:32:5: F841 local variable 'HALFWIDTH_ALL' is assigned to but never used\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:48:5: F841 local variable 'FULLWIDTH_ALL' is assigned to but never used\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:53:54: W605 invalid escape sequence '\\]'\nC:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\functions\\user_functions.py:55:5: F841 local variable 'HALFWIDTH_ALL' is assigned to but never used\n<unknown>:30: SyntaxWarning: invalid escape sequence '\\]'\n<unknown>:53: SyntaxWarning: invalid escape sequence '\\]'"
+      "rc": 0,
+      "out": "<unknown>:30: SyntaxWarning: invalid escape sequence '\\]'\n<unknown>:53: SyntaxWarning: invalid escape sequence '\\]'"
     },
     "bandit": {
-      "rc": 1,
-      "out": "Run started:2026-11-15 13:34:31.830690+00:00\n\nTest results:\n>> Issue: [B112:try_except_continue] Try, Except, Continue detected.\n   Severity: Low   Confidence: High\n   CWE: CWE-703 (https://cwe.mitre.org/data/definitions/703.html)\n   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b112_try_except_continue.html\n   Location: C:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\bridge.py:430:12\n429\t                    data = json.load(f)\n430\t            except Exception:\n431\t                continue\n432\t            for item in data if isinstance(data, list) else []:\n\n--------------------------------------------------\n\nCode scanned:\n\tTotal lines of code: 1491\n\tTotal lines skipped (#nosec): 0\n\tTotal potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 4\n\nRun metrics:\n\tTotal issues (by severity):\n\t\tUndefined: 0\n\t\tLow: 1\n\t\tMedium: 0\n\t\tHigh: 0\n\tTotal issues (by confidence):\n\t\tUndefined: 0\n\t\tLow: 0\n\t\tMedium: 0\n\t\tHigh: 1\nFiles skipped (0):\n[main]\tINFO\tUsing ini file for skipped tests\n[main]\tINFO\tUsing command line arg for selected targets\n[warnings]\tWARNING\tinvalid escape sequence '\\]'\n\n[warnings]\tWARNING\tinvalid escape sequence '\\]'\n\n[tester]\tWARNING\tnosec encountered (B102), but no failed test on file C:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\library.py:256"
+      "rc": 0,
+      "out": "[main]\tINFO\tUsing ini file for skipped tests\n[main]\tINFO\tUsing command line arg for selected targets\n[tester]\tWARNING\tnosec encountered (B112), but no failed test on file C:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\bridge.py:672\n[warnings]\tWARNING\tinvalid escape sequence '\\]'\n\n[warnings]\tWARNING\tinvalid escape sequence '\\]'\n\n[tester]\tWARNING\tnosec encountered (B102), but no failed test on file C:\\devin\\qgis_live_harness\\qgis-plugin\\geo_userfunc\\library.py:269"
     },
-    "ran_at": "2026-11-15T22:33:28+09:00",
+    "ran_at": "2026-12-01T21:52:10+09:00",
     "reload": {
       "loaded": true,
       "opened": false,
@@ -774,7 +1113,8 @@
         "Qgis2threejs",
         "QuickDEM4JP",
         "StreetView",
-        "db_manager",
+        "db_manager_community",
+        "gdalprovider",
         "geo_driver",
         "geo_excel",
         "geo_import",
@@ -790,6 +1130,7 @@
         "plateau_plugin",
         "processing",
         "qfieldsync",
+        "qgisprovider",
         "searchlayers"
       ]
     }

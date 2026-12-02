@@ -13,6 +13,14 @@ AI エージェントがこのリポジトリで作業する際のルール。
 
 - `scripts/sync_bundle_plugins.py` が `qgis-plugin/<id>` を正本として `download/profiles/*/profiles/*/python/plugins/<id>` の同梱プラグインをミラー同期する（`run.py --build` でも自動実行、`run.py --sync-plugins` で単独実行）。正本は `KASUGAI_HARNESS_DIR` → 兄弟リポジトリ `../qgis_live_harness/qgis-plugin` の順で解決する。バンドル側に既存のプラグインのみが対象で、サードパーティ製は触らない
 
+## QGIS プラグインリポジトリ連携
+
+- Rust 本体が起動時に exe 隣接の `profiles/` 内プラグインを QGIS プラグインリポジトリと照合し、新しい安定版があれば ZIP をダウンロードして置き換える。既定では 24 時間間隔。対象は既にバンドルされているプラグインのみで、experimental / deprecated は除外する
+- 設定は `qgis_settings.json` の `plugin_repository_sync`（既定 true）、`plugin_repository_sync_interval_hours`、`plugin_repository_allow_experimental`、`plugin_repository_url` で行う
+- `download/profiles` だけを同期するときは `python run.py --sync-repo-plugins` を使う。同期ロジックは Rust 本体にあり、Python は `qgis_launcher --sync-profile-plugins-only --sync-profile-plugins-dir <download/profiles>` を呼び出すだけである
+- Web UI の「設定」タブには手動同期ボタンと前回結果表示がある。API は `GET /api/plugin-repo-sync`（状態）と `POST /api/plugin-repo-sync`（強制同期）。最終結果は `%LOCALAPPDATA%\kasugai_qgis\plugin_repo_sync_state.json` に保存される
+- `run.py --build` ではリリース EXE 作成後に同じ Rust 同期を best-effort で実行する。ネットワーク不通時は警告を出して既存 `download/profiles` でビルドを続行する
+
 ## ビルド・実行
 
 - 型チェック: `cargo check`

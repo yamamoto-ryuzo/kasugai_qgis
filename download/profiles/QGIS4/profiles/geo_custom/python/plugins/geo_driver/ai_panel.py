@@ -91,6 +91,11 @@ def _md(t):
     return m.group(1) if m else h
 
 
+def _exe_name(path):
+    parts = re.split(r"[\\/]", path or "")
+    return parts[-1] or path
+
+
 class _Input(QPlainTextEdit):
     """Enterで送信、Shift+Enterで改行する入力欄。
 
@@ -387,6 +392,13 @@ class AiPanel(QDockWidget):
         form.addRow(self.tr("Model"), model_row)
         form.addRow("", self.lbl_model_info)
         form.addRow(self.tr("Tool calls"), self.cmb_confirm)
+        for row in range(form.rowCount()):
+            item = form.itemAt(row, QFormLayout.ItemRole.FieldRole)
+            field = item.widget() if item else None
+            if field is not None:
+                policy = field.sizePolicy()
+                field.setSizePolicy(
+                    QSizePolicy.Policy.Ignored, policy.verticalPolicy())
         lay.addWidget(box)
         self.box_api = box
 
@@ -454,7 +466,7 @@ class AiPanel(QDockWidget):
         self.input.setMaximumHeight(64)
         lay.addWidget(self.input)
 
-        row = QHBoxLayout()
+        prompt_row = QHBoxLayout()
         self.cmb_prompt = QComboBox(root)
         self.cmb_prompt.setMaximumWidth(170)
         self.cmb_prompt.setToolTip(self.tr(
@@ -464,36 +476,42 @@ class AiPanel(QDockWidget):
             "~/.qgis-live/prompts/*.md.\n"
             "Edit them via /prompt or the instruction editor."))
         self.cmb_prompt.activated.connect(self._on_prompt_activated)
-        row.addWidget(self.cmb_prompt)
+        prompt_row.addWidget(self.cmb_prompt)
         self.btn_prompt_edit = QPushButton("✎", root)
         self.btn_prompt_edit.setFixedWidth(30)
         self.btn_prompt_edit.setToolTip(self.tr(
             "Create, edit, or delete suggested prompts (.md)"))
         self.btn_prompt_edit.clicked.connect(self._edit_prompts)
-        row.addWidget(self.btn_prompt_edit)
+        prompt_row.addWidget(self.btn_prompt_edit)
         self.btn_attach = QPushButton("📎", root)
         self.btn_attach.setFixedWidth(30)
         self.btn_attach.setToolTip(self.tr(
             "Attach and send an image file.\n"
             "You can also paste (Ctrl+V) or drag & drop into the input "
             "field."))
-        row.addWidget(self.btn_attach)
+        prompt_row.addWidget(self.btn_attach)
+        prompt_row.addStretch(1)
         self.btn_send = QPushButton(self.tr("Send"), root)
         self.btn_send.setToolTip(self.tr(
             "Enter also sends. While sending it changes to \"Abort\" "
             "and\n"
             "stops the ongoing round trip (in-flight API responses/"
             "tool executions cannot be interrupted)."))
+        prompt_row.addWidget(self.btn_send)
+        lay.addLayout(prompt_row)
+
+        action_row = QHBoxLayout()
         self.btn_retry = QPushButton(self.tr("Retry"), root)
         self.btn_retry.setEnabled(False)
         self.btn_retry.setToolTip(self.tr(
             "Discard the last question and its response, then resend"))
         self.btn_clear = QPushButton(self.tr("Clear history"), root)
+        action_row.addWidget(self.btn_retry)
+        action_row.addWidget(self.btn_clear)
         self.lbl_status = QLabel("", root)
-        row.addWidget(self.btn_send)
-        row.addWidget(self.btn_retry)
-        row.addWidget(self.btn_clear)
-        row.addWidget(self.lbl_status, 1)
+        self.lbl_status.setSizePolicy(
+            QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        action_row.addWidget(self.lbl_status, 1)
         self.lbl_ctx = QLabel("", root)
         self.lbl_ctx.setStyleSheet("color:#666; font-size:11px")
         self.lbl_ctx.setToolTip(self.tr(
@@ -503,8 +521,8 @@ class AiPanel(QDockWidget):
             "chars/3). The right value is the model limit.\n"
             "Σ: total tokens for this chat. $: estimated cost (when "
             "pricing info is available)"))
-        row.addWidget(self.lbl_ctx)
-        lay.addLayout(row)
+        action_row.addWidget(self.lbl_ctx)
+        lay.addLayout(action_row)
 
         self.setWidget(root)
         self._load_settings()
@@ -908,7 +926,8 @@ class AiPanel(QDockWidget):
             if st["found"]:
                 color = "#2e7d32"
                 text = self.tr("{0} CLI: {1}").format(
-                    name, st["path"])
+                    name, _exe_name(st["path"]))
+                tip = st["path"]
                 if agent == "devin" and not st["auth_ok"]:
                     text += "\n" + self.tr(
                         "sign-in not found — sign in to Devin "
@@ -922,8 +941,10 @@ class AiPanel(QDockWidget):
             else:
                 color = "#c62828"
                 text = self.tr("{0} CLI: not found").format(name)
+                tip = ""
                 self.btn_cli.setVisible(True)
             self.lbl_cli.setText(text)
+            self.lbl_cli.setToolTip(tip)
             self.lbl_cli.setStyleSheet(
                 f"color:{color}; font-size:11px")
             return
@@ -932,6 +953,7 @@ class AiPanel(QDockWidget):
         if not command:
             self.lbl_cli.setText(
                 self.tr("ACP launch command is not set"))
+            self.lbl_cli.setToolTip("")
             self.lbl_cli.setStyleSheet(
                 "color:#e65100; font-size:11px")
         else:
@@ -947,12 +969,15 @@ class AiPanel(QDockWidget):
                      if argv0 else None)
             if found:
                 self.lbl_cli.setText(
-                    self.tr("command: {0}").format(found))
+                    self.tr("command: {0}").format(_exe_name(found)))
+                self.lbl_cli.setToolTip(found)
                 self.lbl_cli.setStyleSheet(
                     "color:#2e7d32; font-size:11px")
             else:
                 self.lbl_cli.setText(
-                    self.tr("command not found: {0}").format(argv0))
+                    self.tr("command not found: {0}").format(
+                        _exe_name(argv0)))
+                self.lbl_cli.setToolTip(argv0)
                 self.lbl_cli.setStyleSheet(
                     "color:#c62828; font-size:11px")
         self.btn_cli.setVisible(False)

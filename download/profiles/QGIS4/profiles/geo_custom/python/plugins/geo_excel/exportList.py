@@ -36,6 +36,12 @@ OUTPUT_PATH_FIXED = "xlsout_list_output_path_fixed"
 OUTPUT_PATH_VARIABLE = "xlsout_list_output_path_variable"
 
 
+def normalize_excel_path(path):
+    if not path:
+        return path
+    return os.path.normpath(str(path))
+
+
 def get_layer_variable(layer_context_name: str, layer: QgsVectorLayer):
     """
     レイヤ変数を取得
@@ -573,6 +579,7 @@ while True:
     else:
         # 絶対パスの場合、先頭が\\\\では認識しないため、\\に変換する
         template_path = template_path.replace("\\\\\\\\", "\\\\")
+    template_path = normalize_excel_path(template_path)
 
     if os.path.exists(template_path) == False:
         iface.messageBar().pushCritical("ERROR", QCoreApplication.translate("geo_excel", "Template file\n {0} \nwas not found.").format(template_path))
@@ -599,12 +606,14 @@ while True:
     else:
         # 絶対パスの場合、先頭が\\\\では認識しないため、\\に変換する
         output_path_fixed = output_path_fixed.replace("\\\\\\\\", "\\\\")
+    output_path_fixed = normalize_excel_path(output_path_fixed)
 
     if not os.path.exists(output_path_fixed):
         iface.messageBar().pushCritical("ERROR", QCoreApplication.translate("geo_excel", "Output folder\n {0} \ndoes not exist.").format(output_path_fixed))
         break
 
-    output_path = os.path.join(output_path_fixed, output_path_variable)
+    output_path = normalize_excel_path(
+        os.path.join(output_path_fixed, output_path_variable))
 
     # 出力先ファイルの存在チェック
     overwrite = False

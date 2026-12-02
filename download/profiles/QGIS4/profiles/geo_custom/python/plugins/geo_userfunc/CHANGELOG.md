@@ -1,5 +1,12 @@
 # CHANGELOG — geo_userfunc
 
+## 1.0.12
+
+- bridge evalExpression の feature_id 指定経路で
+  `layer.getFeature(QgsFeatureRequest(...))` を呼び QGIS 4 binding の
+  TypeError になっていた不具合を修正(ISSUE-9 / GitHub Issue #24)。
+  QGIS 4 のAPIに合わせて feature id を直接渡す
+
 ## 1.0.11
 
 - plugins.qgis.org 再アップロード用バージョンバンプ(同一バージョン番号はサイト側で重複不可のため)。内容は 1.0.10 のスキャン対応修正と同一
