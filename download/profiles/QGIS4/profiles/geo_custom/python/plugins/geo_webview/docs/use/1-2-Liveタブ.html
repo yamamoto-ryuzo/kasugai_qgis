@@ -54,6 +54,13 @@ live Canvas へオンデマンド追加</li>
 <li><code>Follow Canvas view</code> — QGIS キャンバスを Canvas 視点へ追従（<code>live.controls.qgis_follow</code>、既定 ON）</li>
 <li>レイヤ選択コンボ＋<code>Add to Canvas</code> — プロジェクトのベクターレイヤを live Canvas へオンデマンド追加</li>
 </ul>
+<h3 id="camera-coordinate-semantics">視点・座標の正規化（v4.36.1〜）</h3>
+<ul>
+<li><strong>QGIS → Canvas</strong>: <code>/live/state</code> の <code>canvas.lon/lat</code> は「2D画面中央の地表点」（EPSG:4326）。Canvas の3D follow はこれをカメラ空中位置へ直接置かず、現在の pitch/heading を保ったまま地表注視点からカメラ位置を逆算する。URL ハッシュや通常の <code>cam:</code> 行の latitude/longitude/height は従来通りカメラ空中位置で、静的 WebView/Export の解釈は変えない</li>
+<li><strong>縮尺</strong>: <code>canvas.mpp3857</code> は画面中央水平線の実幅を <code>mapToPixel</code> 経由で EPSG:3857 長さへ変換した m/px。回転時も axis-aligned bbox に膨張しないため、Canvas 側は <code>zoom=log2(156543.03392/mpp3857)</code> で同じ地面範囲を再現できる。逆方向の zoom→scale は現在の <code>scale/mpp3857</code> 比を優先する</li>
+<li><strong>Canvas → QGIS</strong>: <code>POST /live/camera</code> の <code>latitude/longitude</code> は画面中央の地表点。3Dカメラ空中位置は必要に応じて <code>camera_latitude/camera_longitude</code> へ分離する。<code>heading</code> は北から時計回りの視線方位なので、QGIS のキャンバス回転へは逆符号（<code>rotation=(-heading) mod 360</code>）で適用する。直接 <code>rotation</code> を送る旧クライアント互換では符号変換しない</li>
+<li>これらの変換は <code>/live/*</code> を使う Live View だけに適用され、通常のエクスポート済み WebView や静的 .kasc 再生には適用されない</li>
+</ul>
 <p>起動経路は Live タブの <code>Open Live View</code>（エンジン選択コンボ付き）/
 ツールバー「Open Canvas Live View」/ bridge <code>liveView</code> の3系統。
 <strong>エクスポートは行わず</strong>、<code>?kasc=</code> が指す

@@ -1448,22 +1448,51 @@ class GeoWebViewServerManager:
         except Exception:  # nosec B110  # 設計上の許容
             pass
         # Mercator 面の m/px。zoom(縮尺→近似テーブル推定)より正確なので、
-        # live 追従側はこれから zoom=log2(156543.03392/mpp3857) を直接導く
+        # live 追従側はこれから zoom=log2(156543.03392/mpp3857) を直接導く。
+        # 回転時に canvas.extent() の axis-aligned bbox 幅を使うと見かけ上
+        # 広くなりズームが跳ぶため、mapToPixel で「画面中央水平線」の実幅を
+        # 回転込みで求めて EPSG:3857 長さへ変換する。
         mpp3857 = None
         try:
             if cw:
-                ext = canvas.extent()
                 dest = ms.destinationCrs()
-                if dest.authid() != 'EPSG:3857':
-                    ext = QgsCoordinateTransform(
-                        dest,
-                        QgsCoordinateReferenceSystem('EPSG:3857'),
-                        QgsProject.instance(),
-                    ).transformBoundingBox(ext)
-                if ext.width() > 0:
-                    mpp3857 = float(ext.width()) / cw
+                tr = QgsCoordinateTransform(
+                    dest,
+                    QgsCoordinateReferenceSystem('EPSG:3857'),
+                    QgsProject.instance(),
+                )
+                mtp = ms.mapToPixel()
+                mid_y = (ch or ms.outputSize().height() or 1) / 2.0
+
+                def screen_map_point(x, y):
+                    try:
+                        return mtp.toMapCoordinatesF(float(x), float(y))
+                    except Exception:
+                        return mtp.toMapCoordinates(int(round(x)), int(round(y)))
+
+                q0 = tr.transform(screen_map_point(0, mid_y))
+                q1 = tr.transform(screen_map_point(cw, mid_y))
+                width3857 = math.hypot(q1.x() - q0.x(), q1.y() - q0.y())
+                if width3857 > 0:
+                    mpp3857 = float(width3857) / cw
         except Exception:  # nosec B110  # 設計上の許容
-            pass
+            mpp3857 = None
+        if mpp3857 is None:
+            # 投影変換に失敗する範囲では従来の bbox 近似へ退く
+            try:
+                if cw:
+                    ext = canvas.extent()
+                    dest = ms.destinationCrs()
+                    if dest.authid() != 'EPSG:3857':
+                        ext = QgsCoordinateTransform(
+                            dest,
+                            QgsCoordinateReferenceSystem('EPSG:3857'),
+                            QgsProject.instance(),
+                        ).transformBoundingBox(ext)
+                    if ext.width() > 0:
+                        mpp3857 = float(ext.width()) / cw
+            except Exception:  # nosec B110  # 設計上の許容
+                pass
         return {
             'x': c.x(), 'y': c.y(), 'scale': scale, 'crs': crs_auth,
             'rotation': rotation, 'zoom': zoom, 'mpp3857': mpp3857,
@@ -1554,6 +1583,11 @@ class GeoWebViewServerManager:
         src = QgsCoordinateReferenceSystem('EPSG:4326')
         project = QgsProject.instance()
         applied = {}
+        # zoom→縮尺の逆変換は固定テーブルだけだと高DPI/CRS差でずれる。
+        # QGIS は現在状態の scale/mpp3857 を既知なので、この比で
+        # Web Mercator m/px へ換算できる場合はそちらを優先する
+        # (mpp3857 は /live/state で Canvas へ送っているものと同じ定義)。
+        pre_state = self._canvas_state_dict()
         bbox = payload.get('bbox')
         if isinstance(bbox, (list, tuple)) and len(bbox) == 4:
             rect = QgsRectangle(*[float(v) for v in bbox])
@@ -1575,8 +1609,15 @@ class GeoWebViewServerManager:
             scale = payload.get('scale')
             if scale is None and payload.get('zoom') is not None:
                 try:
-                    from .scale_zoom import estimate_scale_from_zoom
-                    scale = estimate_scale_from_zoom(payload.get('zoom'))
+                    z = float(payload.get('zoom'))
+                    target_mpp3857 = 156543.03392 / (2.0 ** z)
+                    cur_mpp = float(pre_state.get('mpp3857') or 0)
+                    cur_scale = float(pre_state.get('scale') or 0)
+                    if target_mpp3857 > 0 and cur_mpp > 0 and cur_scale > 0:
+                        scale = cur_scale * target_mpp3857 / cur_mpp
+                    else:
+                        from .scale_zoom import estimate_scale_from_zoom
+                        scale = estimate_scale_from_zoom(z)
                 except Exception:  # nosec B110  # 設計上の許容
                     scale = None
             if scale is None and payload.get('height') is not None:
@@ -1590,11 +1631,18 @@ class GeoWebViewServerManager:
             if scale:
                 canvas.zoomScale(float(scale))
                 applied['scale'] = float(scale)
-        heading = payload.get('heading', payload.get('rotation'))
-        if heading is not None:
+        # 3Dカメラの heading は北から時計回りの視線方位、QGIS rotation は
+        # キャンバス(地図表示)の時計回り角で符号が逆になる。
+        # QGIS rotation=30 を Canvas follow へ送ると heading=330(-30)なので、
+        # 逆方向も heading=-rotation として復元する。rotation キーを直接
+        # 送った旧クライアント互換の場合は符号変換しない。
+        heading = payload.get('heading')
+        rotation_value = payload.get('rotation')
+        if heading is not None or rotation_value is not None:
             try:
-                canvas.setRotation(float(heading))
-                applied['rotation'] = float(heading)
+                rot = (-float(heading)) % 360.0 if heading is not None else float(rotation_value)
+                canvas.setRotation(rot)
+                applied['rotation'] = rot
             except Exception:  # nosec B110  # 設計上の許容
                 pass
         canvas.refresh()

@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.9.3] - 2026-12-03
+
+### Changed
+- 同梱 geo_custom プロファイルの geo_webview を 4.36.0 → 4.36.1 へ更新（Live View の3Dカメラ位置セマンティクスを QGIS 画面中央地表点基準へ統一し、傾斜表示時にブラウザ画面が急に跳ぶ問題を修正。回転時の mpp3857 を実幅算出へ修正、Canvas→QGIS 逆通知の座標分離。静的 WebView/Export は不変更）。プロファイル同梱物の変更のため本リリースは full update（update.json `full=true`）
+
 ## [2.9.2] - 2026-12-02
 
 ### Changed

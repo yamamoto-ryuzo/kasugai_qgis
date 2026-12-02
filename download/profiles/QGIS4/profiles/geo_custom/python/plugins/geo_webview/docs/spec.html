@@ -115,6 +115,15 @@ Canvas アプリで再生する。出力物＋エンジンを静的ホストへ�
     ENG --&gt;|"400ms ポーリング"| ST
     ENG --&gt;|"rev 変化で再取得"| KASC
     ENG --&gt;|"POST /live/camera・selection・writeback"| WB</code></pre>
+<p><strong>Live 視点の座標規約（v4.36.1〜）</strong> — <code>/live/state</code> の
+<code>canvas.lon/lat</code> は QGIS 2Dキャンバス画面中央の地表点で、Canvas 3D の
+カメラ空中位置ではありません。Live follow 側は現在の pitch/heading/斜距離から
+その地表注視点が画面中央へ来るカメラ位置を逆算します。逆方向 <code>POST /live/camera</code> の
+<code>latitude/longitude</code> も画面中央地表点で、必要に応じて
+<code>camera_latitude/camera_longitude</code> に空中位置を分離します。
+<code>mpp3857</code> は回転込みの実 m/px、回転は <code>rotation=(-heading) mod 360</code>
+で QGIS へ反映します。これらは Live View 専用の変換で、通常エクスポートの静的な
+<code>cam:</code> 解釈は変更しません。</p>
 <p><strong>図一覧</strong> — 詳細図は各タブ節にあります:</p>
 <table>
 <thead>

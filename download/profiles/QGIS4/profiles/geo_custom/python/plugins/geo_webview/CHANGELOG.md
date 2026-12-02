@@ -1,5 +1,11 @@
 # 変更履歴(Changelog)
 
+## 4.36.1
+
+- **Live View の3Dカメラ位置セマンティクスを QGIS と Canvas で統一** — QGIS 側の `canvas.lon/lat` は従来通り「2D画面中央の地表点」、Canvas の正典 `latitude/longitude/height` は「カメラ空中位置」であることを明示し、Live 経路だけで相互変換を行うよう修正。Cesium/Navara の `Follow QGIS canvas` は QGIS 中心をカメラ位置へ直接置かず、現在 pitch/heading を保ったまま地表注視点からカメラ位置を逆算する。これにより傾斜表示時にブラウザ画面中央が数百km前方へ跳ぶ問題を解消。通常の静的 WebView/Export の `cam:` 解釈(カメラ位置)は変更しない
+- **回転時の live 縮尺ずれを修正** — `/live/state` の `mpp3857` を `canvas.extent()` の axis-aligned bbox から求めていたため、回転時に見かけ幅が広がりズームが跳んでいた。`mapToPixel` で画面中央水平線の実幅を回転込みに求めて EPSG:3857 長さへ変換する方式へ変更。逆方向 `POST /live/camera` の zoom→scale も固定テーブルより現在の `scale/mpp3857` 比を優先し、回転の逆変換は `rotation=(-heading) mod 360` に統一
+- **Canvas→QGIS 逆通知の実用上の欠落を修正** — Cesium の慣性移動で `moveEnd` が遅延/不発になるケースへ備え、Canvas 側は changed デバウンスでも通知する。送信ペイロードは `latitude/longitude` を画面中央地表点、`camera_latitude/longitude` をカメラ空中位置として分離し、QGIS 側は地表点をキャンバス中心へ適用する
+
 ## 4.36.0
 
 - **通常 WebView/Export と Live View を完全分離** — 通常の `Export`・`▶ WebView`・bridge `kasugaiExport` が生成する `.kasc` は静的配信専用となり、`live:` 行と `live.json` を一切出力しなくなった。これにより、Live モードを開いていないのにエクスポート済み WebView が QGIS キャンバスへ追従し、画面が勝手に移動する問題を構造的に防止する。ライブ連携に入るのは `Open Live View` / bridge `liveView` が利用する `GET /live/kasc` 経路だけで、同経路は従来通り `live: <base> | follow` を出力する
