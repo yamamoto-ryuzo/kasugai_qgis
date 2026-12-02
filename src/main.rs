@@ -1077,6 +1077,11 @@ fn main() {
     run_local_sync(&settings, &project_root_dir, None);
     sync_distribution_profile_plugins_from_repo(&settings, args.force_plugin_repo_sync, None);
     copy_profiles_at_startup(None);
+    if sanitize_current_project(&mut settings, &project_root_dir) {
+        if let Err(e) = save_settings(&resolved_settings_dir, &settings) {
+            eprintln!("起動時プロジェクト補正の保存に失敗: {}", e);
+        }
+    }
     // URI 位置引数つき起動は外部プロセス（KASUGAI 埋め込みペイン等）からの
     // 呼び出しを想定しているため、ここではウィンドウを開かず
     // ヘッドレスサーバーとしてのみ動く
@@ -1745,6 +1750,56 @@ fn resolve_project_to_file(path_str: &str, settings_dir: &str) -> Option<PathBuf
     None
 }
 
+fn resolved_project_path_string(path_str: &str, project_root: &str) -> Option<String> {
+    resolve_project_to_file(path_str.trim(), project_root)
+        .map(|p| {
+            let normalized: PathBuf = p.components().collect();
+            normalized.to_string_lossy().to_string()
+        })
+}
+
+fn first_available_project_path(settings: &QgisSettings, project_root: &str) -> Option<String> {
+    get_available_projects(settings, project_root)
+        .first()
+        .map(|p| p.path.clone())
+}
+
+fn sanitize_current_project(settings: &mut QgisSettings, project_root: &str) -> bool {
+    let original = settings.current_project.clone();
+    settings.current_project = original
+        .as_deref()
+        .map(str::trim)
+        .filter(|p| !p.is_empty())
+        .and_then(|p| resolved_project_path_string(p, project_root))
+        .or_else(|| first_available_project_path(settings, project_root));
+    settings.current_project != original
+}
+
+fn sanitize_launch_project_paths(requested: &[String], settings: &QgisSettings, project_root: &str) -> Vec<String> {
+    let had_requested_project = requested.iter().any(|p| !p.trim().is_empty());
+    let mut result = Vec::new();
+    let mut seen = HashSet::new();
+    for path in requested {
+        if path.trim().is_empty() {
+            continue;
+        }
+        if let Some(resolved) = resolved_project_path_string(path, project_root) {
+            if seen.insert(resolved.clone()) {
+                result.push(resolved);
+            }
+        } else {
+            eprintln!("指定のプロジェクトファイルが存在しないためスキップします: {}", path);
+        }
+    }
+    if result.is_empty() && had_requested_project {
+        if let Some(default_project) = first_available_project_path(settings, project_root) {
+            println!("指定プロジェクトが無効なためデフォルトを使用します: {}", default_project);
+            result.push(default_project);
+        }
+    }
+    result
+}
+
 fn launch_qgis(profile_name: &str, project_paths: &[String], project_root: &str, exe_path: &str, role: &str) -> bool {
     // QGISのパスを決定（プロファイルコピーは EXE 起動時に完了済み）。
     // 指定パスは実在確認を行い、無効・未指定なら get_available_qgis_versions()
@@ -1846,14 +1901,21 @@ fn launch_qgis(profile_name: &str, project_paths: &[String], project_root: &str,
         }
     };
 
-    if project_paths.is_empty() {
+    if project_paths.is_empty() || project_paths.iter().all(|p| p.trim().is_empty()) {
         return spawn_with_project(None);
     }
 
     let mut launched_any = false;
     for path_str in project_paths {
-        let effective_project = resolve_project_to_file(path_str.trim(), project_root);
-        if spawn_with_project(effective_project) {
+        let path_str = path_str.trim();
+        if path_str.is_empty() {
+            continue;
+        }
+        let Some(effective_project) = resolve_project_to_file(path_str, project_root) else {
+            eprintln!("プロジェクトファイルが存在しないため起動対象から除外します: {}", path_str);
+            continue;
+        };
+        if spawn_with_project(Some(effective_project)) {
             launched_any = true;
         }
     }
@@ -2530,7 +2592,16 @@ async fn progress_handler(State(state): State<AppState>) -> Json<serde_json::Val
 
 async fn get_settings_handler(State(state): State<AppState>) -> Result<Json<QgisSettings>, StatusCode> {
     let settings_dir = state.settings_dir;
-    let settings = tokio::task::spawn_blocking(move || get_current_settings(&settings_dir))
+    let project_root_dir = state.project_root_dir;
+    let settings = tokio::task::spawn_blocking(move || {
+        let mut settings = get_current_settings(&settings_dir);
+        if sanitize_current_project(&mut settings, &project_root_dir) {
+            if let Err(e) = save_settings(&settings_dir, &settings) {
+                eprintln!("プロジェクト設定補正の保存に失敗: {}", e);
+            }
+        }
+        settings
+    })
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     Ok(Json(settings))
@@ -2546,10 +2617,21 @@ struct LaunchRequest {
 
 async fn launch_handler(State(state): State<AppState>, Json(req): Json<LaunchRequest>) -> Result<Json<serde_json::Value>, StatusCode> {
     let project_root_dir = state.project_root_dir;
+    let settings_dir = state.settings_dir.clone();
     let profile = req.profile;
-    let project_paths = req.project_paths;
+    let requested_project_paths = req.project_paths;
     let executable = req.executable;
     let role = req.role;
+    let project_paths = {
+        let settings_dir_for_scan = settings_dir.clone();
+        let project_root_for_scan = project_root_dir.clone();
+        tokio::task::spawn_blocking(move || {
+            let settings = get_current_settings(&settings_dir_for_scan);
+            sanitize_launch_project_paths(&requested_project_paths, &settings, &project_root_for_scan)
+        })
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+    };
     let launched = {
         let (profile, project_paths, executable, role, project_root_dir) =
             (profile.clone(), project_paths.clone(), executable.clone(), role.clone(), project_root_dir.clone());
@@ -2568,7 +2650,6 @@ async fn launch_handler(State(state): State<AppState>, Json(req): Json<LaunchReq
         })));
     }
     // 今回の起動選択を次回起動の初期値として保存（保存失敗は起動結果に影響させない）
-    let settings_dir = state.settings_dir;
     let last_project = project_paths.first().cloned();
     let _ = tokio::task::spawn_blocking(move || {
         let mut s = get_current_settings(&settings_dir);
@@ -2697,7 +2778,12 @@ async fn list_qgis_handler() -> Result<Json<Vec<QgisVersion>>, StatusCode> {
 
 async fn post_settings_handler(State(state): State<AppState>, Json(req): Json<QgisSettings>) -> Result<Json<serde_json::Value>, StatusCode> {
     let settings_dir = state.settings_dir;
-    tokio::task::spawn_blocking(move || save_settings(&settings_dir, &req))
+    tokio::task::spawn_blocking(move || {
+        let mut settings = req;
+        let project_root_dir = compute_project_root(&settings, &settings_dir);
+        sanitize_current_project(&mut settings, &project_root_dir);
+        save_settings(&settings_dir, &settings)
+    })
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
         .map_err(|e| {
@@ -3050,4 +3136,94 @@ async fn list_projects_handler(State(state): State<AppState>) -> Result<Json<Vec
     .await
     .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
     Ok(Json(projects))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn temp_project_dir(name: &str) -> PathBuf {
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = env::temp_dir().join(format!("kasugai_qgis_{}_{}_{}", name, std::process::id(), nonce));
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn write_project(path: &PathBuf) {
+        fs::write(path, "<qgis></qgis>").unwrap();
+    }
+
+    #[test]
+    fn sanitize_current_project_replaces_missing_with_default() {
+        let root = temp_project_dir("default");
+        let root_str = root.to_string_lossy().to_string();
+        let project = root.join("ProjectFile.qgs");
+        write_project(&project);
+
+        let mut settings = QgisSettings {
+            project_path: vec![root_str.clone()],
+            current_project: Some(root.join("missing.qgs").to_string_lossy().to_string()),
+            ..Default::default()
+        };
+
+        assert!(sanitize_current_project(&mut settings, &root_str));
+        assert_eq!(settings.current_project, Some(project.to_string_lossy().to_string()));
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn sanitize_current_project_keeps_existing_file() {
+        let root = temp_project_dir("existing");
+        let root_str = root.to_string_lossy().to_string();
+        let project = root.join("existing.qgz");
+        write_project(&project);
+
+        let mut settings = QgisSettings {
+            current_project: Some(project.to_string_lossy().to_string()),
+            ..Default::default()
+        };
+
+        assert!(!sanitize_current_project(&mut settings, &root_str));
+        assert_eq!(settings.current_project, Some(project.to_string_lossy().to_string()));
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn sanitize_current_project_allows_blank_when_no_project_exists() {
+        let root = temp_project_dir("empty");
+        let root_str = root.to_string_lossy().to_string();
+        let mut settings = QgisSettings {
+            project_path: vec![root_str.clone()],
+            current_project: Some(root.join("missing.qgs").to_string_lossy().to_string()),
+            ..Default::default()
+        };
+
+        assert!(sanitize_current_project(&mut settings, &root_str));
+        assert_eq!(settings.current_project, None);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn sanitize_launch_project_paths_falls_back_only_for_invalid_selection() {
+        let root = temp_project_dir("launch");
+        let root_str = root.to_string_lossy().to_string();
+        let project = root.join("ProjectFile.qgs");
+        write_project(&project);
+        let settings = QgisSettings {
+            project_path: vec![root_str.clone()],
+            ..Default::default()
+        };
+
+        let missing = root.join("missing.qgs").to_string_lossy().to_string();
+        let fallback = sanitize_launch_project_paths(&[missing], &settings, &root_str);
+        assert_eq!(fallback, vec![project.to_string_lossy().to_string()]);
+
+        let empty = sanitize_launch_project_paths(&[], &settings, &root_str);
+        assert!(empty.is_empty());
+        let _ = fs::remove_dir_all(root);
+    }
 }

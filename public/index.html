@@ -541,7 +541,8 @@
     }
 
     async function loadProjects() {
-      const list = await api('GET', '/projects');
+      const [list, settings] = await Promise.all([api('GET', '/projects'), api('GET', '/settings')]);
+      currentSettings = settings;
       const sel = $('project-select');
       sel.innerHTML = '';
       list.forEach(v => {
@@ -550,15 +551,15 @@
         opt.textContent = v.display;
         sel.appendChild(opt);
       });
-      if (currentSettings.current_project) {
-        sel.value = currentSettings.current_project;
+      if (settings.current_project) {
+        sel.value = settings.current_project;
         if (sel.selectedIndex === -1) {
           // 保存値が検索一覧外（参照ボタンで選んだファイルなど）→ 選択肢に挿入して選択
           const opt = document.createElement('option');
-          opt.value = currentSettings.current_project;
-          opt.textContent = currentSettings.current_project;
+          opt.value = settings.current_project;
+          opt.textContent = settings.current_project;
           sel.appendChild(opt);
-          sel.value = currentSettings.current_project;
+          sel.value = settings.current_project;
         }
       }
       // 設定値が選択肢に一致しない場合や未設定の場合は先頭を選択する

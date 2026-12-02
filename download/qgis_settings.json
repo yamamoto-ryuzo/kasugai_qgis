@@ -50,7 +50,7 @@
     "ProjectFiles"
   ],
   "project_root": "C:\\kasugai\\kasugai_qgis",
-  "kasugai_qgis_version": "2.9.0",
+  "kasugai_qgis_version": "2.9.1",
   "update_url": "https://yamamoto-ryuzo.github.io/kasugai_qgis/update.json",
   "update_check": true,
   "plugin_repository_sync": true,
