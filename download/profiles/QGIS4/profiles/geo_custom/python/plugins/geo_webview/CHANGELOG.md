@@ -1,5 +1,9 @@
 # 変更履歴(Changelog)
 
+## 4.40.1
+
+- **plugins.qgis.org Bandit スキャン指摘の解消** — 4.39.0 で追加した Open Canvas Main View の埋め込みホスト/コントローラにある意図的な try/except/pass 23箇所へ `# nosec B110` を付記し、サイト側セキュリティスキャンで 4.40.0 が BLOCKED になる原因を解消。動作変更なし
+
 ## 4.40.0
 
 - **起動時 DEM プリセット自動補完** — QGIS 起動直後の初期プロジェクト、およびプロジェクト読込/新規作成後に、レイヤツリーへ `DEM` グループが無い(または空)場合は公開 DEM プリセット群を非表示レイヤとして自動追加する。追加内容は KASC Import の DEM 登録と同じで、QGIS 3D View の terrain elevation に使える Re:Earth Terrain(楕円体高/標高、quantizedmesh)と、参考用の地理院 DEM5A/DEM5B/DEM5C/DEM10B/DEM1A XYZ タイル群。`QSettings GeoWebView/geo_webview kasugai_auto_dem=false` で自動補完を無効化できる

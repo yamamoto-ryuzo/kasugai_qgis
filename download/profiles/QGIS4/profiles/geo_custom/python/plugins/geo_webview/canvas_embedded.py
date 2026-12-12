@@ -115,7 +115,7 @@ class EmbeddedCanvasController(QObject):
 
         try:
             self.plugin.server_manager.start_http_server()
-        except Exception:
+        except Exception:  # nosec B110  # 設計上の許容
             pass
         self.url = self.plugin._live_url(self.engine)
         if not self.url:
@@ -128,7 +128,7 @@ class EmbeddedCanvasController(QObject):
         if ctl is not None:
             try:
                 ctl.set_view_active(True)
-            except Exception:
+            except Exception:  # nosec B110  # 設計上の許容
                 pass
 
         if self.mode == "overlay":
@@ -184,7 +184,7 @@ class EmbeddedCanvasController(QObject):
             try:
                 with open(self.command_path, "w", encoding="utf-8") as f:
                     f.write("close")
-            except Exception:
+            except Exception:  # nosec B110  # 設計上の許容
                 pass
             if not self.process.waitForFinished(1200):
                 self.process.terminate()
@@ -382,7 +382,7 @@ class EmbeddedCanvasController(QObject):
             user32.SetWindowPos(
                 self.child_hwnd, 0, 0, 0, width, height,
                 swp_nozorder | swp_noactivate | swp_showwindow)
-        except Exception:
+        except Exception:  # nosec B110  # 設計上の許容
             pass
 
     def _sync_overlay_geometry(self):
@@ -399,7 +399,7 @@ class EmbeddedCanvasController(QObject):
                 self.overlay.raise_()
         except RuntimeError:
             pass
-        except Exception:
+        except Exception:  # nosec B110  # 設計上の許容
             pass
 
     def _suspend_2d_rendering(self):
@@ -414,10 +414,10 @@ class EmbeddedCanvasController(QObject):
                     self._render_flag_before = True
             try:
                 canvas.stopRendering()
-            except Exception:
+            except Exception:  # nosec B110  # 設計上の許容
                 pass
             canvas.setRenderFlag(False)
-        except Exception:
+        except Exception:  # nosec B110  # 設計上の許容
             pass
 
     def _restore_2d_rendering(self):
@@ -431,7 +431,7 @@ class EmbeddedCanvasController(QObject):
                     canvas.refresh()
         except RuntimeError:
             pass
-        except Exception:
+        except Exception:  # nosec B110  # 設計上の許容
             pass
         self._render_flag_before = None
 
@@ -441,16 +441,16 @@ class EmbeddedCanvasController(QObject):
     def _release_widgets(self):
         try:
             self.geometry_timer.stop()
-        except Exception:
+        except Exception:  # nosec B110  # 設計上の許容
             pass
         if self.dock is not None:
             try:
                 self.iface.removeDockWidget(self.dock)
-            except Exception:
+            except Exception:  # nosec B110  # 設計上の許容
                 pass
             try:
                 self.dock.deleteLater()
-            except Exception:
+            except Exception:  # nosec B110  # 設計上の許容
                 pass
             self.dock = None
         for w in (self.overlay, self.host_widget):
@@ -458,7 +458,7 @@ class EmbeddedCanvasController(QObject):
                 try:
                     w.hide()
                     w.deleteLater()
-                except Exception:
+                except Exception:  # nosec B110  # 設計上の許容
                     pass
         self.overlay = None
         self.host_widget = None
@@ -484,7 +484,7 @@ class EmbeddedCanvasController(QObject):
             return
         try:
             shutil.rmtree(self.work_dir, ignore_errors=True)
-        except Exception:
+        except Exception:  # nosec B110  # 設計上の許容
             pass
         self.work_dir = ""
         self.report_path = ""

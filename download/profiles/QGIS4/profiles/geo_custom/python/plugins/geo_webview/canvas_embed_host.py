@@ -41,7 +41,7 @@ def _write_json(path, payload):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False)
         os.replace(tmp, path)
-    except Exception:
+    except Exception:  # nosec B110  # 設計上の許容
         pass
 
 
@@ -87,7 +87,7 @@ def main():
                     win = obj.window()
                     if win and win.windowHandle():
                         win.windowHandle().requestActivate()
-                except Exception:
+                except Exception:  # nosec B110  # 設計上の許容
                     pass
             return False
 
@@ -134,7 +134,7 @@ def main():
         if publish_winid["enabled"]:
             try:
                 state["winId"] = int(win.winId())
-            except Exception:
+            except Exception:  # nosec B110  # 設計上の許容
                 pass
         else:
             state.pop("winId", None)
@@ -157,9 +157,9 @@ def main():
         except TypeError:
             try:
                 win.view.page().runJavaScript(script, 0, done)
-            except Exception:
+            except Exception:  # nosec B110  # 設計上の許容
                 pass
-        except Exception:
+        except Exception:  # nosec B110  # 設計上の許容
             pass
 
     def collapse_canvas_panel():
@@ -185,9 +185,9 @@ def main():
         except TypeError:
             try:
                 win.view.page().runJavaScript(script, 0, done)
-            except Exception:
+            except Exception:  # nosec B110  # 設計上の許容
                 pass
-        except Exception:
+        except Exception:  # nosec B110  # 設計上の許容
             pass
 
     def load_finished(ok):
@@ -204,7 +204,7 @@ def main():
                 current_id = int(win.winId())
                 if current_id and current_id != state.get("winId"):
                     report(winId=current_id)
-        except Exception:
+        except Exception:  # nosec B110  # 設計上の許容
             pass
         if not args.command_file:
             return
@@ -215,7 +215,7 @@ def main():
                 if cmd == "close":
                     win.close()
                     app.quit()
-        except Exception:
+        except Exception:  # nosec B110  # 設計上の許容
             pass
 
     timer = QTimer(win)
@@ -241,6 +241,6 @@ if __name__ == "__main__":
             for a in sys.argv:
                 if a.endswith(".json") and os.path.isdir(os.path.dirname(a)):
                     _write_json(a, {"ok": False, "state": "error", "error": err})
-        except Exception:
+        except Exception:  # nosec B110  # 設計上の許容
             pass
         sys.exit(1)

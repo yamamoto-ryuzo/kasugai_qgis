@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.9.6] - 2026-12-12
+
+### Changed
+- 同梱 geo_custom プロファイルの geo_webview を 4.40.0 → 4.40.1 へ更新（plugins.qgis.org セキュリティスキャンで 4.40.0 が BLOCKED となった Bandit B110 指摘を inline nosec で解消した修正版。動作変更なし）。プロファイル同梱物の変更のため本リリースは full update（update.json `full=true`）
+
 ## [2.9.5] - 2026-12-12
 
 ### Changed
