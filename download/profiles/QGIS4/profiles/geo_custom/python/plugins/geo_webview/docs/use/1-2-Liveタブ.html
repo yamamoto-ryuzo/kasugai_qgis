@@ -100,7 +100,8 @@ QGIS ↔ Canvas の双方向連携と <code>.kasc</code> 逆取り込みを1か�
 編集・視点・選択が相互反映される（図7・図8）。CDN ホスト版を含む Canvas の
 AI チャットは <code>/live/mcp</code> リレー経由で Live Driver のツールを使える（図9）。
 POST は <code>/live/</code> 配下のみ受け付け、従来の CORS 許可リストが適用される。</p>
-<p><strong>Open Canvas Main View（QGISキャンバス埋め込み）</strong>: ツールバーまたは bridge <code>canvasMainView</code> で開く埋め込みビューは、QGIS 本体のドック・パネルを隠しません。表示領域を広げるため、埋め込んだ Canvas 本体のレイヤパネルだけを <code>panel=collapsed</code> 付きURLで最小化して開きます。overlay モードでは下にあるQGIS 2Dキャンバスの描画のみ一時停止し、閉じると元の描画状態へ戻します。</p>
+<p><strong>Open Canvas Main View（QGISキャンバス埋め込み）</strong>: ツールバーまたは bridge <code>canvasMainView</code> で開く埋め込みビューは、QGIS 本体のドック・パネルを隠しません。表示領域を広げるため、埋め込んだ Canvas 本体のレイヤパネルだけを <code>panel=collapsed</code> 付きURLで最小化して開きます。ナビゲーションツールバーは完全折りたたみせず <code>compass-only</code>（方位コンパス＋最小化ボタン）に留めます。overlay モードでは下にあるQGIS 2Dキャンバスの描画のみ一時停止し、閉じると元の描画状態へ戻します。</p>
+<p><strong>起動時 DEM 自動補完</strong>: プラグイン起動時・プロジェクト読込後・新規プロジェクト作成後に、<code>DEM</code> グループへレイヤが1枚も無ければ Re:Earth Terrain（quantizedmesh）と地理院 DEM XYZ 群を非表示で自動追加します。QSettings <code>kasugai_auto_dem=false</code> で無効化でき、bridge <code>demPresets</code> で状態確認・明示補完ができます。</p>
 <p>色分け（この節）: <span style="background:#fff3e0;border:1px solid #e65100;padding:0 6px">橙 = live API（/live/*）</span></p>
 <p><strong>図6. Live View の起動とデータ供給</strong> — 起動はブラウザで <code>&lt;engine&gt;/?kasc=&lt;base&gt;/live/kasc</code> を開くだけ。生成される .kasc の各行はエクスポート済みファイルではなく live API の URL を指し、データ・スタイル・描画はすべて :8089 がオンデマンドで供給する。</p>
 <pre><code class="language-mermaid">flowchart TB

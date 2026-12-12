@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.9.5] - 2026-12-12
+
+### Changed
+- 同梱 geo_custom プロファイルの geo_webview を 4.39.0 → 4.40.0 へ更新（DEM 非含有プロジェクト起動時に非表示の Re:Earth Terrain/地理院 DEM 参照プリセットを自動追加。Open Canvas Main View 埋め込みは `panel=collapsed` でもナビゲーションを方位コンパス＋最小化ボタンの compass-only 表示へ変更）。プロファイル同梱物の変更のため本リリースは full update（update.json `full=true`）
+
 ## [2.9.4] - 2026-12-12
 
 ### Changed

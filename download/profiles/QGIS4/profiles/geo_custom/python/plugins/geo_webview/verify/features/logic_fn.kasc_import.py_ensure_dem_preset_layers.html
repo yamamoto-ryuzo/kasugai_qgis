@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<title>logic_fn.kasc_import.py:ensure_dem_preset_layers</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;margin:2em;line-height:1.6;color:#222}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #ccc;padding:4px 8px;font-size:13px;text-align:left}
+th{background:#f0f0f0}
+.pass{color:#0a7d2c;font-weight:600}.fail{color:#c0392b;font-weight:600}
+.skip,.untested{color:#888}.removed{color:#999;text-decoration:line-through}
+code{background:#f5f5f5;padding:1px 4px}
+.meta{color:#666;font-size:13px}
+h1{font-size:1.4em}h2{font-size:1.1em;border-bottom:1px solid #ddd}
+</style></head><body>
+<h1>ensure_dem_preset_layers <code>logic_fn.kasc_import.py:ensure_dem_preset_layers</code></h1>
+<p class='meta'>kind=logic_fn / source=<code>kasc_import.py:1634</code> / signature=<code>ensure_dem_preset_layers(project=…, force=…)</code></p>
+<p>DEM が無いプロジェクトへ Canvas DEM プリセット群を追加する。</p>
+<h2>ロジック</h2>
+<pre class='mermaid'>
+flowchart LR
+  E_logic_fn_kasc_import_py_ensure_dem_preset_layers["呼出元"] --> H_logic_fn_kasc_import_py_ensure_dem_preset_layers["ensure_dem_preset_layers"]
+  H_logic_fn_kasc_import_py_ensure_dem_preset_layers --> R_logic_fn_kasc_import_py_ensure_dem_preset_layers["QGIS/ランタイムAPI"]
+  R_logic_fn_kasc_import_py_ensure_dem_preset_layers --> OUT["結果"]
+</pre>
+<h2>検証手順</h2><ul>
+<li><b>連携:</b> <code>pyeval で属性実在+必要なら呼出</code></li>
+</ul>
+<h2>検証結果</h2><p class='pass'><b>PASS</b> 2026-12-12T21:11:02+09:00</p>
+<p class='meta'>live QGIS隔離プロジェクト: 7層追加・全層非表示・force再実行added=0を確認</p>
+<p class='meta'><a href='../index.html'>← 一覧へ</a></p>
+<script>mermaid.initialize({startOnLoad:true});</script></body></html>

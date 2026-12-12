@@ -171,7 +171,11 @@ def main():
             "p.classList.add('collapsed');"
             "var t=p.querySelector('#layer-panel-toggle,#panel-toggle');"
             "if(t){t.textContent='+';t.setAttribute('aria-label','Expand');"
-            "t.title='Expand';}return true;})()")
+            "t.title='Expand';}"
+            "var nav=document.querySelector('.navigation-toolbar');"
+            "if(nav){nav.classList.remove('collapsed');"
+            "nav.classList.add('compass-only');}"
+            "return true;})()")
 
         def done(result):
             report(panelCollapsed=bool(result))

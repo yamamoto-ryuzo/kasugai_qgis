@@ -1,7 +1,7 @@
 # geo_webview — 完全ロジックシート
 
-- 種別: qgis_plugin / バージョン: 4.38.0
-- 生成: 2026-12-11T19:41:36+09:00 / 機能数: 238
+- 種別: qgis_plugin / バージョン: 4.40.0
+- 生成: 2026-12-12T21:21:04+09:00 / 機能数: 245
 
 ## トポロジ
 
@@ -19,6 +19,7 @@ flowchart LR
     action_GeoWebView_unload["unload<br/><i>action</i>"]
     dialog_GeoWebViewPanel["GeoWebViewPanel<br/><i>dialog</i>"]
     dialog_SettingsDialog["SettingsDialog<br/><i>dialog</i>"]
+    ui_GeoWebView__on_dem_project_event["_on_dem_project_event<br/><i>ui_control</i>"]
     ui_GeoWebView__on_live_add_to_canvas["_on_live_add_to_canvas<br/><i>ui_control</i>"]
     ui_GeoWebView__on_live_control_changed["_on_live_control_changed<br/><i>ui_control</i>"]
     ui_GeoWebView__on_project_saved["_on_project_saved<br/><i>ui_control</i>"]
@@ -82,6 +83,7 @@ flowchart LR
     ui_SettingsDialog__xyz_zooms_changed["_xyz_zooms_changed<br/><i>ui_control</i>"]
     bridge_addFirewallRule["addFirewallRule<br/><i>bridge_method</i>"]
     bridge_applyTheme["applyTheme<br/><i>bridge_method</i>"]
+    bridge_canvasMainView["canvasMainView<br/><i>bridge_method</i>"]
     bridge_checkAccess["checkAccess<br/><i>bridge_method</i>"]
     bridge_closePanel["closePanel<br/><i>bridge_method</i>"]
     bridge_cmsRegisterLayer["cmsRegisterLayer<br/><i>bridge_method</i>"]
@@ -91,6 +93,7 @@ flowchart LR
     bridge_cmsUploadKasc["cmsUploadKasc<br/><i>bridge_method</i>"]
     bridge_copyPermalink["copyPermalink<br/><i>bridge_method</i>"]
     bridge_deleteTheme["deleteTheme<br/><i>bridge_method</i>"]
+    bridge_demPresets["demPresets<br/><i>bridge_method</i>"]
     bridge_endpoints["endpoints<br/><i>bridge_method</i>"]
     bridge_externalControl["externalControl<br/><i>bridge_method</i>"]
     bridge_generatePermalink["generatePermalink<br/><i>bridge_method</i>"]
@@ -130,19 +133,20 @@ flowchart LR
     bridge_xyzExport["xyzExport<br/><i>bridge_method</i>"]
     registry_kasugai_export_py_register_kasugai_project["register_kasugai_project<br/><i>registry</i>"]
     registry_reearth_cms_py_register_layer["register_layer<br/><i>registry</i>"]
-    integration_bridge_py_1836["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_bridge_py_493["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_bridge_py_495["webbrowser.open<br/><i>integration</i>"]
+    integration_bridge_py_1894["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_bridge_py_510["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_bridge_py_512["webbrowser.open<br/><i>integration</i>"]
+    integration_canvas_embedded_py_155["QProcess<br/><i>integration</i>"]
     integration_kasugai_export_py_6128["subprocess.Popen<br/><i>integration</i>"]
     integration_kasugai_export_py_6365["subprocess.Popen<br/><i>integration</i>"]
-    integration_plugin_py_1058["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_1085["subprocess.Popen<br/><i>integration</i>"]
-    integration_plugin_py_1995["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2159["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2174["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2219["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2516["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2885["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_1187["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_1214["subprocess.Popen<br/><i>integration</i>"]
+    integration_plugin_py_2141["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_2305["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_2320["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_2365["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_2662["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_3031["QDesktopServices.openUrl<br/><i>integration</i>"]
     integration_server_manager_py_1290["subprocess.check_output<br/><i>integration</i>"]
     integration_server_manager_py_1319["subprocess.check_output<br/><i>integration</i>"]
     integration_server_manager_py_1323["subprocess.check_output<br/><i>integration</i>"]
@@ -163,6 +167,7 @@ flowchart LR
     ai_bridge_route["bridge_call経由全到達<br/><i>ai_integration</i>"]
     ai_catalog["describe_plugins登録<br/><i>ai_integration</i>"]
     ai_pluginInfo["pluginInfo自己記述<br/><i>ai_integration</i>"]
+    logic_fn_canvas_embed_host_py_main["main<br/><i>logic_fn</i>"]
     logic_fn_http_server_py_cors_allowed_origin["cors_allowed_origin<br/><i>logic_fn</i>"]
     logic_fn_http_server_py_read_http_request["read_http_request<br/><i>logic_fn</i>"]
     logic_fn_http_server_py_send_binary_response["send_binary_response<br/><i>logic_fn</i>"]
@@ -170,6 +175,8 @@ flowchart LR
     logic_fn_http_server_py_send_http_response["send_http_response<br/><i>logic_fn</i>"]
     logic_fn_http_server_py_send_options_response["send_options_response<br/><i>logic_fn</i>"]
     logic_fn_http_server_py_set_request_origin["set_request_origin<br/><i>logic_fn</i>"]
+    logic_fn_kasc_import_py_dem_preset_state["dem_preset_state<br/><i>logic_fn</i>"]
+    logic_fn_kasc_import_py_ensure_dem_preset_layers["ensure_dem_preset_layers<br/><i>logic_fn</i>"]
     logic_fn_kasc_import_py_import_kasc["import_kasc<br/><i>logic_fn</i>"]
     logic_fn_kasc_import_py_inspect_kasc["inspect_kasc<br/><i>logic_fn</i>"]
     logic_fn_kasc_import_py_parse_kasc["parse_kasc<br/><i>logic_fn</i>"]
@@ -251,8 +258,8 @@ flowchart LR
     logic_fn_scale_zoom_py_estimate_zoom_from_scale["estimate_zoom_from_scale<br/><i>logic_fn</i>"]
     logic_fn_scale_zoom_py_estimate_zoom_from_scale_maplibre["estimate_zoom_from_scale_maplibre<br/><i>logic_fn</i>"]
   end
-  AI --> bridge_addFirewallRule & bridge_applyTheme & bridge_checkAccess & bridge_closePanel & bridge_cmsRegisterLayer & bridge_cmsSchema & bridge_cmsSettings & bridge_cmsStatus …
-  UI --> action_GeoWebView_initGui & action_GeoWebView_open_dialog & action_GeoWebView_run & action_GeoWebView_unload & dialog_GeoWebViewPanel & dialog_SettingsDialog & ui_GeoWebView__on_live_add_to_canvas & ui_GeoWebView__on_live_control_changed …
+  AI --> bridge_addFirewallRule & bridge_applyTheme & bridge_canvasMainView & bridge_checkAccess & bridge_closePanel & bridge_cmsRegisterLayer & bridge_cmsSchema & bridge_cmsSettings …
+  UI --> action_GeoWebView_initGui & action_GeoWebView_open_dialog & action_GeoWebView_run & action_GeoWebView_unload & dialog_GeoWebViewPanel & dialog_SettingsDialog & ui_GeoWebView__on_dem_project_event & ui_GeoWebView__on_live_add_to_canvas …
   LOGIC --> QGIS["QGIS API / iface / QgsProject"]
   LOGIC --> EXT["外部連携(HTTP/subprocess/ファイル)"]
 ```
@@ -277,7 +284,7 @@ flowchart LR
 
 ### action.GeoWebView.initGui — initGui
 
-- kind: `action` / source: `plugin.py:331`
+- kind: `action` / source: `plugin.py:337`
 - signature: `initGui()`
 - 要約: プラグインのGUI要素を作成（プラグイン読み込み時に呼ばれる）
 - needs_runtime=True / standalone_ok=False
@@ -294,7 +301,7 @@ flowchart LR
 
 ### action.GeoWebView.open_dialog — open_dialog
 
-- kind: `action` / source: `plugin.py:436`
+- kind: `action` / source: `plugin.py:518`
 - signature: `open_dialog()`
 - 要約: live driver の open_plugin から呼ばれる互換フック。
 - needs_runtime=True / standalone_ok=False
@@ -311,7 +318,7 @@ flowchart LR
 
 ### action.GeoWebView.run — run
 
-- kind: `action` / source: `plugin.py:446`
+- kind: `action` / source: `plugin.py:528`
 - signature: `run()`
 - 要約: run() 互換エントリ: open_dialog と同じ(パネルを開く)。
 - needs_runtime=True / standalone_ok=False
@@ -328,7 +335,7 @@ flowchart LR
 
 ### action.GeoWebView.unload — unload
 
-- kind: `action` / source: `plugin.py:1223`
+- kind: `action` / source: `plugin.py:1352`
 - signature: `unload()`
 - 要約: プラグインのアンロード時の処理
 - needs_runtime=True / standalone_ok=False
@@ -377,9 +384,26 @@ flowchart LR
 - 検証: 単独= / 連携=openDialog→screenshot→closeDialog
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
+### ui.GeoWebView._on_dem_project_event — _on_dem_project_event
+
+- kind: `ui_control` / source: `plugin.py:451`
+- signature: `_on_dem_project_event(*args)`
+- 要約: プロジェクト読込/新規作成後に DEM 補完を予約する。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_ui_GeoWebView__on_dem_project_event["UIシグナル"] --> H_ui_GeoWebView__on_dem_project_event["_on_dem_project_event"]
+  H_ui_GeoWebView__on_dem_project_event --> R_ui_GeoWebView__on_dem_project_event["QGIS/ランタイムAPI"]
+  R_ui_GeoWebView__on_dem_project_event --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=親dialog経由で操作・状態assert
+- 結果: **pass** 2026-12-12T21:11:02+09:00 — live QGIS起動時にDEMグループ自動生成を確認。QSettings無効化時0回/有効時1回呼出を確認
+
 ### ui.GeoWebView._on_live_add_to_canvas — _on_live_add_to_canvas
 
-- kind: `ui_control` / source: `plugin.py:1016`
+- kind: `ui_control` / source: `plugin.py:1098`
 - signature: `_on_live_add_to_canvas(title)`
 - 要約: Live タブの「Add to Canvas」→ live.add_layers キューへ。
 - needs_runtime=True / standalone_ok=False
@@ -396,7 +420,7 @@ flowchart LR
 
 ### ui.GeoWebView._on_live_control_changed — _on_live_control_changed
 
-- kind: `ui_control` / source: `plugin.py:1003`
+- kind: `ui_control` / source: `plugin.py:1085`
 - signature: `_on_live_control_changed(name, on)`
 - 要約: Live タブのチェックボックス → QSettings(=live.controls の正)。
 - needs_runtime=True / standalone_ok=False
@@ -413,7 +437,7 @@ flowchart LR
 
 ### ui.GeoWebView._on_project_saved — _on_project_saved
 
-- kind: `ui_control` / source: `plugin.py:411`
+- kind: `ui_control` / source: `plugin.py:493`
 - signature: `_on_project_saved()`
 - 要約: projectSaved フック。自動再エクスポートが有効なら再出力する。
 - needs_runtime=True / standalone_ok=False
@@ -430,7 +454,7 @@ flowchart LR
 
 ### ui.GeoWebView.handle_request_origin_changed — handle_request_origin_changed
 
-- kind: `ui_control` / source: `plugin.py:168`
+- kind: `ui_control` / source: `plugin.py:174`
 - signature: `handle_request_origin_changed(origin)`
 - 要約: サーバから受け取った完全URLをパネルのlineEdit_navigateにセットする
 - needs_runtime=True / standalone_ok=False
@@ -447,7 +471,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_basemap_groups_changed — on_basemap_groups_changed
 
-- kind: `ui_control` / source: `plugin.py:2435`
+- kind: `ui_control` / source: `plugin.py:2581`
 - signature: `on_basemap_groups_changed()`
 - 要約: XYZ タブのベースマップグループ追加名を QSettings へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -464,7 +488,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_check_access_clicked — on_check_access_clicked
 
-- kind: `ui_control` / source: `plugin.py:2961`
+- kind: `ui_control` / source: `plugin.py:3107`
 - signature: `on_check_access_clicked()`
 - 要約: 外部アクセス診断ボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -481,7 +505,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_copy_clicked_panel — on_copy_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:1771`
+- kind: `ui_control` / source: `plugin.py:1917`
 - signature: `on_copy_clicked_panel()`
 - 要約: パネル版：コピーボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -498,7 +522,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_engine_combo_changed — on_engine_combo_changed
 
-- kind: `ui_control` / source: `plugin.py:2221`
+- kind: `ui_control` / source: `plugin.py:2367`
 - signature: `on_engine_combo_changed(index)`
 - 要約: Web配信パネルのエンジン選択を QSettings に保存する。
 - needs_runtime=True / standalone_ok=False
@@ -515,7 +539,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_generate_clicked_panel — on_generate_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:1681`
+- kind: `ui_control` / source: `plugin.py:1827`
 - signature: `on_generate_clicked_panel()`
 - 要約: パネル版：パーマリンク生成ボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -532,7 +556,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_hosted_browse_clicked — on_hosted_browse_clicked
 
-- kind: `ui_control` / source: `plugin.py:2234`
+- kind: `ui_control` / source: `plugin.py:2380`
 - signature: `on_hosted_browse_clicked()`
 - 要約: CDN コンボ横「…」: web/ フォルダを選択して FILE モードにする。
 - needs_runtime=True / standalone_ok=False
@@ -549,7 +573,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_hosted_combo_changed — on_hosted_combo_changed
 
-- kind: `ui_control` / source: `plugin.py:2276`
+- kind: `ui_control` / source: `plugin.py:2422`
 - signature: `on_hosted_combo_changed(text)`
 - 要約: Web配信パネルのCDN(エンジン供給元モード)選択を QSettings に保存する。
 - needs_runtime=True / standalone_ok=False
@@ -566,7 +590,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_hosted_value_changed — on_hosted_value_changed
 
-- kind: `ui_control` / source: `plugin.py:2334`
+- kind: `ui_control` / source: `plugin.py:2480`
 - signature: `on_hosted_value_changed()`
 - 要約: URL/パス表示欄の確定を kasugai_hosted_value に保存する。
 - needs_runtime=True / standalone_ok=False
@@ -583,7 +607,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasc_import_browse_clicked — on_kasc_import_browse_clicked
 
-- kind: `ui_control` / source: `plugin.py:1864`
+- kind: `ui_control` / source: `plugin.py:2010`
 - signature: `on_kasc_import_browse_clicked()`
 - 要約: KASC Import の「…」— ローカル .kasc を選んで入力欄へ入れる。
 - needs_runtime=True / standalone_ok=False
@@ -600,7 +624,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasc_import_clicked — on_kasc_import_clicked
 
-- kind: `ui_control` / source: `plugin.py:1926`
+- kind: `ui_control` / source: `plugin.py:2072`
 - signature: `on_kasc_import_clicked()`
 - 要約: KASC Import の Import — backend(kasc_import.py)で QGIS へ再構成。
 - needs_runtime=True / standalone_ok=False
@@ -617,7 +641,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasc_inspect_clicked — on_kasc_inspect_clicked
 
-- kind: `ui_control` / source: `plugin.py:1891`
+- kind: `ui_control` / source: `plugin.py:2037`
 - signature: `on_kasc_inspect_clicked()`
 - 要約: KASC Import の Inspect — プロジェクトを変えずに解析する。
 - needs_runtime=True / standalone_ok=False
@@ -634,7 +658,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_admin_clicked — on_kasugai_admin_clicked
 
-- kind: `ui_control` / source: `plugin.py:2176`
+- kind: `ui_control` / source: `plugin.py:2322`
 - signature: `on_kasugai_admin_clicked()`
 - 要約: KASUGAI Canvas の UI 設定管理画面をブラウザで開く。
 - needs_runtime=True / standalone_ok=False
@@ -651,7 +675,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_export_clicked — on_kasugai_export_clicked
 
-- kind: `ui_control` / source: `plugin.py:2099`
+- kind: `ui_control` / source: `plugin.py:2245`
 - signature: `on_kasugai_export_clicked()`
 - 要約: パネル版：KASUGAI エクスポートボタン — 表示中レイヤを
 - needs_runtime=True / standalone_ok=False
@@ -668,7 +692,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_help_clicked — on_kasugai_help_clicked
 
-- kind: `ui_control` / source: `plugin.py:2172`
+- kind: `ui_control` / source: `plugin.py:2318`
 - signature: `on_kasugai_help_clicked()`
 - 要約: ドキュメントサイト(GitHub Pages の docs/)をブラウザで開く。
 - needs_runtime=True / standalone_ok=False
@@ -685,7 +709,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_install_clicked — on_kasugai_install_clicked
 
-- kind: `ui_control` / source: `plugin.py:2653`
+- kind: `ui_control` / source: `plugin.py:2799`
 - signature: `on_kasugai_install_clicked()`
 - 要約: Install ボタン: Canvas アプリのインストール導線を開く。
 - needs_runtime=True / standalone_ok=False
@@ -702,7 +726,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_launch_clicked — on_kasugai_launch_clicked
 
-- kind: `ui_control` / source: `plugin.py:2523`
+- kind: `ui_control` / source: `plugin.py:2669`
 - signature: `on_kasugai_launch_clicked(route=…)`
 - 要約: パネル版：選択エンジンで エクスポート→登録→ブラウザ起動 まで
 - needs_runtime=True / standalone_ok=False
@@ -719,7 +743,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_open_folder — on_kasugai_open_folder
 
-- kind: `ui_control` / source: `plugin.py:1988`
+- kind: `ui_control` / source: `plugin.py:2134`
 - signature: `on_kasugai_open_folder()`
 - 要約: KASUGAI 出力フォルダ(.kasc/canvas_data/<engine>.html/index.html が
 - needs_runtime=True / standalone_ok=False
@@ -736,7 +760,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_outdir_browse — on_kasugai_outdir_browse
 
-- kind: `ui_control` / source: `plugin.py:2013`
+- kind: `ui_control` / source: `plugin.py:2159`
 - signature: `on_kasugai_outdir_browse()`
 - 要約: 保存先表示のクリック — フォルダ選択でエクスポート出力先を変更。
 - needs_runtime=True / standalone_ok=False
@@ -753,7 +777,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_outdir_reset — on_kasugai_outdir_reset
 
-- kind: `ui_control` / source: `plugin.py:2038`
+- kind: `ui_control` / source: `plugin.py:2184`
 - signature: `on_kasugai_outdir_reset()`
 - 要約: 保存先を既定(Canvasインストール先/<ドキュメント>)に戻す。
 - needs_runtime=True / standalone_ok=False
@@ -770,7 +794,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_zip_clicked — on_kasugai_zip_clicked
 
-- kind: `ui_control` / source: `plugin.py:2145`
+- kind: `ui_control` / source: `plugin.py:2291`
 - signature: `on_kasugai_zip_clicked()`
 - 要約: エクスポート物一式を kasugai_canvas.zip としてブラウザで
 - needs_runtime=True / standalone_ok=False
@@ -787,7 +811,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_navigate_clicked_panel — on_navigate_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:1722`
+- kind: `ui_control` / source: `plugin.py:1868`
 - signature: `on_navigate_clicked_panel()`
 - 要約: パネル版：ナビゲートボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -804,7 +828,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_present_clicked_panel — on_present_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:2869`
+- kind: `ui_control` / source: `plugin.py:3015`
 - signature: `on_present_clicked_panel()`
 - 要約: プレゼンテーション共有ページ(/present)をブラウザで開く。
 - needs_runtime=True / standalone_ok=False
@@ -821,7 +845,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_received_selected — on_received_selected
 
-- kind: `ui_control` / source: `plugin.py:2899`
+- kind: `ui_control` / source: `plugin.py:3045`
 - signature: `on_received_selected(index)`
 - 要約: 受領履歴コンボの選択をナビゲート欄へコピーする。
 - needs_runtime=True / standalone_ok=False
@@ -838,7 +862,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_save_theme_clicked_panel — on_save_theme_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:3272`
+- kind: `ui_control` / source: `plugin.py:3418`
 - signature: `on_save_theme_clicked_panel()`
 - 要約: テーマ保存ボタン: 現在の表示状態をマップテーマとして保存
 - needs_runtime=True / standalone_ok=False
@@ -855,7 +879,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_site_control_toggled — on_site_control_toggled
 
-- kind: `ui_control` / source: `plugin.py:2386`
+- kind: `ui_control` / source: `plugin.py:2532`
 - signature: `on_site_control_toggled(checked)`
 - 要約: パネルの「カスタムレイヤタブ」チェックを kasugai_site_control
 - needs_runtime=True / standalone_ok=False
@@ -872,7 +896,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_standard_port_clicked — on_standard_port_clicked
 
-- kind: `ui_control` / source: `plugin.py:3103`
+- kind: `ui_control` / source: `plugin.py:3249`
 - signature: `on_standard_port_clicked(port)`
 - 要約: 標準ポートボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -889,7 +913,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_vector_format_changed — on_vector_format_changed
 
-- kind: `ui_control` / source: `plugin.py:2361`
+- kind: `ui_control` / source: `plugin.py:2507`
 - signature: `on_vector_format_changed(index)`
 - 要約: パネルのベクター出力形式コンボを kasugai_vector_format へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -906,7 +930,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_visible_only_toggled — on_visible_only_toggled
 
-- kind: `ui_control` / source: `plugin.py:2376`
+- kind: `ui_control` / source: `plugin.py:2522`
 - signature: `on_visible_only_toggled(checked)`
 - 要約: パネルの「表示中のみ変換」チェックを kasugai_visible_data_only
 - needs_runtime=True / standalone_ok=False
@@ -923,7 +947,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_xyz_export_clicked — on_xyz_export_clicked
 
-- kind: `ui_control` / source: `plugin.py:2451`
+- kind: `ui_control` / source: `plugin.py:2597`
 - signature: `on_xyz_export_clicked()`
 - 要約: XYZ タブ: レイヤパネルで選択中のレイヤだけを XYZ タイルへ
 - needs_runtime=True / standalone_ok=False
@@ -940,7 +964,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_xyz_open_clicked — on_xyz_open_clicked
 
-- kind: `ui_control` / source: `plugin.py:2509`
+- kind: `ui_control` / source: `plugin.py:2655`
 - signature: `on_xyz_open_clicked()`
 - 要約: XYZ タブ: 独立出力のルート(xyz_tiles/)をエクスプローラで開く。
 - needs_runtime=True / standalone_ok=False
@@ -957,7 +981,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_xyz_tiles_toggled — on_xyz_tiles_toggled
 
-- kind: `ui_control` / source: `plugin.py:2396`
+- kind: `ui_control` / source: `plugin.py:2542`
 - signature: `on_xyz_tiles_toggled(checked)`
 - 要約: パネルの「XYZ tiles」チェックを kasugai_xyz_tiles へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -974,7 +998,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_xyz_zooms_changed — on_xyz_zooms_changed
 
-- kind: `ui_control` / source: `plugin.py:2424`
+- kind: `ui_control` / source: `plugin.py:2570`
 - signature: `on_xyz_zooms_changed(_value=…)`
 - 要約: パネルの XYZ 焼き付けズーム範囲スピンを QSettings へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -1416,7 +1440,7 @@ flowchart LR
 
 ### bridge.addFirewallRule — addFirewallRule
 
-- kind: `bridge_method` / source: `bridge.py:1881`
+- kind: `bridge_method` / source: `bridge.py:1939`
 - signature: `addFirewallRule(port=…)`
 - 要約: Windowsファイアウォールに受信ルールを追加する。
 - needs_runtime=True / standalone_ok=False
@@ -1433,7 +1457,7 @@ flowchart LR
 
 ### bridge.applyTheme — applyTheme
 
-- kind: `bridge_method` / source: `bridge.py:1023`
+- kind: `bridge_method` / source: `bridge.py:1066`
 - signature: `applyTheme(name)`
 - 要約: マップテーマをレイヤツリーへ適用し、パネルコンボも同期する。
 - needs_runtime=True / standalone_ok=False
@@ -1448,9 +1472,26 @@ flowchart LR
 - 検証: 単独= / 連携=bridge_call applyTheme → 応答assert
 - 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
+### bridge.canvasMainView — canvasMainView
+
+- kind: `bridge_method` / source: `bridge.py:683`
+- signature: `canvasMainView(action=…, engine=…, mode=…)`
+- 要約: Canvas live ビューの QGIS メインキャンバス埋め込み制御。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_bridge_canvasMainView["AI/bridge_call"] --> H_bridge_canvasMainView["canvasMainView"]
+  H_bridge_canvasMainView --> R_bridge_canvasMainView["QGIS/ランタイムAPI"]
+  R_bridge_canvasMainView --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=bridge_call canvasMainView → 応答assert
+- 結果: **untested**  — auto-added
+
 ### bridge.checkAccess — checkAccess
 
-- kind: `bridge_method` / source: `bridge.py:1619`
+- kind: `bridge_method` / source: `bridge.py:1677`
 - signature: `checkAccess()`
 - 要約: 外部アクセス診断(ファイアウォール含む)を実行し結果を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1467,7 +1508,7 @@ flowchart LR
 
 ### bridge.closePanel — closePanel
 
-- kind: `bridge_method` / source: `bridge.py:625`
+- kind: `bridge_method` / source: `bridge.py:642`
 - signature: `closePanel()`
 - 要約: GeoWebViewドックパネルを隠す(インスタンスは保持)。
 - needs_runtime=True / standalone_ok=False
@@ -1484,7 +1525,7 @@ flowchart LR
 
 ### bridge.cmsRegisterLayer — cmsRegisterLayer
 
-- kind: `bridge_method` / source: `bridge.py:1578`
+- kind: `bridge_method` / source: `bridge.py:1636`
 - signature: `cmsRegisterLayer(layer_name=…, mapping=…, geometry_key=…, selected_only=…, publish=…, max_features=…)`
 - 要約: ベクタレイヤを Re:Earth CMS アイテムとして登録する。
 - needs_runtime=True / standalone_ok=False
@@ -1501,7 +1542,7 @@ flowchart LR
 
 ### bridge.cmsSchema — cmsSchema
 
-- kind: `bridge_method` / source: `bridge.py:1567`
+- kind: `bridge_method` / source: `bridge.py:1625`
 - signature: `cmsSchema(model=…)`
 - 要約: 接続先モデルのスキーマ(フィールド定義)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1518,7 +1559,7 @@ flowchart LR
 
 ### bridge.cmsSettings — cmsSettings
 
-- kind: `bridge_method` / source: `bridge.py:1536`
+- kind: `bridge_method` / source: `bridge.py:1594`
 - signature: `cmsSettings(settings=…)`
 - 要約: Re:Earth CMS 接続設定を保存する。
 - needs_runtime=True / standalone_ok=False
@@ -1535,7 +1576,7 @@ flowchart LR
 
 ### bridge.cmsStatus — cmsStatus
 
-- kind: `bridge_method` / source: `bridge.py:1524`
+- kind: `bridge_method` / source: `bridge.py:1582`
 - signature: `cmsStatus()`
 - 要約: Re:Earth CMS 接続設定の状態を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1552,7 +1593,7 @@ flowchart LR
 
 ### bridge.cmsUploadKasc — cmsUploadKasc
 
-- kind: `bridge_method` / source: `bridge.py:1602`
+- kind: `bridge_method` / source: `bridge.py:1660`
 - signature: `cmsUploadKasc(export_dir=…, publish=…)`
 - 要約: .kasc+canvas_data/ 出力物を ZIP 化して CMS アセットとして公開する。
 - needs_runtime=True / standalone_ok=False
@@ -1569,7 +1610,7 @@ flowchart LR
 
 ### bridge.copyPermalink — copyPermalink
 
-- kind: `bridge_method` / source: `bridge.py:884`
+- kind: `bridge_method` / source: `bridge.py:927`
 - signature: `copyPermalink()`
 - 要約: 現在のパーマリンクをクリップボードへコピーする(未生成なら生成)。
 - needs_runtime=True / standalone_ok=False
@@ -1586,7 +1627,7 @@ flowchart LR
 
 ### bridge.deleteTheme — deleteTheme
 
-- kind: `bridge_method` / source: `bridge.py:1074`
+- kind: `bridge_method` / source: `bridge.py:1117`
 - signature: `deleteTheme(name)`
 - 要約: マップテーマを削除する。
 - needs_runtime=True / standalone_ok=False
@@ -1601,9 +1642,26 @@ flowchart LR
 - 検証: 単独= / 連携=bridge_call deleteTheme → 応答assert
 - 結果: **pass** 2026-12-01T21:54:20+09:00 — 実機 bridge_call 検証 pass [full-runtime-latest.json]
 
+### bridge.demPresets — demPresets
+
+- kind: `bridge_method` / source: `bridge.py:1565`
+- signature: `demPresets(force=…)`
+- 要約: DEM グループ状態を返し、force=True ならプリセット補完を実行する。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_bridge_demPresets["AI/bridge_call"] --> H_bridge_demPresets["demPresets"]
+  H_bridge_demPresets --> R_bridge_demPresets["QGIS/ランタイムAPI"]
+  R_bridge_demPresets --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=bridge_call demPresets → 応答assert
+- 結果: **pass** 2026-12-12T21:11:02+09:00 — live QGIS bridge_call: 7 layers/terrain_capable=2、force再実行added=0を確認
+
 ### bridge.endpoints — endpoints
 
-- kind: `bridge_method` / source: `bridge.py:1635`
+- kind: `bridge_method` / source: `bridge.py:1693`
 - signature: `endpoints()`
 - 要約: HTTPサーバが公開するエンドポイント一覧と基底URLを返す。
 - needs_runtime=True / standalone_ok=False
@@ -1620,7 +1678,7 @@ flowchart LR
 
 ### bridge.externalControl — externalControl
 
-- kind: `bridge_method` / source: `bridge.py:822`
+- kind: `bridge_method` / source: `bridge.py:865`
 - signature: `externalControl(enabled=…)`
 - 要約: 外部制御モード(HTTP要求で自動ナビゲート)を取得/設定する。
 - needs_runtime=True / standalone_ok=False
@@ -1637,7 +1695,7 @@ flowchart LR
 
 ### bridge.generatePermalink — generatePermalink
 
-- kind: `bridge_method` / source: `bridge.py:842`
+- kind: `bridge_method` / source: `bridge.py:885`
 - signature: `generatePermalink(theme=…)`
 - 要約: 現在の地図ビューからパーマリンクURLを生成する。
 - needs_runtime=True / standalone_ok=False
@@ -1654,7 +1712,7 @@ flowchart LR
 
 ### bridge.getSettings — getSettings
 
-- kind: `bridge_method` / source: `bridge.py:1689`
+- kind: `bridge_method` / source: `bridge.py:1747`
 - signature: `getSettings()`
 - 要約: 設定(出力先ディレクトリ・優先ポート)とバージョンを返す。
 - needs_runtime=True / standalone_ok=False
@@ -1671,7 +1729,7 @@ flowchart LR
 
 ### bridge.kascImport — kascImport
 
-- kind: `bridge_method` / source: `bridge.py:1488`
+- kind: `bridge_method` / source: `bridge.py:1531`
 - signature: `kascImport(source=…, add_to_project=…, only_visible=…, apply_camera=…, group_prefix=…, replace=…, register_dem=…)`
 - 要約: .kasc+canvas_data/ を QGIS プロジェクトへ逆取り込みする。
 - needs_runtime=True / standalone_ok=False
@@ -1688,7 +1746,7 @@ flowchart LR
 
 ### bridge.kascInspect — kascInspect
 
-- kind: `bridge_method` / source: `bridge.py:1472`
+- kind: `bridge_method` / source: `bridge.py:1515`
 - signature: `kascInspect(source)`
 - 要約: .kasc を解析して一覧を返す(プロジェクト非変更の dry run)。
 - needs_runtime=True / standalone_ok=False
@@ -1705,7 +1763,7 @@ flowchart LR
 
 ### bridge.kasugaiExport — kasugaiExport
 
-- kind: `bridge_method` / source: `bridge.py:1113`
+- kind: `bridge_method` / source: `bridge.py:1156`
 - signature: `kasugaiExport(output_dir=…, open_app=…, native_formats=…, hidden_as_off=…, emit_themes=…, emit_bookmarks=…, emit_launchers=…, emit_zip=…, engine=…, install=…, route=…, use_existing=…, emit_atlas=…, fields=…, where=…, limit=…, link_files=…, vector_format=…, visible_data_only=…, progress_cb=…, site_control=…)`
 - 要約: 表示中レイヤをKASUGAI Canvasプロジェクトとして出力・連携する。
 - needs_runtime=True / standalone_ok=False
@@ -1722,7 +1780,7 @@ flowchart LR
 
 ### bridge.listBookmarks — listBookmarks
 
-- kind: `bridge_method` / source: `bridge.py:1086`
+- kind: `bridge_method` / source: `bridge.py:1129`
 - signature: `listBookmarks()`
 - 要約: プロジェクト/ユーザブックマーク一覧(中心EPSG:3857)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1739,7 +1797,7 @@ flowchart LR
 
 ### bridge.listThemes — listThemes
 
-- kind: `bridge_method` / source: `bridge.py:1006`
+- kind: `bridge_method` / source: `bridge.py:1049`
 - signature: `listThemes()`
 - 要約: マップテーマ一覧・パネルコンボの現在選択を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1756,7 +1814,7 @@ flowchart LR
 
 ### bridge.liveAddFeatures — liveAddFeatures
 
-- kind: `bridge_method` / source: `bridge.py:2037`
+- kind: `bridge_method` / source: `bridge.py:2095`
 - signature: `liveAddFeatures(name=…, geojson=…, replace=…)`
 - 要約: GeoJSON をスクラッチ(memory)レイヤとしてプロジェクトへ
 - needs_runtime=True / standalone_ok=False
@@ -1773,7 +1831,7 @@ flowchart LR
 
 ### bridge.liveAddToCanvas — liveAddToCanvas
 
-- kind: `bridge_method` / source: `bridge.py:695`
+- kind: `bridge_method` / source: `bridge.py:738`
 - signature: `liveAddToCanvas(title=…)`
 - 要約: プロジェクトレイヤ(kasc タイトル)を Canvas へオンデマンド追加。
 - needs_runtime=True / standalone_ok=False
@@ -1790,7 +1848,7 @@ flowchart LR
 
 ### bridge.liveControls — liveControls
 
-- kind: `bridge_method` / source: `bridge.py:666`
+- kind: `bridge_method` / source: `bridge.py:709`
 - signature: `liveControls()`
 - 要約: Canvas Live 制御フラグ(follow/selection/qgis_follow)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1807,7 +1865,7 @@ flowchart LR
 
 ### bridge.liveSetControls — liveSetControls
 
-- kind: `bridge_method` / source: `bridge.py:671`
+- kind: `bridge_method` / source: `bridge.py:714`
 - signature: `liveSetControls(payload=…, follow=…, selection=…, qgis_follow=…)`
 - 要約: Canvas Live 制御フラグを更新する。
 - needs_runtime=True / standalone_ok=False
@@ -1824,7 +1882,7 @@ flowchart LR
 
 ### bridge.liveSyncFlush — liveSyncFlush
 
-- kind: `bridge_method` / source: `bridge.py:2013`
+- kind: `bridge_method` / source: `bridge.py:2071`
 - signature: `liveSyncFlush()`
 - 要約: 保留中の変更を即時 Live rev 更新+通知する。
 - needs_runtime=True / standalone_ok=False
@@ -1841,7 +1899,7 @@ flowchart LR
 
 ### bridge.liveSyncStart — liveSyncStart
 
-- kind: `bridge_method` / source: `bridge.py:1982`
+- kind: `bridge_method` / source: `bridge.py:2040`
 - signature: `liveSyncStart()`
 - 要約: 明示的な Live View 用の変更監視を開始する。
 - needs_runtime=True / standalone_ok=False
@@ -1858,7 +1916,7 @@ flowchart LR
 
 ### bridge.liveSyncStatus — liveSyncStatus
 
-- kind: `bridge_method` / source: `bridge.py:1967`
+- kind: `bridge_method` / source: `bridge.py:2025`
 - signature: `liveSyncStatus()`
 - 要約: ライブ連携の状態を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1875,7 +1933,7 @@ flowchart LR
 
 ### bridge.liveSyncStop — liveSyncStop
 
-- kind: `bridge_method` / source: `bridge.py:1999`
+- kind: `bridge_method` / source: `bridge.py:2057`
 - signature: `liveSyncStop()`
 - 要約: 明示的な Live View 用の変更監視を停止する。
 - needs_runtime=True / standalone_ok=False
@@ -1892,7 +1950,7 @@ flowchart LR
 
 ### bridge.liveView — liveView
 
-- kind: `bridge_method` / source: `bridge.py:636`
+- kind: `bridge_method` / source: `bridge.py:653`
 - signature: `liveView(action=…, engine=…)`
 - 要約: Canvas live ビューの open/status(外部ブラウザ)。
 - needs_runtime=True / standalone_ok=False
@@ -1909,7 +1967,7 @@ flowchart LR
 
 ### bridge.liveWriteback — liveWriteback
 
-- kind: `bridge_method` / source: `bridge.py:2020`
+- kind: `bridge_method` / source: `bridge.py:2078`
 - signature: `liveWriteback(payload=…)`
 - 要約: Canvas 側の表示/フィルタ/テーマ状態を QGIS プロジェクトへ
 - needs_runtime=True / standalone_ok=False
@@ -1926,7 +1984,7 @@ flowchart LR
 
 ### bridge.macAuth — macAuth
 
-- kind: `bridge_method` / source: `bridge.py:1907`
+- kind: `bridge_method` / source: `bridge.py:1965`
 - signature: `macAuth(enabled=…, allowed=…, allow_loopback=…)`
 - 要約: MACアドレス認証を取得/設定する。
 - needs_runtime=True / standalone_ok=False
@@ -1943,7 +2001,7 @@ flowchart LR
 
 ### bridge.navigate — navigate
 
-- kind: `bridge_method` / source: `bridge.py:916`
+- kind: `bridge_method` / source: `bridge.py:959`
 - signature: `navigate(url)`
 - 要約: パーマリンクURLから地図ビューを移動する(モーダル無し)。
 - needs_runtime=True / standalone_ok=False
@@ -1960,7 +2018,7 @@ flowchart LR
 
 ### bridge.navigateTo — navigateTo
 
-- kind: `bridge_method` / source: `bridge.py:973`
+- kind: `bridge_method` / source: `bridge.py:1016`
 - signature: `navigateTo(x=…, y=…, lat=…, lon=…, scale=…, zoom=…, crs=…, rotation=…, theme=…)`
 - 要約: 座標を直接指定して地図ビューを移動する。
 - needs_runtime=True / standalone_ok=False
@@ -1977,7 +2035,7 @@ flowchart LR
 
 ### bridge.openExportFolder — openExportFolder
 
-- kind: `bridge_method` / source: `bridge.py:1829`
+- kind: `bridge_method` / source: `bridge.py:1887`
 - signature: `openExportFolder()`
 - 要約: KASUGAI出力フォルダをOSのファイルマネージャで開く。
 - needs_runtime=True / standalone_ok=False
@@ -1994,7 +2052,7 @@ flowchart LR
 
 ### bridge.openExternal — openExternal
 
-- kind: `bridge_method` / source: `bridge.py:1096`
+- kind: `bridge_method` / source: `bridge.py:1139`
 - signature: `openExternal(service)`
 - 要約: KASUGAI Canvas を指定エンジンで起動する。
 - needs_runtime=True / standalone_ok=False
@@ -2011,7 +2069,7 @@ flowchart LR
 
 ### bridge.openKasugaiAdmin — openKasugaiAdmin
 
-- kind: `bridge_method` / source: `bridge.py:1857`
+- kind: `bridge_method` / source: `bridge.py:1915`
 - signature: `openKasugaiAdmin()`
 - 要約: KASUGAI Canvas の UI 設定管理画面をブラウザで開く。
 - needs_runtime=True / standalone_ok=False
@@ -2028,7 +2086,7 @@ flowchart LR
 
 ### bridge.openPanel — openPanel
 
-- kind: `bridge_method` / source: `bridge.py:607`
+- kind: `bridge_method` / source: `bridge.py:624`
 - signature: `openPanel()`
 - 要約: GeoWebViewドックパネルを生成・表示する(冪等、トグルではない)。
 - needs_runtime=True / standalone_ok=False
@@ -2045,7 +2103,7 @@ flowchart LR
 
 ### bridge.openPresent — openPresent
 
-- kind: `bridge_method` / source: `bridge.py:1840`
+- kind: `bridge_method` / source: `bridge.py:1898`
 - signature: `openPresent()`
 - 要約: キャンバス画面共有ページ(/present)をブラウザで開く。
 - needs_runtime=True / standalone_ok=False
@@ -2062,7 +2120,7 @@ flowchart LR
 
 ### bridge.pluginInfo — pluginInfo
 
-- kind: `bridge_method` / source: `bridge.py:524`
+- kind: `bridge_method` / source: `bridge.py:541`
 - signature: `pluginInfo()`
 - 要約: プラグインの自己記述(id/summary/when_to_use/methods)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -2079,7 +2137,7 @@ flowchart LR
 
 ### bridge.receivedHistory — receivedHistory
 
-- kind: `bridge_method` / source: `bridge.py:1873`
+- kind: `bridge_method` / source: `bridge.py:1931`
 - signature: `receivedHistory()`
 - 要約: 受領パーマリンク履歴(最新10件)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -2096,7 +2154,7 @@ flowchart LR
 
 ### bridge.saveTheme — saveTheme
 
-- kind: `bridge_method` / source: `bridge.py:1049`
+- kind: `bridge_method` / source: `bridge.py:1092`
 - signature: `saveTheme(name=…, overwrite=…)`
 - 要約: 現在のレイヤツリー状態をマップテーマとして保存する。
 - needs_runtime=True / standalone_ok=False
@@ -2113,7 +2171,7 @@ flowchart LR
 
 ### bridge.serverStatus — serverStatus
 
-- kind: `bridge_method` / source: `bridge.py:711`
+- kind: `bridge_method` / source: `bridge.py:754`
 - signature: `serverStatus(deep=…)`
 - 要約: HTTPサーバの稼働状態・ポート・URLを返す。
 - needs_runtime=True / standalone_ok=False
@@ -2130,7 +2188,7 @@ flowchart LR
 
 ### bridge.setPort — setPort
 
-- kind: `bridge_method` / source: `bridge.py:778`
+- kind: `bridge_method` / source: `bridge.py:821`
 - signature: `setPort(port)`
 - 要約: 優先ポートを設定する。起動中ならそのポートで再起動する。
 - needs_runtime=True / standalone_ok=False
@@ -2147,7 +2205,7 @@ flowchart LR
 
 ### bridge.setSettings — setSettings
 
-- kind: `bridge_method` / source: `bridge.py:1719`
+- kind: `bridge_method` / source: `bridge.py:1777`
 - signature: `setSettings(settings=…)`
 - 要約: 設定を変更する。
 - needs_runtime=True / standalone_ok=False
@@ -2164,7 +2222,7 @@ flowchart LR
 
 ### bridge.startServer — startServer
 
-- kind: `bridge_method` / source: `bridge.py:736`
+- kind: `bridge_method` / source: `bridge.py:779`
 - signature: `startServer(port=…)`
 - 要約: HTTPサーバを起動する。port指定時はそのポートを優先する。
 - needs_runtime=True / standalone_ok=False
@@ -2181,7 +2239,7 @@ flowchart LR
 
 ### bridge.status — status
 
-- kind: `bridge_method` / source: `bridge.py:551`
+- kind: `bridge_method` / source: `bridge.py:568`
 - signature: `status()`
 - 要約: パネル・サーバ・キャンバス・入出力欄の実行時状態を返す。
 - needs_runtime=True / standalone_ok=False
@@ -2198,7 +2256,7 @@ flowchart LR
 
 ### bridge.stopServer — stopServer
 
-- kind: `bridge_method` / source: `bridge.py:769`
+- kind: `bridge_method` / source: `bridge.py:812`
 - signature: `stopServer()`
 - 要約: HTTPサーバを停止する。
 - needs_runtime=True / standalone_ok=False
@@ -2215,7 +2273,7 @@ flowchart LR
 
 ### bridge.xyzExport — xyzExport
 
-- kind: `bridge_method` / source: `bridge.py:1398`
+- kind: `bridge_method` / source: `bridge.py:1441`
 - signature: `xyzExport(layers=…, zmin=…, zmax=…, out_dir=…, add_to_project=…, progress_cb=…)`
 - 要約: 指定レイヤだけを XYZ タイルへ焼き付ける(独立機能)。
 - needs_runtime=True / standalone_ok=False
@@ -2264,52 +2322,69 @@ flowchart LR
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
-### integration.bridge.py:1836 — QDesktopServices.openUrl
+### integration.bridge.py:1894 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `bridge.py:1836`
+- kind: `integration` / source: `bridge.py:1894`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_bridge_py_1836["呼出元"] --> H_integration_bridge_py_1836["QDesktopServices.openUrl"]
-  H_integration_bridge_py_1836 --> R_integration_bridge_py_1836["QGIS/ランタイムAPI"]
-  R_integration_bridge_py_1836 --> OUT["結果"]
+  E_integration_bridge_py_1894["呼出元"] --> H_integration_bridge_py_1894["QDesktopServices.openUrl"]
+  H_integration_bridge_py_1894 --> R_integration_bridge_py_1894["QGIS/ランタイムAPI"]
+  R_integration_bridge_py_1894 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.bridge.py:493 — QDesktopServices.openUrl
+### integration.bridge.py:510 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `bridge.py:493`
+- kind: `integration` / source: `bridge.py:510`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_bridge_py_493["呼出元"] --> H_integration_bridge_py_493["QDesktopServices.openUrl"]
-  H_integration_bridge_py_493 --> R_integration_bridge_py_493["QGIS/ランタイムAPI"]
-  R_integration_bridge_py_493 --> OUT["結果"]
+  E_integration_bridge_py_510["呼出元"] --> H_integration_bridge_py_510["QDesktopServices.openUrl"]
+  H_integration_bridge_py_510 --> R_integration_bridge_py_510["QGIS/ランタイムAPI"]
+  R_integration_bridge_py_510 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.bridge.py:495 — webbrowser.open
+### integration.bridge.py:512 — webbrowser.open
 
-- kind: `integration` / source: `bridge.py:495`
+- kind: `integration` / source: `bridge.py:512`
 - signature: `webbrowser.open(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_bridge_py_495["呼出元"] --> H_integration_bridge_py_495["webbrowser.open"]
-  H_integration_bridge_py_495 --> R_integration_bridge_py_495["QGIS/ランタイムAPI"]
-  R_integration_bridge_py_495 --> OUT["結果"]
+  E_integration_bridge_py_512["呼出元"] --> H_integration_bridge_py_512["webbrowser.open"]
+  H_integration_bridge_py_512 --> R_integration_bridge_py_512["QGIS/ランタイムAPI"]
+  R_integration_bridge_py_512 --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=連携先の実在/生成物を確認
+- 結果: **untested**  — auto-added
+
+### integration.canvas_embedded.py:155 — QProcess
+
+- kind: `integration` / source: `canvas_embedded.py:155`
+- signature: `QProcess(…)`
+- 要約: 外部連携呼出
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_integration_canvas_embedded_py_155["呼出元"] --> H_integration_canvas_embedded_py_155["QProcess"]
+  H_integration_canvas_embedded_py_155 --> R_integration_canvas_embedded_py_155["QGIS/ランタイムAPI"]
+  R_integration_canvas_embedded_py_155 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
@@ -2349,137 +2424,137 @@ flowchart LR
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:1058 — QDesktopServices.openUrl
+### integration.plugin.py:1187 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:1058`
+- kind: `integration` / source: `plugin.py:1187`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_1058["呼出元"] --> H_integration_plugin_py_1058["QDesktopServices.openUrl"]
-  H_integration_plugin_py_1058 --> R_integration_plugin_py_1058["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_1058 --> OUT["結果"]
+  E_integration_plugin_py_1187["呼出元"] --> H_integration_plugin_py_1187["QDesktopServices.openUrl"]
+  H_integration_plugin_py_1187 --> R_integration_plugin_py_1187["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_1187 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:1085 — subprocess.Popen
+### integration.plugin.py:1214 — subprocess.Popen
 
-- kind: `integration` / source: `plugin.py:1085`
+- kind: `integration` / source: `plugin.py:1214`
 - signature: `subprocess.Popen(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_1085["呼出元"] --> H_integration_plugin_py_1085["subprocess.Popen"]
-  H_integration_plugin_py_1085 --> R_integration_plugin_py_1085["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_1085 --> OUT["結果"]
+  E_integration_plugin_py_1214["呼出元"] --> H_integration_plugin_py_1214["subprocess.Popen"]
+  H_integration_plugin_py_1214 --> R_integration_plugin_py_1214["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_1214 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:1995 — QDesktopServices.openUrl
+### integration.plugin.py:2141 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:1995`
+- kind: `integration` / source: `plugin.py:2141`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_1995["呼出元"] --> H_integration_plugin_py_1995["QDesktopServices.openUrl"]
-  H_integration_plugin_py_1995 --> R_integration_plugin_py_1995["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_1995 --> OUT["結果"]
+  E_integration_plugin_py_2141["呼出元"] --> H_integration_plugin_py_2141["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2141 --> R_integration_plugin_py_2141["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2141 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2159 — QDesktopServices.openUrl
+### integration.plugin.py:2305 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2159`
+- kind: `integration` / source: `plugin.py:2305`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2159["呼出元"] --> H_integration_plugin_py_2159["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2159 --> R_integration_plugin_py_2159["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2159 --> OUT["結果"]
+  E_integration_plugin_py_2305["呼出元"] --> H_integration_plugin_py_2305["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2305 --> R_integration_plugin_py_2305["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2305 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2174 — QDesktopServices.openUrl
+### integration.plugin.py:2320 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2174`
+- kind: `integration` / source: `plugin.py:2320`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2174["呼出元"] --> H_integration_plugin_py_2174["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2174 --> R_integration_plugin_py_2174["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2174 --> OUT["結果"]
+  E_integration_plugin_py_2320["呼出元"] --> H_integration_plugin_py_2320["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2320 --> R_integration_plugin_py_2320["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2320 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2219 — QDesktopServices.openUrl
+### integration.plugin.py:2365 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2219`
+- kind: `integration` / source: `plugin.py:2365`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2219["呼出元"] --> H_integration_plugin_py_2219["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2219 --> R_integration_plugin_py_2219["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2219 --> OUT["結果"]
+  E_integration_plugin_py_2365["呼出元"] --> H_integration_plugin_py_2365["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2365 --> R_integration_plugin_py_2365["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2365 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2516 — QDesktopServices.openUrl
+### integration.plugin.py:2662 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2516`
+- kind: `integration` / source: `plugin.py:2662`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2516["呼出元"] --> H_integration_plugin_py_2516["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2516 --> R_integration_plugin_py_2516["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2516 --> OUT["結果"]
+  E_integration_plugin_py_2662["呼出元"] --> H_integration_plugin_py_2662["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2662 --> R_integration_plugin_py_2662["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2662 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2885 — QDesktopServices.openUrl
+### integration.plugin.py:3031 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2885`
+- kind: `integration` / source: `plugin.py:3031`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2885["呼出元"] --> H_integration_plugin_py_2885["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2885 --> R_integration_plugin_py_2885["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2885 --> OUT["結果"]
+  E_integration_plugin_py_3031["呼出元"] --> H_integration_plugin_py_3031["QDesktopServices.openUrl"]
+  H_integration_plugin_py_3031 --> R_integration_plugin_py_3031["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_3031 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
@@ -2825,6 +2900,22 @@ flowchart LR
 - 検証: 単独= / 連携=bridge_call pluginInfo→メタ一致assert
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 自己記述あり
 
+### logic_fn.canvas_embed_host.py:main — main
+
+- kind: `logic_fn` / source: `canvas_embed_host.py:59`
+- signature: `main()`
+- 要約: 
+- needs_runtime=False / standalone_ok=True
+
+```mermaid
+flowchart LR
+  E_logic_fn_canvas_embed_host_py_main["呼出元"] --> H_logic_fn_canvas_embed_host_py_main["main"]
+  H_logic_fn_canvas_embed_host_py_main --> OUT["結果"]
+```
+
+- 検証: 単独=import→呼出→戻り値assert / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
 ### logic_fn.http_server.py:cors_allowed_origin — cors_allowed_origin
 
 - kind: `logic_fn` / source: `http_server.py:48`
@@ -2937,9 +3028,43 @@ flowchart LR
 - 検証: 単独=import→呼出→戻り値assert / 連携=pyeval で属性実在+必要なら呼出
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — standalone import+attr実在
 
+### logic_fn.kasc_import.py:dem_preset_state — dem_preset_state
+
+- kind: `logic_fn` / source: `kasc_import.py:1598`
+- signature: `dem_preset_state(project=…)`
+- 要約: レイヤツリーの ``DEM`` グループ状態を返す(QGIS依存)。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasc_import_py_dem_preset_state["呼出元"] --> H_logic_fn_kasc_import_py_dem_preset_state["dem_preset_state"]
+  H_logic_fn_kasc_import_py_dem_preset_state --> R_logic_fn_kasc_import_py_dem_preset_state["QGIS/ランタイムAPI"]
+  R_logic_fn_kasc_import_py_dem_preset_state --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **pass** 2026-12-12T21:11:02+09:00 — live QGIS pyeval: group_exists/layer_count/terrain_capable/preset_keysの状態取得を確認
+
+### logic_fn.kasc_import.py:ensure_dem_preset_layers — ensure_dem_preset_layers
+
+- kind: `logic_fn` / source: `kasc_import.py:1634`
+- signature: `ensure_dem_preset_layers(project=…, force=…)`
+- 要約: DEM が無いプロジェクトへ Canvas DEM プリセット群を追加する。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasc_import_py_ensure_dem_preset_layers["呼出元"] --> H_logic_fn_kasc_import_py_ensure_dem_preset_layers["ensure_dem_preset_layers"]
+  H_logic_fn_kasc_import_py_ensure_dem_preset_layers --> R_logic_fn_kasc_import_py_ensure_dem_preset_layers["QGIS/ランタイムAPI"]
+  R_logic_fn_kasc_import_py_ensure_dem_preset_layers --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **pass** 2026-12-12T21:11:02+09:00 — live QGIS隔離プロジェクト: 7層追加・全層非表示・force再実行added=0を確認
+
 ### logic_fn.kasc_import.py:import_kasc — import_kasc
 
-- kind: `logic_fn` / source: `kasc_import.py:1491`
+- kind: `logic_fn` / source: `kasc_import.py:1663`
 - signature: `import_kasc(source, iface=…, add_to_project=…, only_visible=…, apply_camera=…, group_prefix=…, replace=…, timeout=…, register_dem=…)`
 - 要約: .kasc を QGIS プロジェクトへ再構成する(GUIスレッド前提)。
 - needs_runtime=True / standalone_ok=False
@@ -4299,6 +4424,7 @@ flowchart LR
 | action.GeoWebView.unload | action | - | ○ | pass |
 | dialog.GeoWebViewPanel | dialog | - | ○ | pass |
 | dialog.SettingsDialog | dialog | - | ○ | pass |
+| ui.GeoWebView._on_dem_project_event | ui_control | - | ○ | pass |
 | ui.GeoWebView._on_live_add_to_canvas | ui_control | - | ○ | pass |
 | ui.GeoWebView._on_live_control_changed | ui_control | - | ○ | pass |
 | ui.GeoWebView._on_project_saved | ui_control | - | ○ | pass |
@@ -4362,6 +4488,7 @@ flowchart LR
 | ui.SettingsDialog._xyz_zooms_changed | ui_control | - | ○ | pass |
 | bridge.addFirewallRule | bridge_method | - | ○ | skip |
 | bridge.applyTheme | bridge_method | - | ○ | pass |
+| bridge.canvasMainView | bridge_method | - | ○ | untested |
 | bridge.checkAccess | bridge_method | - | ○ | pass |
 | bridge.closePanel | bridge_method | - | ○ | pass |
 | bridge.cmsRegisterLayer | bridge_method | - | ○ | skip |
@@ -4371,6 +4498,7 @@ flowchart LR
 | bridge.cmsUploadKasc | bridge_method | - | ○ | skip |
 | bridge.copyPermalink | bridge_method | - | ○ | pass |
 | bridge.deleteTheme | bridge_method | - | ○ | pass |
+| bridge.demPresets | bridge_method | - | ○ | pass |
 | bridge.endpoints | bridge_method | - | ○ | pass |
 | bridge.externalControl | bridge_method | - | ○ | pass |
 | bridge.generatePermalink | bridge_method | - | ○ | pass |
@@ -4410,19 +4538,20 @@ flowchart LR
 | bridge.xyzExport | bridge_method | - | ○ | pass |
 | registry.kasugai_export.py:register_kasugai_project | registry | - | ○ | pass |
 | registry.reearth_cms.py:register_layer | registry | - | ○ | pass |
-| integration.bridge.py:1836 | integration | - | ○ | untested |
-| integration.bridge.py:493 | integration | - | ○ | untested |
-| integration.bridge.py:495 | integration | - | ○ | untested |
+| integration.bridge.py:1894 | integration | - | ○ | untested |
+| integration.bridge.py:510 | integration | - | ○ | untested |
+| integration.bridge.py:512 | integration | - | ○ | untested |
+| integration.canvas_embedded.py:155 | integration | - | ○ | untested |
 | integration.kasugai_export.py:6128 | integration | - | ○ | untested |
 | integration.kasugai_export.py:6365 | integration | - | ○ | untested |
-| integration.plugin.py:1058 | integration | - | ○ | untested |
-| integration.plugin.py:1085 | integration | - | ○ | untested |
-| integration.plugin.py:1995 | integration | - | ○ | untested |
-| integration.plugin.py:2159 | integration | - | ○ | untested |
-| integration.plugin.py:2174 | integration | - | ○ | untested |
-| integration.plugin.py:2219 | integration | - | ○ | untested |
-| integration.plugin.py:2516 | integration | - | ○ | untested |
-| integration.plugin.py:2885 | integration | - | ○ | untested |
+| integration.plugin.py:1187 | integration | - | ○ | untested |
+| integration.plugin.py:1214 | integration | - | ○ | untested |
+| integration.plugin.py:2141 | integration | - | ○ | untested |
+| integration.plugin.py:2305 | integration | - | ○ | untested |
+| integration.plugin.py:2320 | integration | - | ○ | untested |
+| integration.plugin.py:2365 | integration | - | ○ | untested |
+| integration.plugin.py:2662 | integration | - | ○ | untested |
+| integration.plugin.py:3031 | integration | - | ○ | untested |
 | integration.server_manager.py:1290 | integration | - | ○ | untested |
 | integration.server_manager.py:1319 | integration | - | ○ | untested |
 | integration.server_manager.py:1323 | integration | - | ○ | untested |
@@ -4443,6 +4572,7 @@ flowchart LR
 | ai.bridge_route | ai_integration | - | ○ | pass |
 | ai.catalog | ai_integration | - | ○ | pass |
 | ai.pluginInfo | ai_integration | - | ○ | pass |
+| logic_fn.canvas_embed_host.py:main | logic_fn | ○ | - | untested |
 | logic_fn.http_server.py:cors_allowed_origin | logic_fn | ○ | - | pass |
 | logic_fn.http_server.py:read_http_request | logic_fn | ○ | - | pass |
 | logic_fn.http_server.py:send_binary_response | logic_fn | ○ | - | pass |
@@ -4450,6 +4580,8 @@ flowchart LR
 | logic_fn.http_server.py:send_http_response | logic_fn | ○ | - | pass |
 | logic_fn.http_server.py:send_options_response | logic_fn | ○ | - | pass |
 | logic_fn.http_server.py:set_request_origin | logic_fn | ○ | - | pass |
+| logic_fn.kasc_import.py:dem_preset_state | logic_fn | - | ○ | pass |
+| logic_fn.kasc_import.py:ensure_dem_preset_layers | logic_fn | - | ○ | pass |
 | logic_fn.kasc_import.py:import_kasc | logic_fn | - | ○ | pass |
 | logic_fn.kasc_import.py:inspect_kasc | logic_fn | - | ○ | pass |
 | logic_fn.kasc_import.py:parse_kasc | logic_fn | - | ○ | pass |

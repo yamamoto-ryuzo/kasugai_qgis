@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<title>ui.GeoWebView._on_dem_project_event</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;margin:2em;line-height:1.6;color:#222}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #ccc;padding:4px 8px;font-size:13px;text-align:left}
+th{background:#f0f0f0}
+.pass{color:#0a7d2c;font-weight:600}.fail{color:#c0392b;font-weight:600}
+.skip,.untested{color:#888}.removed{color:#999;text-decoration:line-through}
+code{background:#f5f5f5;padding:1px 4px}
+.meta{color:#666;font-size:13px}
+h1{font-size:1.4em}h2{font-size:1.1em;border-bottom:1px solid #ddd}
+</style></head><body>
+<h1>_on_dem_project_event <code>ui.GeoWebView._on_dem_project_event</code></h1>
+<p class='meta'>kind=ui_control / source=<code>plugin.py:451</code> / signature=<code>_on_dem_project_event(*args)</code></p>
+<p>プロジェクト読込/新規作成後に DEM 補完を予約する。</p>
+<h2>ロジック</h2>
+<pre class='mermaid'>
+flowchart LR
+  E_ui_GeoWebView__on_dem_project_event["UIシグナル"] --> H_ui_GeoWebView__on_dem_project_event["_on_dem_project_event"]
+  H_ui_GeoWebView__on_dem_project_event --> R_ui_GeoWebView__on_dem_project_event["QGIS/ランタイムAPI"]
+  R_ui_GeoWebView__on_dem_project_event --> OUT["結果"]
+</pre>
+<h2>検証手順</h2><ul>
+<li><b>連携:</b> <code>親dialog経由で操作・状態assert</code></li>
+</ul>
+<h2>検証結果</h2><p class='pass'><b>PASS</b> 2026-12-12T21:11:02+09:00</p>
+<p class='meta'>live QGIS起動時にDEMグループ自動生成を確認。QSettings無効化時0回/有効時1回呼出を確認</p>
+<p class='meta'><a href='../index.html'>← 一覧へ</a></p>
+<script>mermaid.initialize({startOnLoad:true});</script></body></html>

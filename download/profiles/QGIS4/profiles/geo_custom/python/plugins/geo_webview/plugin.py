@@ -168,6 +168,9 @@ class GeoWebView:
         # 外部プロセス埋め込み Canvas ビューア(lazy import/init)
         self._embedded_canvas = None
 
+        self._dem_signal_connections = []
+        self._dem_ensure_pending = False
+
     def handle_request_origin_changed(self, origin):
         """サーバから受け取った完全URLをパネルのlineEdit_navigateにセットする
 
@@ -373,7 +376,7 @@ class GeoWebView:
         # ビューを重ねる。別プロセス化により QGIS 内蔵 WebEngine の
         # WebGL 制限を回避しつつ、見た目は QGIS のメイン画面に埋め込む。
         self.add_action(
-            os.path.join(self.plugin_dir, 'icon_live_view.png'),
+            os.path.join(self.plugin_dir, 'icon_main_view.png'),
             text=self.tr(u'Open Canvas Main View'),
             callback=self.toggle_embedded_live_view,
             parent=self.iface.mainWindow())
@@ -419,6 +422,73 @@ class GeoWebView:
             self._live_sync = LiveSyncController(self)
         except Exception:  # nosec B110  # 設計上の許容
             self._live_sync = None
+
+        try:
+            self._connect_dem_autostart()
+            self._schedule_dem_preset_ensure(1500)
+        except Exception:  # nosec B110  # 自動補完失敗はプラグイン全体を止めない
+            pass
+
+    def _connect_dem_autostart(self):
+        """DEM 自動補完をプロジェクトイベントへ接続する。"""
+        self._dem_signal_connections = []
+        try:
+            project = QgsProject.instance()
+            sig = getattr(project, 'readProject', None)
+            if sig is not None:
+                sig.connect(self._on_dem_project_event)
+                self._dem_signal_connections.append((sig, 'project'))
+        except Exception:  # nosec B110  # 旧版/非GUI差異の許容
+            pass
+        try:
+            sig = getattr(self.iface, 'newProjectCreated', None)
+            if sig is not None:
+                sig.connect(self._on_dem_project_event)
+                self._dem_signal_connections.append((sig, 'iface'))
+        except Exception:  # nosec B110  # iface signal 非搭載の許容
+            pass
+
+    def _on_dem_project_event(self, *args):
+        """プロジェクト読込/新規作成後に DEM 補完を予約する。"""
+        self._schedule_dem_preset_ensure(800)
+
+    def _schedule_dem_preset_ensure(self, delay_ms=800):
+        """DEM 補完をイベントループ後段へ遅延予約する。"""
+        if self._dem_ensure_pending:
+            return
+        self._dem_ensure_pending = True
+        try:
+            from qgis.PyQt.QtCore import QTimer
+            QTimer.singleShot(delay_ms, self._ensure_dem_presets)
+        except Exception:  # nosec B110  # 遅延不能時は自動補完を諦める
+            self._dem_ensure_pending = False
+
+    def _ensure_dem_presets(self):
+        """DEM グループが無ければ公開プリセット群を追加する。"""
+        self._dem_ensure_pending = False
+        try:
+            from qgis.PyQt.QtCore import QSettings
+            enabled = QSettings('GeoWebView', 'geo_webview').value(
+                'kasugai_auto_dem', True)
+            if str(enabled).lower() in ('false', '0', 'no', 'off'):
+                return
+        except Exception:  # nosec B110  # 設定読込失敗時は既定ON
+            pass
+        try:
+            from .kasc_import import ensure_dem_preset_layers
+            rep = ensure_dem_preset_layers()
+            if rep.get('added'):
+                self._qgis_log(
+                    'DEM preset layers added automatically: {0}'.format(
+                        rep.get('added')))
+            for warning in rep.get('warnings') or []:
+                self._qgis_log(
+                    'DEM preset registration warning: {0}'.format(warning),
+                    level='WARNING')
+        except Exception as e:
+            self._qgis_log(
+                'DEM preset auto registration failed: {0}'.format(e),
+                level='WARNING')
 
     def _on_project_saved(self):
         """projectSaved フック。自動再エクスポートが有効なら再出力する。"""
@@ -1322,6 +1392,17 @@ class GeoWebView:
         except Exception:  # nosec B110  # 設計上の許容
             pass
         self._live_sync = None
+
+        try:
+            for sig, _owner in list(getattr(
+                    self, '_dem_signal_connections', []) or []):
+                try:
+                    sig.disconnect(self._on_dem_project_event)
+                except Exception:  # nosec B110  # 既切断を許容
+                    pass
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+        self._dem_signal_connections = []
 
         # AI/外部制御用ブリッジを解除
         self.bridge = None

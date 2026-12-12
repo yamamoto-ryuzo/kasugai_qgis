@@ -43,7 +43,16 @@ Canvas アプリで再生する。出力物＋エンジンを静的ホストへ�
 <p>Canvas は QGIS の Web 配布プレーヤーに留まらず、<strong>3D Tiles 等の重いコンテンツを
 高速表示するメインブラウザ</strong>としても機能します（QGIS=編集・生成 / Canvas=表示 の
 2画面運用）。QGIS4 は埋め込み WebView で WebGL が使えないため、表示は外部ブラウザに一本化
-されています（v4.31 で埋め込みドックは廃止済み）。</p>
+されています（v4.31 で埋め込みドックは廃止済み）。Open Canvas Main View では
+<code>panel=collapsed</code> で Canvas 本体のパネルを畳みますが、ナビゲーションツールバーは
+完全折りたたみせず <code>compass-only</code>（方位コンパス＋最小化ボタン）に留め、
+メインモニタ利用中も現在方位を確認できます。</p>
+<p>プラグイン起動時・プロジェクト読込後・新規プロジェクト作成後に、レイヤツリーへ
+<code>DEM</code> グループのレイヤが1枚も無い場合は、公開 DEM プリセット群を非表示レイヤとして
+自動補完します。追加内容は QGIS 3D View の terrain elevation に使える Re:Earth Terrain
+（楕円体高/標高、quantizedmesh）と、参考用の地理院 DEM5A/DEM5B/DEM5C/DEM10B/DEM1A XYZ 群です。
+自動補完は冪等で、QSettings <code>GeoWebView/geo_webview kasugai_auto_dem=false</code> で無効化できます。
+bridge <code>demPresets</code> は状態確認、<code>demPresets(force=True)</code> は明示補完です。</p>
 <p>両柱の共通基盤として、プラグインは <strong>組み込み HTTP サーバー</strong>
 （既定ポート 8089-8099、<code>0.0.0.0</code> バインドの LAN 共有仕様）を持ち、
 エクスポート物の配信（<code>/export-data/</code>）・live API（<code>/live/*</code>）・

@@ -1378,6 +1378,69 @@ def _remove_previous(proj, root, key, iface=None, warnings=None):
     return removed
 
 
+def _layer_url_candidates(layer):
+    """レイヤの URL 参照候補を取り出す(重複判定用)。"""
+    refs = []
+    try:
+        for key in ("kasc_dem_url", "kasc_source"):
+            value = layer.customProperty(key)
+            if value:
+                refs.append(str(value))
+    except Exception:  # nosec B110  # 破損レイヤを許容
+        pass
+    for method in ("publicSource", "source"):
+        try:
+            value = getattr(layer, method)()
+        except Exception:  # nosec B112  # 非対応プロバイダを許容
+            continue
+        if not value:
+            continue
+        text = str(value)
+        match = re.search(r"(?:^|&)url=([^&]+)", text, re.IGNORECASE)
+        if match:
+            refs.append(urllib.parse.unquote(match.group(1)))
+        if text.lower().startswith("url="):
+            refs.append(urllib.parse.unquote(text[4:]))
+        refs.append(text)
+    out = []
+    for ref in refs:
+        value = str(ref or "").strip()
+        if value.lower().startswith("/vsicurl/"):
+            value = value[len("/vsicurl/"):]
+        if value and value not in out:
+            out.append(value)
+    return out
+
+
+def _dem_layer_matches_spec(layer, spec):
+    """既存レイヤが DEM プリセット spec と同一ソースかを返す。"""
+    want_key = str(spec.get("key") or spec.get("preset") or "")
+    try:
+        stored_key = str(layer.customProperty("kasc_dem_key") or "")
+        if want_key and stored_key == want_key:
+            return True
+    except Exception:  # nosec B110  # 破損レイヤを許容
+        pass
+    want_url = _normalized_url_key(spec.get("url"))
+    if not want_url:
+        return False
+    for ref in _layer_url_candidates(layer):
+        if _normalized_url_key(ref) == want_url:
+            return True
+    return False
+
+
+def _find_dem_spec_layer(dem_root, spec):
+    """DEM グループ内から spec 一致レイヤを探す。"""
+    for layer in _tree_group_layers(dem_root):
+        try:
+            if _dem_layer_matches_spec(layer, spec):
+                return layer
+        except Exception:  # nosec B112  # 破損レイヤを許容
+            continue
+    return None
+
+
 def _register_canvas_dem_layers(proj, root, tag, doc, base,
                                 warnings, report, imported):
     """Canvas DEM プリセットを ``DEM`` グループへ URL レイヤ登録する。
@@ -1391,12 +1454,19 @@ def _register_canvas_dem_layers(proj, root, tag, doc, base,
     """
     dem_root = _ensure_group(root, [_DEM_GROUP_NAME], tag=tag)
     registered = []
+    new_layers = []
     url_keys = set()
 
     def _insert_spec(spec, custom=False):
         key = _normalized_url_key(spec.get("url"))
         if key and key in url_keys:
             return None
+        existing = _find_dem_spec_layer(dem_root, spec)
+        if existing is not None:
+            if key:
+                url_keys.add(key)
+            registered.append((spec, existing))
+            return existing
         source_url = spec.get("url") or ""
         if spec.get("kind") == "quantizedmesh":
             source_url = _quantizedmesh_index_ref(source_url)
@@ -1419,6 +1489,8 @@ def _register_canvas_dem_layers(proj, root, tag, doc, base,
                 item["title"], desc))
             return None
         layer.setCustomProperty(_TAG, tag)
+        layer.setCustomProperty("kasc_dem_key",
+                                spec.get("key") or spec.get("preset") or "")
         layer.setCustomProperty("kasc_dem_preset",
                                 spec.get("preset") or spec.get("key") or "")
         layer.setCustomProperty("kasc_dem_url", spec.get("url") or "")
@@ -1430,9 +1502,10 @@ def _register_canvas_dem_layers(proj, root, tag, doc, base,
         parent = dem_root
         if spec.get("group"):
             parent = _ensure_group(dem_root, [spec["group"]], tag=tag)
-        parent.addLayer(layer)
+        tree_node = parent.addLayer(layer)
         try:
-            node = parent.findLayer(layer.id())
+            node = (tree_node if tree_node is not None
+                    else parent.findLayer(layer.id()))
             if node is not None:
                 node.setItemVisibilityChecked(False)
         except Exception:  # nosec B110  # レイヤツリー版差異の許容
@@ -1448,6 +1521,7 @@ def _register_canvas_dem_layers(proj, root, tag, doc, base,
         if key:
             url_keys.add(key)
         registered.append((spec, layer))
+        new_layers.append(layer)
         return layer
 
     for spec in _DEM_PRESET_SPECS:
@@ -1478,6 +1552,14 @@ def _register_canvas_dem_layers(proj, root, tag, doc, base,
             else:
                 _insert_spec(custom_spec, custom=True)
 
+    for layer in new_layers:
+        try:
+            node = root.findLayer(layer.id())
+            if node is not None:
+                node.setItemVisibilityChecked(False)
+        except Exception:  # nosec B110  # 破棄途中レイヤを許容
+            pass
+
     report["dem"] = {
         "group": _DEM_GROUP_NAME,
         "registered": len(registered),
@@ -1489,6 +1571,93 @@ def _register_canvas_dem_layers(proj, root, tag, doc, base,
                  "QGISでは参考用XYZレイヤです"),
     }
     return [layer for _spec, layer in registered]
+
+
+def _tree_group_layers(node):
+    """グループノード配下のレイヤを再帰列挙する。"""
+    layers = []
+    if node is None:
+        return layers
+    try:
+        children = list(node.children())
+    except Exception:  # nosec B110  # 破棄途中ノードを許容
+        return layers
+    for child in children:
+        try:
+            if _is_group_node(child):
+                layers.extend(_tree_group_layers(child))
+                continue
+            layer = child.layer() if hasattr(child, "layer") else None
+            if layer is not None:
+                layers.append(layer)
+        except Exception:  # nosec B112  # 個別ノード破損を許容
+            continue
+    return layers
+
+
+def dem_preset_state(project=None):
+    """レイヤツリーの ``DEM`` グループ状態を返す(QGIS依存)。
+
+    ``has_dem`` は DEM グループ内に1枚でもレイヤがあること。
+    terrain elevation へ使える quantized-mesh レイヤ数は
+    ``terrain_capable`` に分けて返す。
+    """
+    from qgis.core import QgsProject
+    proj = project or QgsProject.instance()
+    root = proj.layerTreeRoot()
+    group = _find_group(root, [_DEM_GROUP_NAME])
+    layers = _tree_group_layers(group)
+    terrain_count = 0
+    preset_keys = []
+    for layer in layers:
+        try:
+            key = str(layer.customProperty("kasc_dem_preset") or "")
+            if key and key not in preset_keys:
+                preset_keys.append(key)
+            terrain_flag = str(
+                layer.customProperty("kasc_dem_terrain") or "") == "1"
+            provider = str(layer.providerType() or "").lower()
+            if terrain_flag or provider == "quantizedmesh":
+                terrain_count += 1
+        except Exception:  # nosec B112  # 破損レイヤを許容
+            continue
+    return {
+        "group": _DEM_GROUP_NAME,
+        "group_exists": group is not None,
+        "layer_count": len(layers),
+        "terrain_capable": terrain_count,
+        "preset_keys": preset_keys,
+        "has_dem": bool(layers),
+    }
+
+
+def ensure_dem_preset_layers(project=None, force=False):
+    """DEM が無いプロジェクトへ Canvas DEM プリセット群を追加する。
+
+    起動時/プロジェクト読込時の自動補完用。``DEM`` グループ内に
+    既にレイヤがある場合は何もしない(``force=True`` でも既存レイヤの
+    削除・再配置は行わない)。追加は全て非表示レイヤで、QGIS 3D View の
+    terrain elevation へ使える Re:Earth quantized-mesh と、参考用の
+    地理院標高 XYZ タイル群からなる。
+    """
+    from qgis.core import QgsProject
+    proj = project or QgsProject.instance()
+    before = dem_preset_state(proj)
+    if before.get("has_dem") and not force:
+        return {"ok": True, "skipped": True, "reason": "dem_exists",
+                "state": before, "added": 0, "warnings": []}
+    root = proj.layerTreeRoot()
+    warnings = []
+    report = {"added": []}
+    imported = []
+    _register_canvas_dem_layers(
+        proj, root, "auto_dem_presets", {"terrain": None}, "",
+        warnings, report, imported)
+    after = dem_preset_state(proj)
+    return {"ok": True, "skipped": False,
+            "added": len(report.get("added") or []),
+            "warnings": warnings, "state": after,
+            "report": report.get("added") or []}
 
 
 def import_kasc(source, iface=None, add_to_project=True,

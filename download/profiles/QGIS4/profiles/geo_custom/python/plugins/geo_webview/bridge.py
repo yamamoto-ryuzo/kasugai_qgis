@@ -323,6 +323,12 @@ class GeoWebViewBridge:
                         "args": [{"source":
                                   "C:/export/kasugai_canvas.kasc"}]},
         },
+        "demPresets": {
+            "description":
+                "レイヤツリーの DEM グループ状態を返す。force=True で "
+                "DEM プリセット群の補完を明示実行する(既定は状態確認のみ)。",
+            "example": {"method": "demPresets", "args": [False]},
+        },
         "cmsStatus": {
             "description":
                 "Re:Earth CMS 接続設定の状態(トークン値は含まない)を返す。",
@@ -1555,6 +1561,21 @@ class GeoWebViewBridge:
             return json.dumps(rep, ensure_ascii=False)
         except Exception as e:
             return self._err(f"kascImport failed: {e}")
+
+    def demPresets(self, force=False):
+        """DEM グループ状態を返し、force=True ならプリセット補完を実行する。
+
+        起動時自動補完と同じ実装。DEM グループにレイヤがある場合は
+        force=False の呼出しでは追加せず状態だけ返す。
+        """
+        try:
+            from . import kasc_import
+            if force:
+                return self._ok(kasc_import.ensure_dem_preset_layers(
+                    force=True))
+            return self._ok(kasc_import.dem_preset_state())
+        except Exception as e:
+            return self._err(f"demPresets failed: {e}")
 
     # ---------- Re:Earth CMS 連携(Issue #11) ----------
 
