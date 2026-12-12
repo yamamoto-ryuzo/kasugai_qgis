@@ -1,0 +1,242 @@
+# -*- coding: utf-8 -*-
+"""Out-of-process Qt WebEngine host for KASUGAI Canvas.
+
+This script intentionally runs outside the QGIS process.  QGIS 4 forces the
+Qt Quick software adaptation in-process, which disables Chromium GPU/WebGL;
+a separate Python/QApplication process has a normal scene graph and can use
+hardware WebGL.  The parent QGIS plugin embeds this process's top-level
+window through QWindow.fromWinId().
+"""
+
+import argparse
+import json
+import os
+import sys
+import time
+import traceback
+import urllib.parse
+
+
+def _sanitize_chromium_flags():
+    """Remove inherited flags that would disable GPU/WebGL in this process."""
+    key = "QTWEBENGINE_CHROMIUM_FLAGS"
+    raw = os.environ.get(key, "")
+    blocked = {
+        "--disable-gpu",
+        "--disable-gpu-compositing",
+        "--use-gl=disabled",
+    }
+    flags = [x for x in raw.split() if x not in blocked]
+    if flags:
+        os.environ[key] = " ".join(flags)
+    else:
+        os.environ.pop(key, None)
+
+
+def _write_json(path, payload):
+    try:
+        payload = dict(payload)
+        payload["time"] = time.time()
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False)
+        os.replace(tmp, path)
+    except Exception:
+        pass
+
+
+def _wants_collapsed_panel(url):
+    try:
+        query = urllib.parse.parse_qsl(
+            urllib.parse.urlsplit(url).query, keep_blank_values=True)
+        return any(key.lower() == "panel" and
+                   value.lower() in ("collapsed", "minimized", "minimised")
+                   for key, value in query)
+    except Exception:
+        return False
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--url", required=True)
+    parser.add_argument("--report-file", required=True)
+    parser.add_argument("--command-file", default="")
+    parser.add_argument("--title", default="KASUGAI Canvas Live")
+    args = parser.parse_args()
+
+    # Qt WebEngine reads these variables during QApplication/WebEngine
+    # initialization, so sanitize before importing Qt modules.
+    _sanitize_chromium_flags()
+
+    try:
+        from PyQt6.QtCore import QEvent, QObject, Qt, QTimer, QUrl
+        from PyQt6.QtWebEngineCore import QWebEngineSettings
+        from PyQt6.QtWebEngineWidgets import QWebEngineView
+        from PyQt6.QtWidgets import QApplication, QVBoxLayout, QWidget
+    except Exception as e:
+        _write_json(args.report_file, {
+            "ok": False, "state": "error", "pid": os.getpid(),
+            "error": "Qt WebEngine import failed: {0}".format(e),
+        })
+        return 2
+
+    class ActivationFilter(QObject):
+        def eventFilter(self, obj, event):
+            if event.type() == QEvent.Type.MouseButtonPress:
+                try:
+                    win = obj.window()
+                    if win and win.windowHandle():
+                        win.windowHandle().requestActivate()
+                except Exception:
+                    pass
+            return False
+
+    class CanvasWindow(QWidget):
+        def __init__(self):
+            super().__init__()
+            self.setWindowTitle(args.title)
+            self.setWindowFlags(
+                Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
+            layout = QVBoxLayout(self)
+            layout.setContentsMargins(0, 0, 0, 0)
+            self.view = QWebEngineView(self)
+            layout.addWidget(self.view)
+            self._activation_filter = ActivationFilter(self)
+            self.view.installEventFilter(self._activation_filter)
+            focus_proxy = self.view.focusProxy()
+            if focus_proxy is not None:
+                focus_proxy.installEventFilter(self._activation_filter)
+
+        def closeEvent(self, event):
+            _write_json(args.report_file, {
+                "ok": True, "state": "closed", "pid": os.getpid(),
+                "winId": int(self.winId()),
+            })
+            super().closeEvent(event)
+
+    app = QApplication(sys.argv)
+    win = CanvasWindow()
+    settings = win.view.settings()
+    settings.setAttribute(QWebEngineSettings.WebAttribute.WebGLEnabled, True)
+    settings.setAttribute(
+        QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True)
+
+    state = {
+        "ok": True,
+        "state": "starting",
+        "pid": os.getpid(),
+        "url": args.url,
+    }
+    publish_winid = {"enabled": False}
+
+    def report(**extra):
+        state.update(extra)
+        if publish_winid["enabled"]:
+            try:
+                state["winId"] = int(win.winId())
+            except Exception:
+                pass
+        else:
+            state.pop("winId", None)
+        _write_json(args.report_file, state)
+
+    def publish_window_id():
+        publish_winid["enabled"] = True
+        report()
+
+    def probe_webgl():
+        script = (
+            "(function(){var c=document.createElement('canvas');"
+            "return !!(c.getContext('webgl2')||c.getContext('webgl'));})()")
+
+        def done(result):
+            report(webgl=bool(result), state=state.get("state", "loaded"))
+
+        try:
+            win.view.page().runJavaScript(script, done)
+        except TypeError:
+            try:
+                win.view.page().runJavaScript(script, 0, done)
+            except Exception:
+                pass
+        except Exception:
+            pass
+
+    def collapse_canvas_panel():
+        if not _wants_collapsed_panel(args.url):
+            return
+        script = (
+            "(function(){var p=document.querySelector('.control-panel')||"
+            "document.querySelector('#panel');if(!p)return false;"
+            "p.classList.add('collapsed');"
+            "var t=p.querySelector('#layer-panel-toggle,#panel-toggle');"
+            "if(t){t.textContent='+';t.setAttribute('aria-label','Expand');"
+            "t.title='Expand';}return true;})()")
+
+        def done(result):
+            report(panelCollapsed=bool(result))
+
+        try:
+            win.view.page().runJavaScript(script, done)
+        except TypeError:
+            try:
+                win.view.page().runJavaScript(script, 0, done)
+            except Exception:
+                pass
+        except Exception:
+            pass
+
+    def load_finished(ok):
+        report(state="loaded" if ok else "load-error", loadOk=bool(ok))
+        if ok:
+            QTimer.singleShot(350, collapse_canvas_panel)
+            QTimer.singleShot(1200, probe_webgl)
+
+    win.view.loadFinished.connect(load_finished)
+
+    def poll_command():
+        try:
+            if publish_winid["enabled"]:
+                current_id = int(win.winId())
+                if current_id and current_id != state.get("winId"):
+                    report(winId=current_id)
+        except Exception:
+            pass
+        if not args.command_file:
+            return
+        try:
+            if os.path.isfile(args.command_file):
+                with open(args.command_file, "r", encoding="utf-8") as f:
+                    cmd = f.read().strip().lower()
+                if cmd == "close":
+                    win.close()
+                    app.quit()
+        except Exception:
+            pass
+
+    timer = QTimer(win)
+    timer.setInterval(250)
+    timer.timeout.connect(poll_command)
+    timer.start()
+
+    win.resize(960, 640)
+    win.move(-32000, -32000)
+    win.show()
+    report(state="shown")
+    QTimer.singleShot(600, publish_window_id)
+    win.view.load(QUrl(args.url))
+    return app.exec()
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception:
+        err = traceback.format_exc()
+        try:
+            for a in sys.argv:
+                if a.endswith(".json") and os.path.isdir(os.path.dirname(a)):
+                    _write_json(a, {"ok": False, "state": "error", "error": err})
+        except Exception:
+            pass
+        sys.exit(1)

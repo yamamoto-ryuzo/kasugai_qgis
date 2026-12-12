@@ -38,8 +38,10 @@ View.
   `/export-data/` static delivery, `/present`・`/screenshot` sharing,
   `/live/*` live two-way sync, permalink reception (`/qgis-map`)
 - Permalinks that restore map state (center, scale, layers, themes)
-- AI bridge (`kasugaiExport` / `kascInspect` / `kascImport` /
-  `liveView`) for remote control via `geo_driver`
+- KASC Import UI (Integration tab with Canvas Live controls) plus AI bridge (`kasugaiExport` /
+  `kascInspect` / `kascImport` / `liveView`) for manual or remote control
+  via the panel / `geo_driver`; imports 3D Tiles and quantized-mesh terrain,
+  with terrain-surface draping where supported by QGIS; imports also register the public Canvas DEM presets as hidden URL layers under a DEM group (register_dem=false disables this)
 
 ## Detailed documentation (EN)
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.9.4] - 2026-12-12
+
+### Changed
+- 同梱 geo_custom プロファイルのプラグイン群を更新: geo_webview 4.36.1 → 4.39.0（Open Canvas Main View: QGISメインキャンバスへ別プロセスのKASUGAI CanvasをWin32埋め込みしメインディスプレイ化。埋め込み中はQGIS 2D描画を停止してCPU抑制、closeで復帰。Canvas本体パネルのみ畳む panel=collapsed 連携、bridge canvasMainView でAI制御可能）、geo_excel 1.10.2 → 1.10.4、geo_legend 2.10.1 → 2.10.2、geo_search 4.5.4 → 4.5.5、geo_userfunc 1.0.12 → 1.0.13。プロファイル同梱物の変更のため本リリースは full update（update.json `full=true`）
+
 ## [2.9.3] - 2026-12-03
 
 ### Changed

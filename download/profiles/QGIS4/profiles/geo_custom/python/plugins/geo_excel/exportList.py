@@ -13,7 +13,7 @@
                                      ・QGISで使用できる関数を指定可能
                                      ・文字列はシングルクォーテーションで括る
                                      ・対象地物のフィールド名はダブルクォーテーションで括る
-                                     ・パス区切り文字に\を使用する際は\\とする
+                                     ・パス区切り文字に\\を使用する際は\\とする
  ***************************************************************************/
 
 """
@@ -404,7 +404,7 @@ def insert_list_values(ws, layer: QgsVectorLayer, list_insert_list: list, extent
     for row_tuple in cells_tuple:
         cells_list.append(list(row_tuple))
 
-    request = QgsFeatureRequest().setFlags(QgsFeatureRequest.NoGeometry)
+    request = QgsFeatureRequest().setFlags(QgsFeatureRequest.Flag.NoGeometry)
 
     # fidで並び変える
     fid_list = []

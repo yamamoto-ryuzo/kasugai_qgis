@@ -192,6 +192,20 @@ class GeoWebViewPanel(QDockWidget):
         self.pushButton_port_80 = getattr(self.ui, 'pushButton_port_80', None)
         self.pushButton_port_443 = getattr(self.ui, 'pushButton_port_443', None)
 
+        # Live/KASC 連携タブと .kasc 逆取り込みUI(動的生成)
+        self._integration_tab = None
+        self._kasc_tab = None
+        self._kasc_tab_index = -1
+        self.groupBox_kasc_import = None
+        self.label_kasc_import_info = None
+        self.lineEdit_kasc_import_source = None
+        self.pushButton_kasc_import_browse = None
+        self.pushButton_kasc_inspect = None
+        self.pushButton_kasc_import = None
+        self.checkBox_kasc_import_replace = None
+        self.checkBox_kasc_import_only_visible = None
+        self.checkBox_kasc_import_camera = None
+        self.label_kasc_import_status = None
         # 共有/プレゼンテーション/MAC認証の追加UI(動的生成)
         self.groupBox_sharing = None
         self.pushButton_present = None
@@ -221,6 +235,12 @@ class GeoWebViewPanel(QDockWidget):
         self._live_catalog_provider = None
         try:
             self._build_live_tab()
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+        # Live と KASC Import を1つの「連携」タブへ集約するため、
+        # KASC 側は Live タブ生成後に追加する
+        try:
+            self._build_kasc_import_group()
         except Exception:  # nosec B110  # 設計上の許容
             pass
 
@@ -309,12 +329,17 @@ class GeoWebViewPanel(QDockWidget):
                     if _idx >= 0:
                         self.ui.tabWidget_main.setTabText(
                             _idx, QCoreApplication.translate('geo_webview', _text))
-            # 動的生成の Live タブ(page 名が無いため _live_tab で引く)
-            if getattr(self, '_live_tab', None) is not None:
-                _idx = self.ui.tabWidget_main.indexOf(self._live_tab)
+            # 動的生成の連携タブ(page 名が無いため属性で引く)。
+            # Live/KASC は同一タブへ集約し、タブ名は Integration(連携)
+            _integration = (getattr(self, '_integration_tab', None) or
+                            getattr(self, '_live_tab', None) or
+                            getattr(self, '_kasc_tab', None))
+            if _integration is not None:
+                _idx = self.ui.tabWidget_main.indexOf(_integration)
                 if _idx >= 0:
                     self.ui.tabWidget_main.setTabText(
-                        _idx, QCoreApplication.translate('geo_webview', 'Live'))
+                        _idx, QCoreApplication.translate(
+                            'geo_webview', 'Integration'))
 
         # 動的生成の Live タブ内の文字列(グループ/ボタン/チェック)
         tr = QCoreApplication.translate
@@ -347,6 +372,47 @@ class GeoWebViewPanel(QDockWidget):
         if getattr(self, 'comboBox_live_layer', None) is not None:
             self.comboBox_live_layer.setToolTip(tr(
                 'geo_webview', 'Project vector layer to add to Canvas on demand'))
+
+        # .kasc 逆取り込みUI(動的生成)の文字列
+        if getattr(self, 'groupBox_kasc_import', None) is not None:
+            self.groupBox_kasc_import.setTitle(tr(
+                'geo_webview', 'KASC Import (.kasc → QGIS)'))
+        if getattr(self, 'label_kasc_import_info', None) is not None:
+            self.label_kasc_import_info.setText(tr(
+                'geo_webview',
+                'Load a .kasc project file or URL into the current QGIS project.'))
+        if getattr(self, 'lineEdit_kasc_import_source', None) is not None:
+            self.lineEdit_kasc_import_source.setPlaceholderText(tr(
+                'geo_webview', '.kasc path or http(s) URL'))
+        if getattr(self, 'pushButton_kasc_import_browse', None) is not None:
+            self.pushButton_kasc_import_browse.setToolTip(tr(
+                'geo_webview', 'Browse for a .kasc file'))
+        if getattr(self, 'pushButton_kasc_inspect', None) is not None:
+            self.pushButton_kasc_inspect.setText(tr('geo_webview', 'Inspect'))
+            self.pushButton_kasc_inspect.setToolTip(tr(
+                'geo_webview',
+                'Analyze the .kasc without changing the project'))
+        if getattr(self, 'pushButton_kasc_import', None) is not None:
+            self.pushButton_kasc_import.setText(tr('geo_webview', 'Import'))
+            self.pushButton_kasc_import.setToolTip(tr(
+                'geo_webview',
+                'Import the .kasc into the current QGIS project'))
+        if getattr(self, 'checkBox_kasc_import_replace', None) is not None:
+            self.checkBox_kasc_import_replace.setText(tr(
+                'geo_webview', 'Replace previous import'))
+            self.checkBox_kasc_import_replace.setToolTip(tr(
+                'geo_webview',
+                'Remove layers previously imported from the same .kasc before importing'))
+        if getattr(self, 'checkBox_kasc_import_only_visible', None) is not None:
+            self.checkBox_kasc_import_only_visible.setText(tr(
+                'geo_webview', 'Visible rows only'))
+            self.checkBox_kasc_import_only_visible.setToolTip(tr(
+                'geo_webview', 'Skip rows marked | off'))
+        if getattr(self, 'checkBox_kasc_import_camera', None) is not None:
+            self.checkBox_kasc_import_camera.setText(tr(
+                'geo_webview', 'Apply camera'))
+            self.checkBox_kasc_import_camera.setToolTip(tr(
+                'geo_webview', 'Apply the cam: row to the QGIS canvas'))
 
         # グループボックスのタイトル
         for _gb, _t in (
@@ -1898,6 +1964,134 @@ class GeoWebViewPanel(QDockWidget):
         except Exception:  # nosec B110  # 設計上の許容
             pass
 
+    def _build_kasc_import_group(self):
+        """.kasc → QGIS 逆取り込みの操作群を連携タブへ追加する。
+
+        実処理は plugin.py 側の on_kasc_* ハンドラが kasc_import.py
+        (Python/backend)へ委譲する。UI は入力とオプション表示だけを持つ。
+        Live タブが先に生成済みなら同じタブへ追加し、無ければ連携タブを作る。
+        """
+        from qgis.PyQt.QtWidgets import (
+            QWidget, QGroupBox, QVBoxLayout, QHBoxLayout, QPushButton,
+            QCheckBox, QLineEdit, QLabel)
+        tabw = getattr(self.ui, 'tabWidget_main', None)
+        if tabw is None:
+            return
+        tr = QCoreApplication.translate
+
+        group = QGroupBox(tr('geo_webview', 'KASC Import (.kasc → QGIS)'))
+        group.setObjectName('groupBox_kasc_import')
+        vbox = QVBoxLayout(group)
+
+        self.label_kasc_import_info = QLabel(tr(
+            'geo_webview',
+            'Load a .kasc project file or URL into the current QGIS project.'))
+        self.label_kasc_import_info.setObjectName('label_kasc_import_info')
+        self.label_kasc_import_info.setWordWrap(True)
+        self.label_kasc_import_info.setStyleSheet('color:#666;')
+        vbox.addWidget(self.label_kasc_import_info)
+
+        row = QHBoxLayout()
+        self.lineEdit_kasc_import_source = QLineEdit()
+        self.lineEdit_kasc_import_source.setObjectName(
+            'lineEdit_kasc_import_source')
+        self.lineEdit_kasc_import_source.setPlaceholderText(tr(
+            'geo_webview', '.kasc path or http(s) URL'))
+        self.pushButton_kasc_import_browse = QPushButton('…')
+        self.pushButton_kasc_import_browse.setObjectName(
+            'pushButton_kasc_import_browse')
+        self.pushButton_kasc_import_browse.setToolTip(tr(
+            'geo_webview', 'Browse for a .kasc file'))
+        row.addWidget(self.lineEdit_kasc_import_source, 1)
+        row.addWidget(self.pushButton_kasc_import_browse)
+        vbox.addLayout(row)
+
+        opts = QVBoxLayout()
+        self.checkBox_kasc_import_replace = QCheckBox(tr(
+            'geo_webview', 'Replace previous import'))
+        self.checkBox_kasc_import_replace.setObjectName(
+            'checkBox_kasc_import_replace')
+        self.checkBox_kasc_import_replace.setChecked(True)
+        self.checkBox_kasc_import_replace.setToolTip(tr(
+            'geo_webview',
+            'Remove layers previously imported from the same .kasc before importing'))
+        self.checkBox_kasc_import_only_visible = QCheckBox(tr(
+            'geo_webview', 'Visible rows only'))
+        self.checkBox_kasc_import_only_visible.setObjectName(
+            'checkBox_kasc_import_only_visible')
+        self.checkBox_kasc_import_only_visible.setToolTip(tr(
+            'geo_webview', 'Skip rows marked | off'))
+        self.checkBox_kasc_import_camera = QCheckBox(tr(
+            'geo_webview', 'Apply camera'))
+        self.checkBox_kasc_import_camera.setObjectName(
+            'checkBox_kasc_import_camera')
+        self.checkBox_kasc_import_camera.setChecked(True)
+        self.checkBox_kasc_import_camera.setToolTip(tr(
+            'geo_webview', 'Apply the cam: row to the QGIS canvas'))
+        opts.addWidget(self.checkBox_kasc_import_replace)
+        opts.addWidget(self.checkBox_kasc_import_only_visible)
+        opts.addWidget(self.checkBox_kasc_import_camera)
+        vbox.addLayout(opts)
+
+        btns = QHBoxLayout()
+        self.pushButton_kasc_inspect = QPushButton(tr('geo_webview', 'Inspect'))
+        self.pushButton_kasc_inspect.setObjectName(
+            'pushButton_kasc_inspect')
+        self.pushButton_kasc_inspect.setToolTip(tr(
+            'geo_webview',
+            'Analyze the .kasc without changing the project'))
+        self.pushButton_kasc_import = QPushButton(tr('geo_webview', 'Import'))
+        self.pushButton_kasc_import.setObjectName(
+            'pushButton_kasc_import')
+        self.pushButton_kasc_import.setToolTip(tr(
+            'geo_webview',
+            'Import the .kasc into the current QGIS project'))
+        btns.addWidget(self.pushButton_kasc_inspect)
+        btns.addWidget(self.pushButton_kasc_import)
+        btns.addStretch(1)
+        vbox.addLayout(btns)
+
+        self.label_kasc_import_status = QLabel('')
+        self.label_kasc_import_status.setObjectName(
+            'label_kasc_import_status')
+        self.label_kasc_import_status.setWordWrap(True)
+        self.label_kasc_import_status.setStyleSheet('color:#777;font-size:0.85em;')
+        vbox.addWidget(self.label_kasc_import_status)
+
+        self.groupBox_kasc_import = group
+        tab = (getattr(self, '_integration_tab', None) or
+               getattr(self, '_live_tab', None))
+        if tab is not None:
+            # Live グループの後ろ・末尾 stretch の手前へ追加し、
+            # 1つの連携タブ内で Live → KASC Import の順に並べる
+            try:
+                tab_layout = tab.layout()
+                tab_layout.insertWidget(max(0, tab_layout.count() - 1), group)
+            except Exception:  # nosec B110  # 設計上の許容
+                pass
+        else:
+            tab = QWidget()
+            tab.setObjectName('tab_integration')
+            tab_layout = QVBoxLayout(tab)
+            tab_layout.addWidget(group)
+            tab_layout.addStretch(1)
+            self._integration_tab = tab
+            try:
+                idx = tabw.insertTab(
+                    1, tab, tr('geo_webview', 'Integration'))
+                self._kasc_tab_index = idx
+            except Exception:  # nosec B110  # 設計上の許容
+                pass
+        self._kasc_tab = tab
+
+    def set_kasc_import_status(self, msg):
+        """KASC 取り込みUIのステータス行を更新する。"""
+        try:
+            if self.label_kasc_import_status is not None:
+                self.label_kasc_import_status.setText(str(msg or ''))
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+
     def _build_sharing_group(self):
         """共有/プレゼンテーション関連のウィジェットを動的に追加する。
 
@@ -2076,8 +2270,10 @@ class GeoWebViewPanel(QDockWidget):
         tr = QCoreApplication.translate
 
         tab = QWidget()
+        tab.setObjectName('tab_integration')
         vbox = QVBoxLayout(tab)
         group = QGroupBox(tr('geo_webview', 'Canvas Live'))
+        group.setObjectName('groupBox_live')
         self.groupBox_live = group
         gl = QVBoxLayout(group)
 
@@ -2139,8 +2335,10 @@ class GeoWebViewPanel(QDockWidget):
         vbox.addWidget(group)
         vbox.addStretch(1)
         self._live_tab = tab
-        # Web タブの直後(サーバ/起動系の隣)に差し込む
-        idx = tabw.insertTab(1, tab, tr('geo_webview', 'Live'))
+        self._integration_tab = tab
+        # Web タブの直後(サーバ/起動系の隣)に差し込む。
+        # Live 双方向連携と KASC 逆取り込みをまとめて「連携」タブとする
+        idx = tabw.insertTab(1, tab, tr('geo_webview', 'Integration'))
         self._live_tab_index = idx
 
         # 初期値は QSettings の正から読む

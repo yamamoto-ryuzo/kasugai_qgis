@@ -1,3 +1,9 @@
+# V4.5.5 Qt6 スコープ列挙型へ移行
+- plugins.qgis.org Qt6 Check 対応: geocode.py の try/except フォールバックを
+  廃止し QgsBlockingNetworkRequest.ErrorCode.NoError /
+  QNetworkReply.NetworkError.NoError のスコープ形式に統一
+
+
 # V4.5.4 再アップロード用バージョンバンプ
 - plugins.qgis.org では同一バージョン番号の再登録が不可のためパッチバンプ。内容は V4.5.3 のスキャン対応修正と同一
 

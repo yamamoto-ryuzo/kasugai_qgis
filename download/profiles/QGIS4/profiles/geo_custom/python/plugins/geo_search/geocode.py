@@ -97,18 +97,12 @@ def _http_post_json(url, payload, headers=None):
 
 
 def _no_error():
-    try:
-        return QgsBlockingNetworkRequest.ErrorCode.NoError
-    except AttributeError:
-        return QgsBlockingNetworkRequest.NoError
+    return QgsBlockingNetworkRequest.ErrorCode.NoError
 
 
 def _no_reply_error():
     from qgis.PyQt.QtNetwork import QNetworkReply
-    try:
-        return QNetworkReply.NetworkError.NoError
-    except AttributeError:
-        return QNetworkReply.NoError
+    return QNetworkReply.NetworkError.NoError
 
 
 def _lang():

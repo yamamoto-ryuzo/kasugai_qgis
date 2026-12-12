@@ -41,8 +41,6 @@ from qgis.PyQt.QtWidgets import (QDialog, QVBoxLayout, QPushButton, QInputDialog
 from qgis.core import *
 from qgis.gui import *
 
-# Import resources explicitly
-from . import resources_rc
 
 from operator import itemgetter
 
@@ -66,8 +64,9 @@ class LegendViewDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
 
         # Set window icon for dock widget - try multiple approaches
         try:
-            # Method 1: Direct resource path
-            icon_path = ':/plugins/legend_view/icon.png'
+            # Method 1: Direct file path
+            import os
+            icon_path = os.path.join(os.path.dirname(__file__), 'icon.png')
             icon = QIcon(icon_path)
             self.setWindowIcon(icon)
 

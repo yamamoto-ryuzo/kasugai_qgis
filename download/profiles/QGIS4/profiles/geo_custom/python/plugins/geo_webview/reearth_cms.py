@@ -328,7 +328,7 @@ def register_layer(layer_name=None, mapping=None, geometry_key=None,
         layer = iface.activeLayer()
         if layer is None:
             raise CmsError('アクティブレイヤがありません')
-    if layer.type() != QgsMapLayer.VectorLayer:
+    if layer.type() != QgsMapLayer.LayerType.VectorLayer:
         raise CmsError('ベクタレイヤではありません: {0}'.format(layer.name()))
 
     items = layer_to_items(layer, mapping=mapping,

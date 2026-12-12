@@ -3,7 +3,7 @@ name = geo_webview
 qgisMinimumVersion = 4.0
 qgisMaximumVersion = 4.99
 description = Makes KASUGAI Canvas the persistent live viewer of the open QGIS project — on-demand /live/kasc (no export) served to an external "Open Canvas Live View" browser (Canvas is the fast main viewer for heavy content such as 3D Tiles; QGIS=editing, Canvas=viewing) — plus serverless web distribution via .kasc+canvas_data/ export playable on the Canvas multi-engines (Cesium/MapLibre/OpenLayers/Leaflet/GSI Maps/Navara); permalinks and an embedded HTTP server
-version = 4.36.1
+version = 4.39.0
 author = yamamoto-ryuzo
 email = ryu@yamakun.net
 about = geo_webview は KASUGAI Canvas を QGIS プロジェクトの常駐 live ビューアにするプラグインです（v4.30.0〜の主軸機能）。`GET /live/kasc` が現在プロジェクトの .kasc をオンデマンド生成（エクスポート不要）し、「Open Canvas Live View」アクション（または bridge `liveView`）から既定ブラウザへライブセッションを提供します（フル WebGL/Cesium。QGIS 4.x は仕様上、埋め込み WebView で WebGL が使えないため外部ブラウザに一本化）。編集差分・選択・カメラは双方向同期され、Canvas は QGIS の Web 配布プレーヤーに留まらず 3D Tiles 等の重いコンテンツを高速表示するメインビューアとして使えます（QGIS=編集・生成 / Canvas=表示の2画面運用。埋め込み WebGL は QGIS 4.x 仕様上不可のため3Dは外部ブラウザ経路）。従来機能として、プロジェクトを `.kasc`+`canvas_data/` パッケージに出力して Canvas マルチエンジンで静的再生するサーバレス Web 配信も担い、パネルの `Export`/`▶ Open`・`/kasugai`・bridge `kasugaiExport` から呼べます。内蔵 HTTP サーバーは `/export-data/` 配信・`/present`/`/screenshot` 画面共有・パーマリンク受領も提供します。詳細は `docs/`(日本語ドキュメントサイト) を参照してください。
@@ -18,7 +18,10 @@ icon = icon.png
 experimental = false
 deprecated = false
 hasProcessingProvider = false
-changelog = 
+changelog = Open Canvas Main View を追加 — 別プロセス QtWebEngine の native window を QGIS 2Dメインキャンバスへ埋め込み、WebGL 有効のまま Canvas をメイン画面化。QGIS 本体のパネルは隠さず Canvas 本体のパネルのみ最小化
+	- 4.39.0: Open Canvas Main View を追加。別プロセス QtWebEngine を起動し native window を Windows SetParent で QGIS 2Dキャンバスへ埋め込み(WebGL 有効)。表示中は2Dキャンバス描画を停止し終了時に復帰。QGIS パネルは隠さず Canvas 本体パネルのみ panel=collapsed で最小化
+	- 4.38.0: KASC Import で Canvas の公開 DEM プリセットを DEM グループの非表示 URL レイヤとして登録。Re:Earth Terrain は quantizedmesh terrain elevation、地理院標高タイルは参考用 XYZ として扱い、terrain: url= の layer.json 補正と標高レイヤ自動選択も強化し、close/delete途中の3D View再利用と削除レイヤ参照のリスクを低減
+	- 4.37.0: KASC Import を連携タブへ追加し、base: 行を排他選択の「背景図」グループとして復元。3dtiles: 行は cesiumtiles プロバイダ/正しい URI 形式で読み込み、QGIS 3D View 用レンダラも設定。QML全カテゴリ・terrain:/scene3d:/light:/legendnode:/cam:QGIS3D の逆取り込みに対応し、DEM/quantized-meshテレインとドレープレイヤも復元。ベクター→XYZタイル既定OFF化と縮尺自動振り分け
 	- 4.36.0: 通常 WebView/Export を静的配信専用に分離し live: 行/live.json を出さないよう変更(非Liveで画面が勝手に移動する問題を構造修正)。旧 kasugai_live_sync による exported WebView 自動Live化を廃止し、Live は Open Live View/liveView の /live/kasc 経路のみに限定。follow/qgis_follow を排他化
 	- 4.35.4: MAC認証有効時もlocalhostを既定でバイパス(mac_auth_allow_loopback・共有タブ/設定ダイアログ/bridgeで設定可)。エクスポートZIPへ index.html+6エンジンの <engine>.html を常に同梱し、エクスポートとZIP生成を直列化してランチャー欠落を修正
 	- 4.35.2: QGIS 4.2.3 非推奨警告解消(layer.attribution()→serverProperties().attribution())・Live View の QML シンボル画像を /live/file/ で配信(ローカルパス参照404を解消)・ベースマップ未選択時の「なし」を base: | none で Canvas へ伝搬・docs をタブ別 use/ 構成へ再編
@@ -72,4 +75,3 @@ changelog =
 	- 3.17.1: plugins.qgis.org セキュリティスキャン対応(netsh呼出のshell=True除去、非セキュリティ用途ハッシュのusedforsecurity=False化、HTTP呼出のスキーム検証、LOW指摘は同梱.banditで抑制)
 	- OpenLayers and MapLibre HTML generation with independent file saving
 	- Added settings dialog to configure custom output directories for OpenLayers and MapLibre
-

@@ -83,6 +83,7 @@ class GeoWebViewBridge:
         "外部端末からのアクセス可否(ファイアウォール等)を診断したい",
         "プロジェクトのマップテーマ/ブックマークを一覧・適用したい",
         "QGISキャンバスを /present・/screenshot で画面共有したい",
+        "KASUGAI Canvas を QGIS のメインキャンバスへ埋め込んで表示したい",
         "既存の .kasc+canvas_data/(WebGISプロジェクト)をQGISへ取り込みたい",
         "QGISのレイヤを Re:Earth CMS のアイテムとして登録したい",
         ".kasc+canvas_data/ 出力物を Re:Earth CMS アセットで公開したい",
@@ -112,6 +113,16 @@ class GeoWebViewBridge:
                 "cesium)。QGIS 4.x は埋め込み WebView で WebGL が使えない"
                 "ため外部ブラウザに一本化。",
             "example": {"method": "liveView", "args": ["open", "cesium"]},
+        },
+        "canvasMainView": {
+            "description":
+                "KASUGAI Canvas live ビューを QGIS の2Dメインキャンバス"
+                "上へ埋め込む。QGIS内WebEngineではなく別プロセスの"
+                "QtWebEngineを起動し、native window を埋め込むため"
+                "Cesium/MapLibre の WebGL が使える。action: open(既定)/"
+                "close/status、engine、mode(overlay/dock)。",
+            "example": {"method": "canvasMainView",
+                        "args": ["open", "cesium", "overlay"]},
         },
         "liveControls": {
             "description":
@@ -302,6 +313,10 @@ class GeoWebViewBridge:
                 "opacity=・where=・attr=・bbox=(クリッピング)・"
                 "グループ構造・| off・cam:(中心/縮尺/回転)・"
                 "group:折りたたみ・theme:・bookmark:も復元する。"
+                "base: は「背景図」グループへ集約して排他選択化"
+                "(最初に開けた表示候補のみON)。3dtiles: は cesiumtiles "
+                "プロバイダで開き、remote は url=<percent-encoded>、"
+                "ローカルディレクトリは tileset.json へ解決する。"
                 "replace=True で同ソースの前回取込を除去する冪等モード。"
                 "kasugaiExport の逆方向。",
             "example": {"method": "kascImport",
@@ -658,6 +673,32 @@ class GeoWebViewBridge:
             return self._ok({'url': url})
         return self._err(
             'unknown action: {0} (open/status)'.format(act))
+
+    def canvasMainView(self, action=None, engine=None, mode=None):
+        """Canvas live ビューの QGIS メインキャンバス埋め込み制御。
+
+        action: 'open'(既定)/'close'/'status'。open は別プロセスの
+        QtWebEngine で live URL を表示し、その native window を
+        QGIS 2D メインキャンバス上(mode='overlay'、既定)または
+        右ドック(mode='dock')へ埋め込む。QGIS プロセス内 WebEngine の
+        WebGL 制限を回避し、Cesium/MapLibre も利用できる。
+        """
+        p = self._plugin
+        act = str(action or 'open').strip().lower()
+        if act == 'status':
+            return self._ok(p.embedded_live_status())
+        if act == 'close':
+            p.close_embedded_live_view()
+            return self._ok(p.embedded_live_status())
+        if act in ('open', 'embedded'):
+            url = p.open_embedded_live_view(
+                engine or 'cesium', mode or 'overlay')
+            if not url:
+                return self._err(p.embedded_live_status().get('error')
+                                 or 'embedded Canvas open failed')
+            return self._ok(dict(p.embedded_live_status(), url=url))
+        return self._err(
+            'unknown action: {0} (open/close/status)'.format(act))
 
     def liveControls(self):
         """Canvas Live 制御フラグ(follow/selection/qgis_follow)を返す。"""
@@ -1483,7 +1524,8 @@ class GeoWebViewBridge:
 
     def kascImport(self, source=None, add_to_project=True,
                    only_visible=False, apply_camera=True,
-                   group_prefix=None, replace=False):
+                   group_prefix=None, replace=False,
+                   register_dem=True):
         """.kasc+canvas_data/ を QGIS プロジェクトへ逆取り込みする。
 
         kasugaiExport の逆方向。レイヤ行を QGIS レイヤへ再構成し、
@@ -1495,6 +1537,8 @@ class GeoWebViewBridge:
         group_prefix 指定時は全レイヤをその名前のルートグループ配下へ。
         replace=True で同じ source の前回取込分を除去してから
         取り込む(再取込で重複しない)。
+        register_dem=True(既定)で Canvas の公開 DEM プリセットを
+        非表示 URL レイヤとして ``DEM`` グループへ登録する。
         """
         if not source:
             return self._err("source (.kasc path or URL) is required")
@@ -1506,7 +1550,8 @@ class GeoWebViewBridge:
                 only_visible=bool(only_visible),
                 apply_camera=bool(apply_camera),
                 group_prefix=group_prefix or None,
-                replace=bool(replace))
+                replace=bool(replace),
+                register_dem=bool(register_dem))
             return json.dumps(rep, ensure_ascii=False)
         except Exception as e:
             return self._err(f"kascImport failed: {e}")

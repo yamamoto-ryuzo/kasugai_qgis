@@ -1,5 +1,42 @@
 # 変更履歴(Changelog)
 
+## 4.39.0
+
+- **Open Canvas Main View を追加** — KASUGAI Canvas live ビューを QGIS の2Dメインキャンバス上へ埋め込む。QGIS 内蔵 WebEngine では Software 描画強制で WebGL が使えないため、別プロセスの QtWebEngine を起動して native window を Windows ネイティブ親付け(SetParent)で埋め込み、WebGL 有効のままメイン画面化する。起動時に子ウィンドウが一時HWNDを報告する競合を安定化済み。overlay 表示中は QGIS 2Dキャンバスの描画フラグを落として無駄な再描画CPUを止め、終了時に復帰する
+- **Open Canvas Main View で QGIS パネルを隠さない** — overlay 開始時に QGIS 本体のドック/パネルを自動で非表示にする挙動は撤去。最小化するのは埋め込んだ Canvas 本体のレイヤパネルのみとし、`panel=collapsed` 付きURLで開く。埋め込みホスト側にもパネル collapse の互換適用を持たせ、CDN側が未更新でも同じ初期状態にする
+
+## 4.38.2
+
+- **plugins.qgis.org Bandit スキャン指摘の解消** — kasc_import.py の try/except/continue 2箇所で `# nosec` のテストID誤り(B110=pass用を continue に付記)によりサイト側スキャンで B112 指摘が出ていた問題を修正。`# nosec B112` へ正し、スキャン Issues 0 を目指す。動作変更なし
+
+## 4.38.1
+
+- **quantized-mesh terrain 自動適用のクラッシュ対策** — QGIS 4.4.0 で `terrain:` 復元時に QGIS 本体が access violation で落ちる問題(`QgsQuantizedMeshTerrainGenerator::setTerrain` 経路)へ対応。(1) 標高レイヤを解決できない場合は空の terrain settings を絶対に適用せず警告のみ残す(layer 未設定の quantized-mesh generator は native crash し得る)。(2) `maxterrainerror` 未指定時は quantized-mesh に限り安全側既定値 50 を使い、短期間の大量タイル要求による terrain 生成スレッドの負荷を下げる(明示指定時はその値を尊重)。(3) 適用前に `equals` で現行 terrain と同一なら再設定をスキップし、QGIS 既知の terrain 再ロード中クラッシュ(PR #54328 系)のリスクを減らす。(4) `scene3d: globe=on` の EPSG:4978 変更は terrain 生成より先に行い、CRS 変更に伴う generator 再作成を避ける
+- **terrain/scene3d/light を全 3D View へ適用** — terrain 設定は 3D View ごとに独立しているのに、従来は最初の1ビューへしか適用されず、flat terrain の別ビューを開いていると「地形にDEMが出ない」状態になっていた。開いている全ての有効な 3D View へ同じ terrain/ドレープ/scene/light/camera を適用し、レポートへ `scene3d.canvas_count` を追加
+
+## 4.38.0
+
+- **KASC Import で Canvas DEM プリセットを DEM グループへ登録** — `.kasc` → QGIS 取り込み時に、Canvas の地形設定にある公開 DEM プリセットをレイヤツリーの `DEM` グループへ非表示 URL レイヤとして登録。Re:Earth Terrain(楕円体高/標高)は QGIS `quantizedmesh` レイヤとして terrain elevation に使え、地理院 5m+10m は DEM5A/DEM5B/DEM5C/DEM10B、1m は DEM1A の XYZ URL として登録する。地理院標高タイル PNG は地理院独自RGBのため QGIS 標準では terrain elevation に使わず参考用レイヤ扱いとし、`register_dem=False` で登録自体も抑止できる
+- **3D View ライフサイクル防御を強化** — close/delete 途中や未初期化の3D canvas が `mapCanvases3D()` に残っている場合は再利用せず、有効な `mapSettings()` を持つ canvas だけへ3Dシーンを適用。Replace previous import で現行レイヤが削除対象なら残るレイヤへ先に切り替え、identify/属性系UIが削除済みレイヤを参照し続けるリスクも下げる。`scene3d.canvas_created` も実際の新規作成時だけ True になるよう修正
+- **terrain: url= の往復を強化** — QGIS エクスポートでは quantized-mesh terrain の source endpoint/複製参照を Canvas 解釈可能な `terrain: url=`(末尾 `layer.json` を除く形式)へ保持し、逆取り込みでは `generator=` 省略で `url=` だけの行を quantized-mesh terrain とみなして endpoint を `layer.json` へ補正し `DEM` グループへ登録。`elevation=` 省略時は URL一致を優先し、プリセット以外の取込 quantizedmesh、Canvas 既定 Re:Earth Terrain(楕円体高)の順で自動選択するため、DEM プリセット常設後も Re:Earth の楕円体高/標高やカスタム endpoint を区別した往復を維持する
+
+## 4.37.0
+
+- **ベクター→XYZタイル焼き付けの既定を OFF に変更** — Canvas 側のビューポート連動クエリでベクター直接表示が高速化され、粗いタイルの引き伸ばし表示(ぼやけ)の弊害が大きくなったため。従来は未設定時 ON で地物数2,000件以上のレイヤが自動タイル化されていた。パネルの「XYZ tiles(高速表示)」チェックまたはレイヤ customProperty `kasugai_render` で従来通り有効化できる
+- **タイル⇔ベクターの縮尺自動振り分け** — タイル化する場合、タイル zmax 相当の縮尺を境界に、引き側(粗い縮尺)はタイル・寄り側(詳細)はベクターへ表示が自動で切り替わるようになった。xyz 行へ `maxScale=`・ベクター行へ `minScale=` を出力し、従来の「ベクター行は常に `| off`」を廃止(レイヤ自体に縮尺設定がある場合はそちらを優先)。高ズームで粗いタイルが引き伸ばされてぼやける問題を解消する
+- **KASC Import UI を Live 連携とまとめた「連携」タブへ追加** — `.kasc`+`canvas_data/` を QGIS プロジェクトへ逆取り込みする既存 backend(`kasc_import.py`・bridge `kascInspect`/`kascImport`)へ、パネルから直接操作できる連携タブ UI を追加。パス/URL 入力と参照ボタン、プロジェクト非変更の `Inspect`、QGIS へ再構成する `Import`、前回取込分の置換・`| off` 行除外・カメラ適用の各オプションを備え、処理は WebView/JS ではなく Python/backend に閉じ込める
+- **KASC 逆取り込みの base:/3dtiles: 再構成を修正** — `base:` 候補はレイヤツリーでは正規グループ「背景図」へ集約し、タイトル由来のサブグループを保ったまま各グループを排他選択(mutually exclusive)へ設定。複数の表示候補がある不正な .kasc でも Canvas 側仕様に合わせ最初に読み込めた表示候補だけを ON にする。`3dtiles:` は QGIS 4 の正しい `cesiumtiles` プロバイダで開き、http(s) は `url=<percent-encoded>` URI・ローカルディレクトリは `tileset.json` へ解決することで、従来 `tiledscene` プロバイダ指定により読み込めなかった問題を修正
+- **3D Tiles の KASC 逆取り込みを QGIS 3D View 対応へ拡張** — `cesiumtiles` で追加した tiled scene レイヤへ `QgsTiledSceneLayer3DRenderer` を明示設定し、QGIS プロジェクト上の2Dレイヤとして読み込めるだけでなく既存/新規の3Dビューで立体表示できるようにした。併せてエクスポート側も tiled scene レイヤの QML を `<slug>.qml` として出力し、`3dtiles:` 行へ `style=` を付与
+- **quantized-mesh 地形タイルの往復と地形ドレープに対応** — `3dtiles:` 行で末尾 `layer.json` または `provider=quantizedmesh` を QGIS の `quantizedmesh` プロバイダで読み込み、`terrain: ... generator=quantizedmesh ... layers=...` でラスタ/2Dベクターをその地形面へドレープできるようにした。`elevation=` 省略時は取込済み quantizedmesh が1枚だけなら自動選択し、エクスポート側もローカル `layer.json` ツリー複製と `provider=quantizedmesh` 出力に対応。通常の Cesium 3D Tiles メッシュへの直接ドレープは QGIS 4.4 の API 上未対応であることを仕様へ明記
+- **KASC 逆取り込みで QGIS 3D シーン設定を復元** — エクスポート済み `cam:QGIS3D` は同名/新規3Dビューへ `QgsCameraPose` として適用し、`terrain:` は `generator=flat|dem|online`・DEM標高レイヤ・`layers=` ドレープ対象・垂直誇張/解像度等を `Qgs3DMapSettings` へ復元。`scene3d:`/`light:` は背景・スカイボックス・EDL/SSAO/影・平行光源へ反映し、`legendnode:` は凡例ノード順・表示名・凡例タイトルを復元
+- **QML スタイルのラウンドトリップを全スタイルカテゴリへ拡張** — `.qml` エクスポート/逆取り込みでシンボロジだけでなくラベリング・3Dシンボロジ・フォーム/フィールド設定・属性テーブル設定・カスタムプロパティ・地図チップ・時間/標高設定・条件付きスタイルを可能な範囲で保持。`.qml` 内のローカルシンボル画像参照は canvas_data/ 内の複製ファイルへ解決し、ラスタ/3Dタイル等ネイティブ参照レイヤでも style 出力が欠落しないよう修正
+- **KASC 再取込時の3D参照クラッシュを修正** — `Replace previous import` / bridge `kascImport(replace=True)` で前回レイヤを除去する際、開いている3Dビューとレイアウト内3Dマップの `Qgs3DMapSettings` が旧レイヤ/terrain標高レイヤ参照を保持したまま残り、参照解体時に access violation となる問題を修正。削除前に該当レイヤを3D設定から除外し、DEM terrain 参照も flat terrain へ置換する。併せて2Dキャンバスの実行中描画は `stopRendering` でキャンセルし、ラスタ/タイル描画との重なりを抑止
+
+
+## 4.36.2
+
+- **Qt6 スコープ列挙型へ移行(plugins.qgis.org Qt6 Check 対応)** — Qt5 形式の列挙型参照12箇所をスコープ形式へ修正: `QgsWkbTypes.NoGeometry`→`QgsWkbTypes.Type.NoGeometry`(live_kasc/kasugai_export)、`QgsLayerTreeNode.NodeGroup`→`QgsLayerTreeNode.NodeType.NodeGroup`(kasc_import)、`QgsVectorFileWriter.NoError`→`QgsVectorFileWriter.WriterError.NoError`、`QgsExpressionNode.nt*`→`QgsExpressionNode.NodeType.nt*`(7箇所)、`QgsMapLayer.VectorLayer`→`QgsMapLayer.LayerType.VectorLayer`(reearth_cms)。動作変更なし
+
 ## 4.36.1
 
 - **Live View の3Dカメラ位置セマンティクスを QGIS と Canvas で統一** — QGIS 側の `canvas.lon/lat` は従来通り「2D画面中央の地表点」、Canvas の正典 `latitude/longitude/height` は「カメラ空中位置」であることを明示し、Live 経路だけで相互変換を行うよう修正。Cesium/Navara の `Follow QGIS canvas` は QGIS 中心をカメラ位置へ直接置かず、現在 pitch/heading を保ったまま地表注視点からカメラ位置を逆算する。これにより傾斜表示時にブラウザ画面中央が数百km前方へ跳ぶ問題を解消。通常の静的 WebView/Export の `cam:` 解釈(カメラ位置)は変更しない

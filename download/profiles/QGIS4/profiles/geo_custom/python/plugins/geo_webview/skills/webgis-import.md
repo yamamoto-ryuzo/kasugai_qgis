@@ -7,7 +7,7 @@ use_when: ユーザーが既存 WebGIS/.kasc の QGIS への取り込み・変�
 
 - **QGIS を「万能アダプタ」として使う**。Web 側のソースはほぼ GDAL/OGR か QgsRasterLayer/QgsVectorLayer/QgsVectorTileLayer/QgsTiledSceneLayer で読める
 - 取り込み → 確認/調整 → `kasugaiExport` で再送出、が「既存 WebGIS → KASUGAI Canvas」変換の往路。往路の形式変換・スタイル制約は `webgis-convert` スキルに従う
-- `.kasc` が正本の場合は専用ブリッジ(`kascInspect`/`kascImport`)を最優先で使う。個別ソースの拾い上げは `qgis_pyeval` レシピで対応
+- `.kasc` が正本の場合は専用ブリッジ(`kascInspect`/`kascImport`)を最優先で使う。個別ソースの拾い上げは `qgis_pyeval` レシピで対応。人の手操作では geo_webview パネルの **連携** タブにある **KASC Import** グループ(Inspect/Import)が同じ backend を呼ぶ
 
 ## .kasc+canvas_data/ の取り込み(最優先)
 
@@ -31,9 +31,15 @@ qgis_bridge_call plugin_id="geo_webview" method="kascImport"
 
 復元されるもの:
 
-- **レイヤ**: `xyz:`/`base:`→XYZ、`wms:`/`wmts:`→WMS、`geojson:`/`gpkg:`/`geoparquet:`/`flatgeobuf:`/`shp:`/`kml:`→ベクター、`duckdb:`/`csv:`/`tsv:`→delimitedtext(ローカル)、`sql:`/`ogrsql:`→クエリ結果ベクター(SELECT 実行結果を GeoJSON 化して読込)、`mvt:`/`pmtiles:`→ベクタータイル、`3dtiles:`→TiledScene、`geotiff:`/`image:`→ラスタ、`fly_geojson:`→ベクター
-- **表示設定**: `style=`(.qml・リモートは一時DLで適用)・`minScale=`/`maxScale=`(縮尺表示)・`opacity=`・`where=`→subsetString・`attr=`/裸出典→attribution・`bbox=`→マップクリッピング領域・`| off`・タイトルの `/` → グループ(`//`=排他)・`group:` 折りたたみ・`theme:`→マップテーマ(タイトルはNFKC正規化+リーフ名照合)・`bookmark:`→ブックマーク・`cam:`→キャンバス中心/縮尺/回転
-- 応答の `skipped`/`warnings` を必ず確認 — Canvas専用オプション(extrude/time/heat/cluster・3dtiles の tilestyle/tilecolor/tileshow/tilepointsize/sse/edl・ベクターの scaledist/transldist/pixoffdist/splitdir/strot/subregion・wms の infoformat)は未適用として列挙される
+- **レイヤ**: `xyz:`/`base:`→XYZ、`wms:`/`wmts:`→WMS、`geojson:`/`gpkg:`/`geoparquet:`/`flatgeobuf:`/`shp:`/`kml:`→ベクター、`duckdb:`/`csv:`/`tsv:`→delimitedtext(ローカル)、`sql:`/`ogrsql:`→クエリ結果ベクター(SELECT 実行結果を GeoJSON 化して読込)、`mvt:`/`pmtiles:`→ベクタータイル、`3dtiles:`→TiledScene(通常は `cesiumtiles`、末尾 `layer.json`/`provider=quantizedmesh` は `quantizedmesh` + `QgsTiledSceneLayer3DRenderer`)、`geotiff:`/`image:`→ラスタ、`fly_geojson:`→ベクター
+- **表示設定**: `style=`(.qml・リモートは一時DLで適用)・`minScale=`/`maxScale=`(縮尺表示)・`opacity=`・`where=`→subsetString・`attr=`/裸出典→attribution・`bbox=`→マップクリッピング領域・`| off`・タイトルの `/` → グループ(`//`=排他)・`group:` 折りたたみ・`theme:`→マップテーマ(タイトルはNFKC正規化+リーフ名照合)・`bookmark:`→ブックマーク・`cam:`→キャンバス中心/縮尺/回転。`base:` は正規グループ「背景図」へ集約し、サブグループを保ったまま排他選択として復元する
+- **QML**: `loadNamedStyle(..., AllStyleCategories)` で読み戻し、シンボロジだけでなくラベリング・3Dシンボロジ・フォーム/フィールド設定・属性テーブル設定・カスタムプロパティ・地図チップ・時間/標高設定・条件付きスタイルを可能な範囲で復元する。canvas_data/ 内の相対シンボル画像は実在ファイルへ解決する
+- **3Dシーン**: `cam:QGIS3D`→3Dカメラ、`terrain:`→flat/dem/online/mesh/quantizedmesh 地形・標高レイヤ・`layers=` ドレープ対象・垂直誇張/解像度/スカート/テクスチャ/地形誤差、`scene3d:`→背景・スカイボックス・EDL・影・SSAO、`light:`→平行光源、`legendnode:`→凡例ノード順/表示名/凡例タイトル。既存3D View が無く terrain/scene3d/light がある場合は3D Viewを作成する。3D Tiles は既存3D Viewへも登録し、後から開く3D Viewでは renderer3D 経由で描画される
+- **DEMグループ**: Import 既定では Canvas の公開 DEM プリセットを `DEM` グループへ非表示 URL レイヤとして登録する。Re:Earth Terrain 2件は terrain elevation に使える `quantizedmesh`、地理院 5m+10m(DEM5A/B/C・10B)と1m(DEM1A)は地理院独自RGBのため参考用 XYZ ラスタ。`terrain: url=` の quantized-mesh endpoint も必要に応じて登録し、`register_dem=False` で抑止できる QGIS → Canvas エクスポートでも quantized-mesh terrain の source endpoint/複製参照を `terrain: url=` へ保持する
+
+補足: QGIS 4.4 で 2D レイヤーをドレープできるのは terrain surface のみ。`3dtiles:` が quantized-mesh 地形なら `terrain: ... generator=quantizedmesh ... layers=...` でその面へドレープできるが、建物・写真測量モデル等の通常の Cesium 3D Tiles メッシュへの直接ドレープ(CLAMP_TO_3D_TILE 相当)は QGIS API 未対応。`elevation=` 省略時は URL一致・プリセット以外の取込 quantizedmesh・Canvas 既定 Re:Earth Terrain(楕円体高)の順で自動選択する。
+
+- 応答の `skipped`/`warnings` を必ず確認 — Canvas専用オプション(extrude/time/heat/cluster・3dtiles の tilestyle/tilecolor/tileshow/tilepointsize/sse/edl・ベクターの scaledist/transldist/pixoffdist/splitdir/strot/subregion・wms の infoformat)は QGIS 表示属性へは未適用だが、再送出用に `kasugai_opts` カスタムプロパティへ保持される
 
 ## .kasc 以外の Web ソース(qgis_pyeval レシピ)
 
@@ -70,8 +76,11 @@ QgsVectorTileLayer(
     "type=xyz&url={0}&zmin=0&zmax=14".format(quote("https://example.com/{z}/{x}/{y}.mvt", safe="")),
     "MVT")
 
-# 3D Tiles / 点群
-QgsTiledSceneLayer("https://example.com/tileset.json", "建物", "tiledscene")
+# 3D Tiles / 点群(QGIS4 の 3D Tiles プロバイダは cesiumtiles。
+# remote は url=<percent-encoded>、local tileset.json は生パス)
+QgsTiledSceneLayer(
+    "url=" + quote("https://example.com/tileset.json", safe=""),
+    "建物", "cesiumtiles")
 QgsPointCloudLayer("https://example.com/ept.json", "点群", "ept")
 
 QgsProject.instance().addMapLayer(lyr)

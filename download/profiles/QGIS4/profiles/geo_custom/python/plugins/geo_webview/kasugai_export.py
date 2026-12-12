@@ -802,12 +802,13 @@ def set_visible_data_only(on):
 # ---- ベクター→XYZ タイル焼き付け(高速表示モード) ----
 
 def get_xyz_tiles_enabled():
-    """QSettings の kasugai_xyz_tiles(未設定は True)を返す。
+    """QSettings の kasugai_xyz_tiles(未設定は False)を返す。
 
     パネルの「XYZ tiles (faster display)」チェックと共有される既定値。
     True なら大規模レイヤ・複雑スタイルのベクターを QGIS レンダラで
-    XYZ タイルへ焼き付けて ``xyz:`` 行として出す
-    (データ照会用のベクター行は ``| off`` で併記)。
+    XYZ タイルへ焼き付けて ``xyz:`` 行として出す。
+    ビューポート連動クエリでベクター直接表示が高速化されたため
+    既定は OFF(粗いタイルの引き伸ばし表示を避ける)。
     """
     try:
         v = _qsettings().value(SETTINGS_KEY_XYZ_TILES, None)
@@ -816,7 +817,7 @@ def get_xyz_tiles_enabled():
                 '0', 'false', 'off', 'no')
     except Exception:  # nosec B110  # 設計上の許容
         pass
-    return True
+    return False
 
 
 def set_xyz_tiles_enabled(on):
@@ -1730,17 +1731,60 @@ def _is_tiled_scene(layer):
         # (QGIS3=tiled_scene / QGIS4=tiledscene・cesiumtiles・esrii3s)
         try:
             return (layer.providerType() or '') in (
-                'tiled_scene', 'tiledscene', 'cesiumtiles', 'esrii3s')
+                'tiled_scene', 'tiledscene', 'cesiumtiles', 'esrii3s',
+                'quantizedmesh')
         except Exception:  # nosec B110  # 設計上の許容
             return False
 
 
+def _tiledscene_provider(layer):
+    """QgsTiledSceneLayer の provider キー(cesiumtiles/quantizedmesh等)。"""
+    try:
+        return (layer.providerType() or '').lower()
+    except Exception:  # nosec B110  # 非標準レイヤの許容
+        return ''
+
+
+def _tiledscene_index_name(layer, target=''):
+    """tiled scene の索引ファイル名。quantized-mesh は layer.json。"""
+    provider = _tiledscene_provider(layer)
+    target_path = str(target or '').split('?')[0].replace(chr(92), '/')
+    base = os.path.basename(target_path.rstrip('/'))
+    if provider == 'quantizedmesh' or base.lower() == 'layer.json':
+        return 'layer.json'
+    return 'tileset.json'
+
+
+def _quantizedmesh_endpoint_ref(ref):
+    """terrain: url= 用に layer.json 索引を endpoint 形式へ戻す。
+
+    QGIS quantizedmesh provider は layer.json を直接開くが、Canvas/Cesium は
+    endpoint URL を受けて内部で ``<endpoint>/layer.json`` を参照する。
+    そのため往復用の terrain:url からは末尾の layer.json を外す。
+    """
+    value = str(ref or "").strip()
+    if not value:
+        return value
+    suffix = "/layer.json"
+    split = urllib.parse.urlsplit(value)
+    if split.scheme and split.netloc:
+        path = split.path
+        if path.lower().endswith(suffix):
+            path = path[:-len(suffix)]
+        return urllib.parse.urlunsplit(
+            (split.scheme, split.netloc, path, split.query, split.fragment))
+    if value.lower().endswith(suffix):
+        return value[:-len(suffix)]
+    return value
+
+
 def _tiledscene_ref(layer, slug, data_dir, copied, warnings, write=True):
-    """3D Tiles レイヤの参照先を返す。解決できなければ None。
+    """3D Tiles/quantized-mesh レイヤの参照先を返す。解決できなければ None。
 
     - http(s)/vsicurl URL → そのまま参照
-    - ローカルの tileset.json(またはそのディレクトリ) → ディレクトリツリーを
-      canvas_data/<slug>/ へ複製して canvas_data/<slug>/<basename> を返す
+    - ローカルの tileset.json/layer.json(またはそのディレクトリ) →
+      ディレクトリツリーを canvas_data/<slug>/ へ複製して
+      canvas_data/<slug>/<basename> を返す
     write=False(非表示 base: 候補の参照のみ出力)時はリンク参照または
     既存複製の再利用のみ行い、新規複製が必要なら None。
     """
@@ -1752,13 +1796,17 @@ def _tiledscene_ref(layer, slug, data_dir, copied, warnings, write=True):
     if target.startswith('/vsicurl/'):
         target = target[len('/vsicurl/'):]
     if re.match(r'https?://', target):
-        # Cesium tileset.json のみ対応(Esri i3s 等の SceneServer URL は除外)
-        if target.split('?')[0].lower().endswith('.json'):
+        # Cesium tileset.json / quantized-mesh layer.json を対象とする
+        # (Esri i3s 等の SceneServer URL は除外)。quantizedmesh は
+        # provider 明示済みなら layer.json 名を持たない endpoint URL も許容する。
+        if (target.split('?')[0].lower().endswith('.json')
+                or _tiledscene_provider(layer) == 'quantizedmesh'):
             return target
         return None
     path = _local_path(target)
+    index_name = _tiledscene_index_name(layer, target)
     if os.path.isdir(path):
-        base_dir, ts_path = path, os.path.join(path, 'tileset.json')
+        base_dir, ts_path = path, os.path.join(path, index_name)
     else:
         base_dir, ts_path = os.path.dirname(path) or path, path
     if not os.path.isfile(ts_path):
@@ -2038,16 +2086,26 @@ def _scale_vis_opt(layer):
     """
     try:
         if not layer.hasScaleBasedVisibility():
-            return ''
+            raise ValueError
         lo = float(layer.minimumScale() or 0)
         hi = float(layer.maximumScale() or 0)
     except Exception:
-        return ''
+        lo = hi = 0
     out = ''
     if lo > 0:
         out += ' | minScale={0:g}'.format(lo)
     if hi > 0:
         out += ' | maxScale={0:g}'.format(hi)
+    if not out:
+        # タイル焼き付けしたレイヤのベクター行は、タイル zmax 相当の
+        # 縮尺を境界に寄り側(詳細ズーム)だけ表示する(引き側はタイルが
+        # 担う)。レイヤ自体の縮尺設定がある場合はそちらを優先する
+        try:
+            split = _vector_xyz_split.get(layer.id())
+        except Exception:
+            split = None
+        if split:
+            out += ' | minScale={0:g}'.format(split)
     return out
 
 
@@ -2607,7 +2665,7 @@ def _export_vector(layer, path, fields=None, where=None, limit=None,
     else:
         err, msg = QgsVectorFileWriter.writeAsVectorFormatV2(
             src, path, QgsProject.instance().transformContext(), options)
-    if err != QgsVectorFileWriter.NoError:
+    if err != QgsVectorFileWriter.WriterError.NoError:
         raise RuntimeError('{0} export failed: {1} ({2})'.format(
             driver, err, msg))
     return int(src.featureCount())
@@ -2619,6 +2677,32 @@ def _export_qml(layer, path):
     if not ok:
         raise RuntimeError('qml save failed: {0}'.format(msg))
     return path
+
+
+def _export_any_style_opt(layer, slug, data_dir, used_names, copied,
+                          warnings):
+    """任意レイヤ種別の QML を canvas_data へ出力し `` | style=`` を返す。
+
+    ベクター以外(GeoTIFF/ベクタータイル/3D Tiles)も QGIS へ逆取り込みする
+    際の忠実度が QML に依存する。特に 3D Tiles は renderer3D、GeoTIFF は
+    バンド/色調整、ベクタータイルは MVT レンダラを保持する。Canvas 側が
+    未対応の style= を無視しても配布物としては無害。
+    """
+    try:
+        qml_path = os.path.join(data_dir, slug + '.qml')
+        _export_qml(layer, qml_path)
+        _expand_user_funcs_in_qml(qml_path, warnings)
+        try:
+            _export_qml_assets(
+                qml_path, slug, data_dir, used_names, copied, warnings)
+        except Exception as e:
+            warnings.append(
+                '{0}: シンボル画像の複製失敗: {1}'.format(
+                    layer.name(), e))
+        return ' | style=' + _dref(data_dir, slug + '.qml')
+    except Exception as e:
+        warnings.append('{0}: qml {1}'.format(layer.name(), e))
+        return ''
 
 
 # ---------------------------------------------------------------------------
@@ -2748,15 +2832,15 @@ def _expand_user_func_expr(src, expansions, _depth=0):
         nt = n.nodeType()
         kids = []
         try:
-            if nt == QgsExpressionNode.ntUnaryOperator:
+            if nt == QgsExpressionNode.NodeType.ntUnaryOperator:
                 kids = [n.operand()]
-            elif nt == QgsExpressionNode.ntBinaryOperator:
+            elif nt == QgsExpressionNode.NodeType.ntBinaryOperator:
                 kids = [n.opLeft(), n.opRight()]
-            elif nt == QgsExpressionNode.ntInOperator:
+            elif nt == QgsExpressionNode.NodeType.ntInOperator:
                 kids = [n.node()]
                 if n.list() is not None:
                     kids += n.list().list()
-            elif nt == QgsExpressionNode.ntCondition:
+            elif nt == QgsExpressionNode.NodeType.ntCondition:
                 for w in (n.conditions() or []):
                     for nm in ('whenExp', 'conditionExp', 'when'):
                         c = getattr(w, nm, None)
@@ -2775,9 +2859,9 @@ def _expand_user_func_expr(src, expansions, _depth=0):
                                 pass
                             break
                 kids.append(n.elseExp())
-            elif nt == QgsExpressionNode.ntIndexOperator:
+            elif nt == QgsExpressionNode.NodeType.ntIndexOperator:
                 kids = [n.container(), n.index()]
-            elif nt == QgsExpressionNode.ntBetweenOperator:
+            elif nt == QgsExpressionNode.NodeType.ntBetweenOperator:
                 kids = [n.node(), n.lowerBound(), n.higherBound()]
         except Exception:  # nosec B110  # 未知ノード型は子走査を諦めるだけ
             pass
@@ -2786,7 +2870,7 @@ def _expand_user_func_expr(src, expansions, _depth=0):
     repl = []  # (start, end, new_text) src 上の絶対位置
 
     def walk(n):
-        if n.nodeType() == QgsExpressionNode.ntFunction:
+        if n.nodeType() == QgsExpressionNode.NodeType.ntFunction:
             try:
                 name = funcs[n.fnIndex()].name()
             except Exception:  # nosec B110
@@ -2908,6 +2992,7 @@ def _expand_user_funcs_in_qml(qml_path, warnings=None):
 _QML_ASSET_KEYS = {
     'svgmarker': ('name', 'path'),
     'rastermarker': ('imagefile', 'file', 'path'),
+    'animatedmarker': ('imagefile', 'file', 'path'),
     'svgfill': ('svgfile', 'file'),
     'rasterfill': ('imagefile', 'file'),
     'imagefill': ('imagefile', 'file'),
@@ -3304,6 +3389,12 @@ _VECTOR_XYZ_REN_COMPLEX = {
     'mergedfeaturerenderer', 'embeddedsymbol', '25drenderer',
     'invertedpolygonrenderer',
 }
+
+
+# タイル化したレイヤの縮尺振り分け境界(layer id → 縮尺分母)。
+# 焼き付けズーム zmax 相当の縮尺で、引き側(粗い)=タイル・
+# 寄り側(詳細)=ベクターへ表示を自動で引き継ぐために使う
+_vector_xyz_split = {}
 
 
 def _vector_needs_xyz(layer, feat_count):
@@ -3911,14 +4002,21 @@ def _camera_geodetic(x, y, z, dist, pitch, yaw, wgs3, globe):
     return _ecef_to_geodetic(cx, cy, cz)
 
 
-def _cam_3d_line(name, lat, lon, h, pitch, yaw):
+def _cam_3d_line(name, lat, lon, h, pitch, yaw, dist=None, crs_auth=None):
     """cam:QGIS3D 行。h=楕円体高, p=QGIS pitch→Cesium pitch(pitch-90),
     d=視線方位(360-yaw)。QGIS yaw は反時計回り(数学的正方向)のため
-    視線方位は ``-yaw`` になる(updateCamera* の ENU 分解より)。"""
-    return ('cam:QGIS3D {0}|{1:.6f}|{2:.6f}|h={3:.0f}'
+    視線方位は ``-yaw`` になる。逆取り込み用に視線距離 dist と
+    シーンCRS authid も保持する(旧形式には無い)。"""
+    line = ('cam:QGIS3D {0}|{1:.6f}|{2:.6f}|h={3:.0f}'
             '|p={4:.1f}|d={5:.1f}').format(
                 _kasc_escape(name), lat, lon, max(1.0, h),
                 pitch - 90.0, (-yaw) % 360.0)
+    if dist:
+        line += '|dist={0:.3f}'.format(float(dist))
+    if crs_auth:
+        line += '|crs={0}'.format(
+            urllib.parse.quote(str(crs_auth), safe=''))
+    return line
 
 
 def _scene_crs_authid(view):
@@ -4101,7 +4199,8 @@ def _anim3d_fly_line(view, name, wgs3, globe, data_dir, used_names,
                 _kasc_escape(title), slug, speed, step)
 
 
-def _threed_lines(project, warnings, data_dir=None, used_names=None):
+def _threed_lines(project, warnings, data_dir=None, used_names=None,
+                  copied=None):
     """保存済み3Dビュー(<mapViewDocks3D><view>) → cam:/terrain:/scene3d:/light:/fly_geojson: 行一覧。
 
     3D カメラは注視点(xMap,yMap,zMap=シーンCRS, dist=視線距離, pitch,
@@ -4120,6 +4219,30 @@ def _threed_lines(project, warnings, data_dir=None, used_names=None):
     root = _project_xml_root(project)
     if root is None:
         return out
+
+    def _layer_tree_title(layer_id):
+        """プロジェクト内 layer id → 逆取り込み照合用の groups/leaf 名。"""
+        try:
+            layer = project.mapLayer(layer_id)
+            if layer is None:
+                return ''
+            groups = []
+            node = project.layerTreeRoot().findLayer(layer_id)
+            parent = node.parent() if node is not None else None
+            while parent is not None and parent.parent() is not None:
+                try:
+                    groups.insert(0, parent.name())
+                except Exception:  # nosec B110  # QGIS版差異の許容
+                    pass
+                parent = parent.parent()
+            return '/'.join([_kasc_escape(g) for g in groups if g] +
+                            [_kasc_escape(layer.name())])
+        except Exception:  # nosec B110  # 設計上の許容
+            return ''
+
+    def _qval(s):
+        return urllib.parse.quote(str(s or ''), safe='')
+
     try:
         for view in root.iter('view'):
             name = view.get('name') or '3D'
@@ -4141,7 +4264,18 @@ def _threed_lines(project, warnings, data_dir=None, used_names=None):
             try:
                 lat, lon, h = _camera_geodetic(
                     x, y, z, dist, pitch, yaw, wgs3, globe)
-                out.append(_cam_3d_line(name, lat, lon, h, pitch, yaw))
+                crs_auth = _scene_crs_authid(view)
+                if not crs_auth:
+                    try:
+                        pcrs = project.crs()
+                        crs_auth = pcrs.authid() if pcrs.isValid() else None
+                    except Exception:  # nosec B110  # QGIS版差異の許容
+                        crs_auth = None
+                if globe and not crs_auth:
+                    crs_auth = 'EPSG:4978'
+                out.append(_cam_3d_line(
+                    name, lat, lon, h, pitch, yaw, dist=dist,
+                    crs_auth=crs_auth))
             except Exception as e:
                 warnings.append(
                     '3Dビュー {0}: カメラ変換失敗: {1}'.format(name, e))
@@ -4165,8 +4299,62 @@ def _threed_lines(project, warnings, data_dir=None, used_names=None):
                 try:
                     opts = []
                     gen = terr.find('generator')
-                    gtype = (gen.get('type') or '').strip() \
-                        if gen is not None else ''
+                    gtype = ((gen.get('type') or '').strip()
+                             if gen is not None else '')
+                    if gtype:
+                        opts.append('generator={0}'.format(gtype))
+                    # DEM/メッシュ/QuantizedMesh の標高ソース。
+                    # QGIS 4.2+ は terrain 要素属性、旧形式は generator 属性。
+                    elev_id = terr.get('layer') or (
+                        gen.get('layer') if gen is not None else '') or ''
+                    elev_title = _layer_tree_title(elev_id)
+                    if elev_title:
+                        opts.append('elevation={0}'.format(
+                            _qval(elev_title)))
+                    # quantized-mesh terrain の source URL/複製参照も保持する。
+                    # elevation= だけでは、非表示レイヤが layer 行として出力
+                    # されない往復で元 endpoint を復元できない。url= があれば
+                    # import 側が DEM グループへ quantizedmesh レイヤを再登録し、
+                    # Re:Earth の楕円体高/標高プリセットやカスタム endpoint の
+                    # 区別も保てる。copied をレイヤ行出力と共有してローカル
+                    # タイルツリーの二重複製を防ぐ。
+                    if (gtype.lower().replace('-', '').replace('_', '')
+                            == 'quantizedmesh'
+                            and elev_id and data_dir is not None):
+                        try:
+                            elev_layer = project.mapLayer(elev_id)
+                            if (elev_layer is not None
+                                    and _is_tiled_scene(elev_layer)):
+                                slug = (_slugify(
+                                    elev_layer.name() or 'terrain',
+                                    used_names)
+                                    if used_names is not None else 'terrain')
+                                ref = _tiledscene_ref(
+                                    elev_layer, slug, data_dir,
+                                    copied if copied is not None else {},
+                                    warnings)
+                                if ref:
+                                    opts.append('url={0}'.format(
+                                        _kasc_escape(
+                                            _quantizedmesh_endpoint_ref(ref))))
+                        except Exception as e:  # nosec B110  # 設計上の許容
+                            warnings.append(
+                                '3Dビュー {0}: terrain URL 出力失敗: {1}'.format(
+                                    name, e))
+                    # 3Dシーン参加レイヤ一覧。ラスタ/2Dベクターは地形
+                    # テクスチャへドレープされ、3D Tiles/点群等は3Dレンダラで
+                    # 描画される。idはプロジェクト固有なので .kasc では
+                    # レイヤツリーパスを percent-encoding して保持する。
+                    layer_titles = []
+                    layers_el = terr.find('layers')
+                    if layers_el is not None:
+                        for le in layers_el.findall('layer'):
+                            lt = _layer_tree_title(le.get('id') or '')
+                            if lt:
+                                layer_titles.append(_qval(lt))
+                    if layer_titles:
+                        opts.append('layers={0}'.format(
+                            ','.join(layer_titles)))
                     try:
                         ex = float(terr.get('exaggeration') or 1.0)
                     except (TypeError, ValueError):
@@ -4181,8 +4369,15 @@ def _threed_lines(project, warnings, data_dir=None, used_names=None):
                         opts.append('offset={0:g}'.format(off))
                     if terr.get('shading-enabled') == '1':
                         opts.append('shading=on')
-                    if gtype and (gtype != 'dem' or opts):
-                        opts.insert(0, 'generator={0}'.format(gtype))
+                    for attr, key in (('resolution', 'resolution'),
+                                      ('skirt-height', 'skirt'),
+                                      ('texture-size', 'texture'),
+                                      ('max-terrain-error', 'maxterrainerror'),
+                                      ('max-ground-error', 'maxgrounderror')):
+                        val = terr.get(attr) or (
+                            gen.get(attr) if gen is not None else '')
+                        if val not in (None, ''):
+                            opts.append('{0}={1}'.format(key, val))
                     if opts:
                         out.append('terrain: qgis | {0}'.format(
                             ' | '.join(opts)))
@@ -4826,6 +5021,10 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
     copied = {}
     layers_out, tiles_out, skipped, errors, warnings = [], [], [], [], []
     kasc_lines = []
+    # 縮尺振り分けテーブルはエクスポートごとにリセットする
+    # (前回エクスポートでタイル化されたレイヤの名残で minScale が
+    # 付かないようにする)
+    _vector_xyz_split.clear()
     # ベクター出力モード: None は QSettings kasugai_vector_format(既定
     # 'native')を解決。'recommended' は推奨形式スイッチで、推奨形式
     # (flatgeobuf/geoparquet 系)以外のネイティブ参照を FlatGeobuf 変換
@@ -4963,7 +5162,7 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
             # ジオメトリを持たない属性テーブルは Canvas で描画できない
             try:
                 from qgis.core import QgsWkbTypes
-                if layer.wkbType() == QgsWkbTypes.NoGeometry:
+                if layer.wkbType() == QgsWkbTypes.Type.NoGeometry:
                     skipped.append(
                         '{0} (属性テーブル)'.format(layer.name()))
                     continue
@@ -5027,6 +5226,20 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                         title, _kasc_escape(url), vis_flag)
                     line += ' | maxZoom={0} | minZoom={1}'.format(
                         zmax, zmin)
+                    # タイル zmax 相当の縮尺を境界に、引き側(粗い)=タイル・
+                    # 寄り側(詳細)=ベクターへ表示を自動振り分けする。
+                    # xyz 行は境界より寄りでは非表示(maxScale)、
+                    # ベクター行は境界より引きでは非表示(minScale、
+                    # _scale_vis_opt 経由)。レイヤ自体に縮尺設定がある
+                    # 場合はそちらを優先し振り分けしない
+                    split_denom = None
+                    try:
+                        if not layer.hasScaleBasedVisibility():
+                            split_denom = 156543.03392 / ((2 ** zmax) * 0.00028)
+                    except Exception:  # nosec B110  # 設計上の許容
+                        split_denom = None
+                    if split_denom:
+                        line += ' | maxScale={0:g}'.format(split_denom)
                     op = _maplayer_opacity(layer)
                     if op is not None:
                         line += ' | opacity={0}'.format(op)
@@ -5039,6 +5252,11 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                             _kasc_escape(attr))
                     line += site_opt
                     kasc_lines.append(line)
+                    if split_denom:
+                        # ベクター行への minScale 付与はこの後の行出力で
+                        # _scale_vis_opt が参照する(xyz 行には載せないよう
+                        # 行確定後に登録)
+                        _vector_xyz_split[layer.id()] = split_denom
                     # 単体確認用の最小 Leaflet ページをタイルツリー直下へ
                     try:
                         _bb = [float(v) for v in str(bb or '').split(',')]
@@ -5052,8 +5270,11 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                         'name': layer.name(), 'url': url,
                         'type': 'xyz', 'baked': just_baked,
                         'tiles': n_tiles})
-                    # データ行は照会用に off で引き続き出力
-                    vis_flag = 'off'
+                    # 縮尺振り分けが無い場合のみ、データ行は照会用に
+                    # off で引き続き出力(振り分け時は縮尺で自動切替の
+                    # ためレイヤの表示状態を引き継ぐ)
+                    if not split_denom:
+                        vis_flag = 'off'
                 else:
                     warnings.append(
                         '{0}: XYZ焼き付け失敗のためベクター出力へ'.format(
@@ -5209,9 +5430,12 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
         else:
             vt_src = _vectortile_source(layer)
             if vt_src:
+                slug = _slugify(layer.name() or 'vectortile', used_names)
                 line = '{0}: {1} | {2} | {3}'.format(
                     vt_src['kind'], title, _kasc_escape(vt_src['url']),
                     vis_flag)
+                line += _export_any_style_opt(
+                    layer, slug, data_dir, used_names, copied, warnings)
                 if vt_src['zmin'] is not None:
                     line += ' | minzoom={0}'.format(vt_src['zmin'])
                 if vt_src['zmax'] is not None:
@@ -5233,6 +5457,12 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                 if ref:
                     line = '3dtiles: {0} | {1} | {2}'.format(
                         title, _kasc_escape(ref), vis_flag)
+                    if _tiledscene_provider(layer) == 'quantizedmesh':
+                        # layer.json 以外のパス/複製後でも QGIS import 側が
+                        # quantizedmesh provider を選べるよう明示する。
+                        line += ' | provider=quantizedmesh'
+                    line += _export_any_style_opt(
+                        layer, slug, data_dir, used_names, copied, warnings)
                     line += _scale_vis_opt(layer)
                     attr = _attribution(layer)
                     if attr:
@@ -5429,6 +5659,9 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                     elif ref:
                         line = 'geotiff: {0} | {1} | {2}'.format(
                             title, _kasc_escape(ref), vis_flag)
+                        line += _export_any_style_opt(
+                            layer, slug, data_dir, used_names, copied,
+                            warnings)
                         bands = _raster_bands_opt(layer)
                         if bands:
                             line += ' | bands={0}'.format(bands)
@@ -5546,7 +5779,7 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
     # + アニメーション → fly_geojson: 行(#60)
     try:
         header.extend(_threed_lines(project, warnings, data_dir,
-                                    used_names))
+                                    used_names, copied))
     except Exception as e:
         warnings.append('3Dビュー出力失敗: {0}'.format(e))
 

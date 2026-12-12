@@ -16,6 +16,7 @@
   import 可能
 """
 
+import json
 import os
 import re
 import tempfile
@@ -113,6 +114,10 @@ def _parse_cam(parts):
             cam["pitch"] = val
         elif key == "d":
             cam["heading"] = val
+        elif key == "dist":
+            cam["dist"] = val
+        elif key == "crs":
+            cam["crs"] = urllib.parse.unquote(kv.group(2))
     return cam
 
 
@@ -128,7 +133,7 @@ def parse_kasc(text):
 
     戻り値: ``{layers, bases, cams, bookmarks, themes, groups,
     title, background, info, legends, live, terrain, scene3d, lights,
-    default_styles, unsupported}``。
+    default_styles, legendnodes, plugins, unsupported}``。
 
     - ``layers``/``bases`` は出現順(order)を保持
     - レイヤ行は ``{type,title,url,visible,opts,attr,line}``
@@ -138,7 +143,8 @@ def parse_kasc(text):
            "themes": [], "groups": [], "title": None,
            "background": None, "info": None, "legends": [],
            "live": None, "terrain": None, "scene3d": None,
-           "lights": [], "default_styles": {}, "unsupported": []}
+           "lights": [], "default_styles": {}, "legendnodes": [],
+           "plugins": [], "unsupported": []}
     order = 0
     for raw in str(text or "").splitlines():
         line = raw.strip()
@@ -223,6 +229,22 @@ def parse_kasc(text):
             else:
                 doc["lights"].append(item)
             continue
+        if ltype == "legendnode":
+            item = {"title": parts[0] if parts else "", "opts": {},
+                    "line": line}
+            for kv in parts[1:]:
+                m = _KV_RE.match(kv)
+                if m:
+                    item["opts"][m.group(1).lower()] = m.group(2)
+            doc["legendnodes"].append(item)
+            continue
+        if ltype == "plugin":
+            item = _classify_parts(
+                parts[1:], {"type": ltype,
+                            "title": parts[0] if parts else "",
+                            "url": "", "line": line})
+            doc["plugins"].append(item)
+            continue
         if ltype in ("default_style", "defaultstyle"):
             if parts:
                 spec = {"kind": parts[0], "values": {}}
@@ -301,6 +323,53 @@ def _ogr_source(ref):
     if _is_remote(ref):
         return "/vsicurl/" + ref
     return ref
+
+
+def _tiledscene_provider(ref, opts=None):
+    """3D Tiles 行の QGIS provider キーを推定する。
+
+    Cesium 3D Tiles は ``cesiumtiles``、quantized-mesh 地形タイルは
+    ``quantizedmesh``。QGIS では両方 ``QgsTiledSceneLayer`` だが provider は
+    別で、layer.json を cesiumtiles へ渡しても invalid になる(QGIS 4.4実機)。
+    明示指定は ``provider=quantizedmesh`` / ``format=quantizedmesh``、
+    指定がなければ末尾 ``layer.json`` を quantized-mesh とみなす。
+    """
+    o = opts or {}
+    explicit = str(o.get("provider") or o.get("format") or "").lower()
+    if explicit in ("quantizedmesh", "quantized-mesh", "qm"):
+        return "quantizedmesh"
+    if explicit in ("cesiumtiles", "cesium", "3dtiles"):
+        return "cesiumtiles"
+    path = urllib.parse.unquote(str(ref or "")).split("?", 1)[0]
+    if path.rstrip("/").lower().endswith("layer.json"):
+        return "quantizedmesh"
+    return "cesiumtiles"
+
+
+def _tiledscene_source_uri(ref, provider="cesiumtiles"):
+    """3D Tiles参照を QGIS tiled-scene provider 用URIへ変換する。
+
+    QGIS の cesiumtiles/quantizedmesh プロバイダは、ローカル索引ファイルは
+    生パス、http(s) は QgsDataSourceUri 形式の ``url=<percent-encoded>`` を
+    期待する。生の http(s) URL や ``tiledscene`` プロバイダキーでは
+    初期化されない(QGIS 4.4 で確認)。ローカルディレクトリ指定は
+    cesiumtiles なら ``tileset.json``、quantizedmesh なら ``layer.json``
+    へ解決する。
+    """
+    r = str(ref or "").strip()
+    if not r:
+        return ""
+    if r.lower().startswith("ion://"):
+        return r
+    if _is_remote(r):
+        return "url=" + urllib.parse.quote(r, safe="")
+    if os.path.isdir(r):
+        index_name = ("layer.json" if provider == "quantizedmesh"
+                      else "tileset.json")
+        tileset = os.path.join(r, index_name)
+        if os.path.isfile(tileset):
+            return tileset
+    return r
 
 
 def inspect_kasc(source, timeout=15):
@@ -694,7 +763,21 @@ def _build_raster(item, base, warnings):
             uri += "&zmax={0}".format(int(_f(o["maxzoom"]) or 0))
         return QgsVectorTileLayer(uri, leaf), uri
     if t == "3dtiles":
-        return QgsTiledSceneLayer(ref, leaf, "tiledscene"), ref
+        provider = _tiledscene_provider(ref, o)
+        uri = _tiledscene_source_uri(ref, provider)
+        lyr = QgsTiledSceneLayer(uri, leaf, provider)
+        # QgsTiledSceneLayer は生成直後 renderer3D が無く、3D View へ
+        # 追加しても描画されない。GUI 追加と同じく専用 3D レンダラを
+        # 付けておく(qgis._3d が無い環境では 2D  footprint のみ)。
+        # quantizedmesh も同じ renderer で表示でき、terrain settings の
+        # elevation layer へ指定すれば地形面として使える。
+        try:
+            import qgis._3d as q3d
+            lyr.setRenderer3D(q3d.QgsTiledSceneLayer3DRenderer())
+        except Exception as e:  # nosec B110  # 3D未搭載QGISを許容
+            warnings.append(
+                "{0}: 3D View レンダラ設定失敗 {1}".format(leaf, e))
+        return lyr, uri
     if t in ("geotiff", "tiff", "cog"):
         src = ("/vsicurl/" + ref) if _is_remote(ref) else ref
         return QgsRasterLayer(src, leaf, "gdal"), src
@@ -721,6 +804,46 @@ def _build_raster(item, base, warnings):
     return None, "{0} は未対応のタイル/ラスタタイプ".format(t)
 
 
+def _prepare_qml_for_load(qml_path, tmp_files):
+    """canvas_data 相対のシンボル画像参照を絶対パスへ補正した一時QMLを返す。
+
+    geo_webview のエクスポートは .qml と同じ canvas_data/ へ SVG/画像を
+    複製し、参照をファイル名だけの相対値へ書き換える。QGIS はこの相対値を
+    プロジェクト基準で解決することがあり、逆取り込み時にシンボル画像が
+    外れることがある。実在する相対ファイルだけを .qml 所在基準の絶対パスへ
+    置き換えた一時コピーを返し、変更対象が無ければ元パスを返す。
+    """
+    try:
+        with open(qml_path, "r", encoding="utf-8") as f:
+            xml = f.read()
+    except (OSError, UnicodeError):
+        return qml_path
+    qml_dir = os.path.dirname(os.path.abspath(qml_path))
+    pat = re.compile(
+        r'(value=")([^"<>:|?*]+?\.(?:svg|png|jpe?g|gif|bmp|webp|ttf|otf))(")',
+        re.IGNORECASE)
+
+    def repl(m):
+        val = m.group(2)
+        if (re.match(r"^(?:https?|data|file):", val, re.I)
+                or os.path.isabs(val)):
+            return m.group(0)
+        cand = os.path.normpath(os.path.join(qml_dir, val))
+        if not os.path.isfile(cand):
+            return m.group(0)
+        return m.group(1) + cand.replace(os.sep, "/") + m.group(3)
+
+    fixed = pat.sub(repl, xml)
+    if fixed == xml:
+        return qml_path
+    fd, tmp = tempfile.mkstemp(suffix=".qml")
+    os.close(fd)
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(fixed)
+    tmp_files.append(tmp)
+    return tmp
+
+
 def _apply_common(layer, item, base, warnings, tmp_files):
     """style=/minScale=/maxScale=/opacity=/where=/attr をレイヤへ適用。"""
     o = item["opts"]
@@ -731,6 +854,18 @@ def _apply_common(layer, item, base, warnings, tmp_files):
             layer.setAttribution(attr)
         except Exception:  # nosec B110  # 設計上の許容
             pass
+    # Canvas 連携メタ(site/order/list)は QGIS 本体の表示属性ではないが、
+    # kasugai_export がレイヤ customProperty から再送出できるよう保持する。
+    # これにより .kasc → QGIS → .kasc で custom-layer タブ構成も往復する。
+    try:
+        if o.get("site") is not None:
+            layer.setCustomProperty("kasugai_site", o.get("site"))
+        if o.get("order") is not None:
+            layer.setCustomProperty("kasugai_order", o.get("order"))
+        if str(o.get("list") or "").lower() == "off":
+            layer.setCustomProperty("kasugai_list", "off")
+    except Exception:  # nosec B110  # 設計上の許容
+        pass
     if o.get("where"):
         try:
             layer.setSubsetString(o["where"])
@@ -761,7 +896,18 @@ def _apply_common(layer, item, base, warnings, tmp_files):
             else:
                 local = path
             if local and os.path.isfile(local):
-                res = layer.loadNamedStyle(local)
+                local = _prepare_qml_for_load(local, tmp_files)
+                try:
+                    from qgis.core import QgsMapLayer
+                    cats = getattr(
+                        getattr(QgsMapLayer, "StyleCategory", QgsMapLayer),
+                        "AllStyleCategories", None)
+                    res = (layer.loadNamedStyle(local, cats)
+                           if cats is not None
+                           else layer.loadNamedStyle(local))
+                except TypeError:
+                    # QGIS3 の旧シグネチャとの互換
+                    res = layer.loadNamedStyle(local)
                 # 戻り値は版で (str,bool)/(bool,str) が揺れるため
                 # bool要素を成否・str要素をメッセージとして取り出す
                 ok = next(
@@ -786,6 +932,20 @@ def _apply_common(layer, item, base, warnings, tmp_files):
                 r"^(auto|on|true|view|viewport|off|none|false|static|manual)$",
                 str(o["bbox"]).strip(), re.I)):
         _apply_bbox_clip(layer, o["bbox"], leaf, warnings)
+    # Canvas専用オプションは QGIS 描画属性へ直接対応が無いが、
+    # kasugai_opts へ保持すると再エクスポート時にそのまま復元できる。
+    _canvas_only_keys = (
+        "extrude", "z", "time", "time_end", "time_span",
+        "heat", "cluster", "tilestyle", "tilecolor", "tileshow",
+        "tilepointsize", "sse", "edl", "scaledist", "transldist",
+        "pixoffdist", "splitdir", "strot", "subregion", "infoformat")
+    try:
+        keep = ["{0}={1}".format(k, o[k]) for k in _canvas_only_keys
+                if o.get(k) is not None]
+        if keep:
+            layer.setCustomProperty("kasugai_opts", " ".join(keep))
+    except Exception:  # nosec B110  # 設計上の許容
+        pass
     # Canvas専用オプション(3D立上げ・時間・heat/cluster・
     # Cesium描画オプション等)は QGIS に直接対応が無い → 未適用として報告のみ
     for k in ("extrude", "z", "time", "time_end", "time_span",
@@ -865,7 +1025,7 @@ def _fetch_to_temp(url, tmp_files):
 
 def _is_group_node(node):
     from qgis.core import QgsLayerTreeNode
-    return node.nodeType() == QgsLayerTreeNode.NodeGroup
+    return node.nodeType() == QgsLayerTreeNode.NodeType.NodeGroup
 
 
 def _find_group(root, path_parts):
@@ -884,6 +1044,133 @@ def _find_group(root, path_parts):
 
 
 _TAG = "kasc_source"
+
+# QGIS 側で base: 候補をまとめる正規グループ名。
+# kasugai_export.BASEMAP_GROUP_NAMES の内蔵名と揃え、再送出で
+# ベースマップ候補として認識される名前を使う。
+_BASEMAP_GROUP_NAME = "背景図"
+
+# KASC → QGIS 取り込み時に常設する terrain ソースグループ。
+# Canvas の地形設定にある公開 DEM プリセットを、QGIS でも terrain elevation
+# として選択できるよう URL レイヤとして登録する。地理院標高タイルは
+# quantized-mesh/Terrain-RGB ではなく地理院独自RGBのため、QGIS では
+# 参考用 XYZ ラスタとして登録する(terrain elevation には自動使用しない)。
+_DEM_GROUP_NAME = "DEM"
+_DEM_PRESET_REEARTH_ELLIPSOID = (
+    "https://terrain.reearth.land/cesium-mesh/ellipsoid")
+_DEM_PRESET_REEARTH_ELEVATION = (
+    "https://terrain.reearth.land/cesium-mesh/elevation")
+_DEM_PRESET_SPECS = [
+    {"key": "reearth-ellipsoid",
+     "title": "Re:Earth Terrain (楕円体高／WGS84, level 14)",
+     "url": _DEM_PRESET_REEARTH_ELLIPSOID,
+     "kind": "quantizedmesh", "terrain": True},
+    {"key": "reearth",
+     "title": "Re:Earth Terrain (標高／平均海面基準, level 14)",
+     "url": _DEM_PRESET_REEARTH_ELEVATION,
+     "kind": "quantizedmesh", "terrain": True},
+    {"key": "gsi5m-dem5a", "preset": "gsi5m",
+     "group": "地理院 5m+10mメッシュ (DEM5系+10B／標高TP基準)",
+     "title": "DEM5A",
+     "url": "https://cyberjapandata.gsi.go.jp/xyz/dem5a_png/{z}/{x}/{y}.png",
+     "kind": "xyz", "terrain": False},
+    {"key": "gsi5m-dem5b", "preset": "gsi5m",
+     "group": "地理院 5m+10mメッシュ (DEM5系+10B／標高TP基準)",
+     "title": "DEM5B",
+     "url": "https://cyberjapandata.gsi.go.jp/xyz/dem5b_png/{z}/{x}/{y}.png",
+     "kind": "xyz", "terrain": False},
+    {"key": "gsi5m-dem5c", "preset": "gsi5m",
+     "group": "地理院 5m+10mメッシュ (DEM5系+10B／標高TP基準)",
+     "title": "DEM5C",
+     "url": "https://cyberjapandata.gsi.go.jp/xyz/dem5c_png/{z}/{x}/{y}.png",
+     "kind": "xyz", "terrain": False},
+    {"key": "gsi5m-dem10b", "preset": "gsi5m",
+     "group": "地理院 5m+10mメッシュ (DEM5系+10B／標高TP基準)",
+     "title": "DEM10B",
+     "url": "https://cyberjapandata.gsi.go.jp/xyz/dem_png/{z}/{x}/{y}.png",
+     "kind": "xyz", "terrain": False},
+    {"key": "gsi1m", "preset": "gsi1m",
+     "title": "地理院 1mメッシュ (DEM1A／航空レーザー／標高TP基準)",
+     "url": "https://cyberjapandata.gsi.go.jp/xyz/dem1a_png/{z}/{x}/{y}.png",
+     "kind": "xyz", "terrain": False},
+]
+
+
+def _normalized_url_key(url):
+    """地形/タイルURLの重複判定用正規化(percent-decode+末尾slash除去)。
+
+    quantized-mesh では Canvas 側がディレクトリ endpoint、QGIS 側が
+    ``layer.json`` index を指すことがあるため、末尾 ``layer.json`` は
+    同一ソースとして canonicalize する。
+    """
+    value = urllib.parse.unquote(str(url or "")).strip()
+    value = value.split("#", 1)[0].rstrip("/")
+    split = urllib.parse.urlsplit(value)
+    if split.scheme and split.netloc:
+        path = split.path.rstrip("/")
+        if path.lower().endswith("/layer.json"):
+            path = path[:-len("/layer.json")]
+        return urllib.parse.urlunsplit(
+            (split.scheme, split.netloc, path, split.query, "")).lower()
+    if value.lower().endswith("/layer.json"):
+        value = value[:-len("/layer.json")]
+    return value.lower()
+
+
+def _quantizedmesh_index_ref(url):
+    """quantized-mesh endpointを QGIS が開く layer.json 参照へ補正する。"""
+    value = str(url or "").strip().rstrip("/")
+    if not value:
+        return ""
+    split = urllib.parse.urlsplit(value)
+    path = split.path or value
+    lower_path = path.lower()
+    if lower_path.endswith("/layer.json") or lower_path == "layer.json":
+        return value
+    if "{z}" in value.lower():
+        return value
+    if split.scheme and split.netloc:
+        return urllib.parse.urlunsplit(
+            (split.scheme, split.netloc, path + "/layer.json",
+             split.query, split.fragment))
+    return value + "/layer.json"
+
+
+def _terrain_generator_name(opts):
+    """terrain opts から generator 名を決める。
+
+    Canvas では ``terrain: url=`` が地形 ON を意味する。generator 未指定で
+    url だけある行を flat へ倒さず quantizedmesh として扱う。
+    """
+    generator = str((opts or {}).get("generator") or "").strip().lower()
+    if generator:
+        return generator
+    return "quantizedmesh" if (opts or {}).get("url") else "flat"
+
+
+def _set_mutually_exclusive(node):
+    """レイヤツリーグループを排他選択へ設定(失敗は無視)。"""
+    try:
+        node.setIsMutuallyExclusive(True)
+    except Exception:  # nosec B110  # QGIS版差異の許容
+        pass
+
+
+def _ensure_basemap_group(root, subgroups=None, tag=None):
+    """base: 候補用の「背景図」グループを find-or-create する。
+
+    Canvas のベースマップ選択は排他なので、ルートの「背景図」だけでなく
+    タイトル由来の配下サブグループも mutually exclusive にする。
+    これにより `base: 系列/名称` のようなグループ化タイトルを保ちながら、
+    どの階層の候補同士でも同時に1枚だけが選ばれる状態を再現する。
+    戻り値は base レイヤを入れる末端グループ。
+    """
+    node = _ensure_group(root, [_BASEMAP_GROUP_NAME], tag=tag)
+    _set_mutually_exclusive(node)
+    for name in subgroups or []:
+        node = _ensure_group(node, [name], tag=tag)
+        _set_mutually_exclusive(node)
+    return node
 
 
 def _ensure_group(root, path_parts, exclusive_names=None, tag=None):
@@ -917,7 +1204,126 @@ def _ensure_group(root, path_parts, exclusive_names=None, tag=None):
     return node
 
 
-def _remove_previous(proj, root, key):
+def _stop_map_rendering(iface, warnings=None):
+    if iface is None:
+        return 0
+    try:
+        canvases = list(iface.mapCanvases())
+    except Exception:
+        try:
+            canvases = [iface.mapCanvas()]
+        except Exception:  # nosec B110  # iface無し環境を許容
+            canvases = []
+    stopped = 0
+    for canvas in canvases:
+        if canvas is None:
+            continue
+        try:
+            drawing = (bool(canvas.isDrawing())
+                       if hasattr(canvas, "isDrawing") else True)
+            if drawing and hasattr(canvas, "stopRendering"):
+                canvas.stopRendering()
+                stopped += 1
+        except Exception as e:
+            if warnings is not None:
+                warnings.append("地図描画停止に失敗: {0}".format(e))
+    return stopped
+
+
+def _remove_layers_from_3d_references(proj, iface, layers, warnings=None):
+    """削除予定レイヤを live な 3D 設定から先に外す。
+
+    Qgs3DMapSettings はレイヤ参照を独立して保持する。プロジェクトから
+    削除した後に setLayers()/再描画へ進むと、破棄済み QObject への参照
+    解体中に access violation になるため、削除前に参照を解消する。
+    """
+    doomed_ids = set()
+    for layer in layers or []:
+        try:
+            doomed_ids.add(layer.id())
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+    if not doomed_ids:
+        return 0
+    settings = []
+
+    def _add_settings(ms):
+        if ms is not None and all(ms is not x for x in settings):
+            settings.append(ms)
+
+    if iface is not None:
+        try:
+            canvases = iface.mapCanvases3D() if hasattr(
+                iface, "mapCanvases3D") else []
+            for canvas in canvases:
+                try:
+                    _add_settings(canvas.mapSettings())
+                except Exception:  # nosec B110  # 個別view差異の許容
+                    pass
+        except Exception:  # nosec B110  # 3D未搭載/UI状態差異の許容
+            pass
+    try:
+        import qgis._3d as q3d
+        manager = (proj.layoutManager()
+                   if hasattr(proj, "layoutManager") else None)
+        layouts = manager.layouts() if manager is not None else []
+        for layout in layouts:
+            try:
+                items = list(layout.items())
+            except Exception:  # nosec B112  # 破損layoutを許容
+                continue
+            for item in items:
+                try:
+                    if isinstance(item, q3d.QgsLayoutItem3DMap):
+                        _add_settings(item.mapSettings())
+                except Exception:  # nosec B110  # 非3D/破損itemを許容
+                    pass
+    except Exception:  # nosec B110  # 3D未搭載QGISを許容
+        pass
+
+    changed = 0
+    for ms in settings:
+        try:
+            current = list(ms.layers() or [])
+            keep = []
+            for layer in current:
+                try:
+                    if layer is not None and layer.id() in doomed_ids:
+                        continue
+                except Exception:  # nosec B112  # 参照破損は除去側へ
+                    continue
+                keep.append(layer)
+            if len(keep) != len(current):
+                ms.setLayers(keep)
+                changed += 1
+        except Exception as e:
+            if warnings is not None:
+                warnings.append("3Dレイヤ参照の事前解除失敗: {0}".format(e))
+        try:
+            ts = (ms.terrainSettings()
+                  if hasattr(ms, "terrainSettings") else None)
+            terrain_layer = (ts.layer() if ts is not None
+                             and hasattr(ts, "layer") else None)
+            if (terrain_layer is not None
+                    and terrain_layer.id() in doomed_ids):
+                replacement = None
+                try:
+                    import qgis._3d as q3d
+                    replacement = _terrain_settings_object(q3d, "flat")
+                except Exception:  # nosec B110  # 3D未搭載QGISを許容
+                    pass
+                if replacement is not None:
+                    ms.setTerrainSettings(replacement)
+                else:
+                    ts.setLayer(None)
+                changed += 1
+        except Exception as e:
+            if warnings is not None:
+                warnings.append("3D terrain参照の事前解除失敗: {0}".format(e))
+    return changed
+
+
+def _remove_previous(proj, root, key, iface=None, warnings=None):
     """前回同ソースで取り込んだレイヤ/空グループを除去する。
 
     レイヤ側は QgsMapLayer.customProperty(_TAG)、グループ側は
@@ -926,11 +1332,33 @@ def _remove_previous(proj, root, key):
     戻り値は除去したレイヤ数。
     """
     removed = 0
+    doomed = []
     for lid, lyr in list(proj.mapLayers().items()):
         try:
             if lyr.customProperty(_TAG) == key:
-                proj.removeMapLayer(lid)
-                removed += 1
+                doomed.append((lid, lyr))
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+    if doomed:
+        _remove_layers_from_3d_references(
+            proj, iface, [lyr for _lid, lyr in doomed], warnings)
+        # identify ツールや属性/スタイル系ドックが削除済みの現行レイヤを
+        # 参照し続けないよう、現行レイヤが削除対象なら残るレイヤへ先に移す。
+        try:
+            doomed_ids = {lid for lid, _lyr in doomed}
+            active = iface.activeLayer() if iface is not None else None
+            if active is not None and active.id() in doomed_ids:
+                replacement = next(
+                    (lyr for lid, lyr in proj.mapLayers().items()
+                     if lid not in doomed_ids), None)
+                if replacement is not None:
+                    iface.setActiveLayer(replacement)
+        except Exception:  # nosec B110  # 現行レイヤ未対応UIの許容
+            pass
+    for lid, _lyr in doomed:
+        try:
+            proj.removeMapLayer(lid)
+            removed += 1
         except Exception:  # nosec B110  # 設計上の許容
             pass
     # 取込由来の空グループを下から順に掃除(親が先に空になるため
@@ -950,9 +1378,123 @@ def _remove_previous(proj, root, key):
     return removed
 
 
+def _register_canvas_dem_layers(proj, root, tag, doc, base,
+                                warnings, report, imported):
+    """Canvas DEM プリセットを ``DEM`` グループへ URL レイヤ登録する。
+
+    Re:Earth Terrain は QGIS quantizedmesh provider の terrain elevation
+    として使える。地理院標高タイル PNG は地理院独自RGBエンコードで、
+    QGIS 標準の Terrain-RGB 変換では復号できないため、ここではソースを
+    失わないよう参考用 XYZ ラスタとして登録する。全レイヤは既定で非表示。
+    terrain: url= の quantized-mesh 直接指定はプリセットに無い場合だけ
+    追加登録し、terrain 標高レイヤの自動解決へ使えるようにする。
+    """
+    dem_root = _ensure_group(root, [_DEM_GROUP_NAME], tag=tag)
+    registered = []
+    url_keys = set()
+
+    def _insert_spec(spec, custom=False):
+        key = _normalized_url_key(spec.get("url"))
+        if key and key in url_keys:
+            return None
+        source_url = spec.get("url") or ""
+        if spec.get("kind") == "quantizedmesh":
+            source_url = _quantizedmesh_index_ref(source_url)
+        item = {"type": ("3dtiles" if spec.get("kind") == "quantizedmesh"
+                         else "xyz"),
+                "title": spec.get("title") or "terrain",
+                "url": source_url,
+                "visible": False,
+                "opts": dict(spec.get("opts") or {}),
+                "attr": spec.get("attr") or "",
+                "line": spec.get("line") or ""}
+        if item["type"] == "3dtiles":
+            item["opts"].setdefault("provider", "quantizedmesh")
+        try:
+            layer, desc = _build_raster(item, base, warnings)
+        except Exception as e:
+            layer, desc = None, str(e)
+        if layer is None or not layer.isValid():
+            warnings.append("DEM登録失敗 {0}: {1}".format(
+                item["title"], desc))
+            return None
+        layer.setCustomProperty(_TAG, tag)
+        layer.setCustomProperty("kasc_dem_preset",
+                                spec.get("preset") or spec.get("key") or "")
+        layer.setCustomProperty("kasc_dem_url", spec.get("url") or "")
+        layer.setCustomProperty("kasc_dem_terrain",
+                                "1" if spec.get("terrain") else "0")
+        if custom:
+            layer.setCustomProperty("kasc_dem_custom", "1")
+        proj.addMapLayer(layer, False)
+        parent = dem_root
+        if spec.get("group"):
+            parent = _ensure_group(dem_root, [spec["group"]], tag=tag)
+        parent.addLayer(layer)
+        try:
+            node = parent.findLayer(layer.id())
+            if node is not None:
+                node.setItemVisibilityChecked(False)
+        except Exception:  # nosec B110  # レイヤツリー版差異の許容
+            pass
+        title_path = "/".join(
+            [_DEM_GROUP_NAME] +
+            ([spec["group"]] if spec.get("group") else []) +
+            [spec.get("title") or layer.name()])
+        imported.append((title_path, layer, False))
+        report["added"].append(
+            {"title": title_path, "type": item["type"],
+             "layer_id": layer.id()})
+        if key:
+            url_keys.add(key)
+        registered.append((spec, layer))
+        return layer
+
+    for spec in _DEM_PRESET_SPECS:
+        _insert_spec(spec)
+
+    terrain = doc.get("terrain") or {}
+    opts = terrain.get("opts") or {}
+    terrain_url = str(opts.get("url") or "").strip()
+    if terrain_url:
+        resolved = resolve_ref(terrain_url, base)
+        key = _normalized_url_key(resolved)
+        if key and key not in url_keys:
+            is_xyz = ("{z}" in resolved.lower() or
+                      bool(opts.get("encoding")))
+            custom_spec = {
+                "key": "custom-terrain",
+                "preset": "custom",
+                "title": terrain.get("title") or "terrain",
+                "url": resolved,
+                "kind": "xyz" if is_xyz else "quantizedmesh",
+                "terrain": not is_xyz,
+                "line": terrain.get("line") or ""}
+            if is_xyz and "{z}" not in resolved.lower():
+                warnings.append(
+                    "terrain: url= は TileJSON/単一URLのため "
+                    "DEMグループへXYZ登録できません: {0}".format(
+                        terrain_url))
+            else:
+                _insert_spec(custom_spec, custom=True)
+
+    report["dem"] = {
+        "group": _DEM_GROUP_NAME,
+        "registered": len(registered),
+        "terrain_capable": sum(
+            1 for spec, _layer in registered if spec.get("terrain")),
+        "reference_only": sum(
+            1 for spec, _layer in registered if not spec.get("terrain")),
+        "note": ("地理院標高タイルPNGは地理院独自RGBのため、"
+                 "QGISでは参考用XYZレイヤです"),
+    }
+    return [layer for _spec, layer in registered]
+
+
 def import_kasc(source, iface=None, add_to_project=True,
                 only_visible=False, apply_camera=True,
-                group_prefix=None, replace=False, timeout=15):
+                group_prefix=None, replace=False, timeout=15,
+                register_dem=True):
     """.kasc を QGIS プロジェクトへ再構成する(GUIスレッド前提)。
 
     source: .kasc のローカルパス or http(s) URL
@@ -962,6 +1504,8 @@ def import_kasc(source, iface=None, add_to_project=True,
     group_prefix: 指定時は全レイヤをその名前のルートグループ配下へ
     replace: True で同じ source で前回取り込んだレイヤ(とそれ用に
         作られた空グループ)を除去してから取り込む(=冪等な再取込)
+    register_dem: True で Canvas の公開 DEM プリセットを ``DEM``
+        グループへ URL レイヤとして登録する(既定ON。全て非表示)
 
     戻り値: {ok, added[{title,type,layer_id}], skipped[{title,reason}],
     warnings[], groups[], themes[], cam{applied}, bases, replaced,
@@ -979,12 +1523,16 @@ def import_kasc(source, iface=None, add_to_project=True,
               "cam": None, "bases": 0, "replaced": 0}
     warnings = report["warnings"]
     tmp_files = []
+    imported = []  # [(kasc title, QgsMapLayer, visible)]
 
     proj = QgsProject.instance()
     skey = _source_key(source)
+    if add_to_project:
+        _stop_map_rendering(iface, warnings)
     if replace and add_to_project:
         report["replaced"] = _remove_previous(
-            proj, proj.layerTreeRoot(), skey)
+            proj, proj.layerTreeRoot(), skey, iface=iface,
+            warnings=warnings)
     root = proj.layerTreeRoot()
     if group_prefix:
         root = _ensure_group(
@@ -1043,17 +1591,25 @@ def import_kasc(source, iface=None, add_to_project=True,
                 gnode = (_ensure_group(root, gpath, excl, tag=skey)
                          if gpath else root)
                 _insert(gnode, layer, item["visible"])
+            imported.append((item["title"], layer, bool(item["visible"])))
             report["added"].append(
                 {"title": item["title"], "type": t,
                  "layer_id": layer.id()})
 
-        # base: 行は最下段(先勝ちの1枚目が既定ベースマップ)
+        # base: 行は「背景図」グループへ集約し、排他選択として再構成する。
+        # Canvas の仕様では最初の表示候補が既定ベースマップなので、
+        # 入力に複数の表示候補があっても先頭以外は非表示へ倒す。
         base_inserted = 0
+        base_visible_claimed = False
         for item in doc["bases"]:
             if item.get("mode") in ("transparent", "none"):
                 continue
             if only_visible and not item["visible"]:
                 continue
+            # 読み込めた最初の表示候補を既定ベースマップにする。
+            # 先頭候補が開けなかった場合は次の表示候補へフォールバックする。
+            effective_visible = (bool(item["visible"])
+                                 and not base_visible_claimed)
             try:
                 layer, desc = _build_raster(
                     dict(item, type="xyz"), base, warnings)
@@ -1065,22 +1621,35 @@ def import_kasc(source, iface=None, add_to_project=True,
                      "reason": "base を開けない"})
                 continue
             _apply_common(layer, item, base, warnings, tmp_files)
+            if effective_visible:
+                base_visible_claimed = True
             if add_to_project:
                 layer.setCustomProperty(_TAG, skey)
                 proj.addMapLayer(layer, False)
                 gpath = _title_groups(item["title"])
-                gnode = (_ensure_group(root, gpath, tag=skey) if gpath
-                         else root)
+                gnode = _ensure_basemap_group(root, gpath, tag=skey)
                 # base はグループ末尾(=下側)へ
                 gnode.addLayer(layer)
-                if not item["visible"]:
+                if not effective_visible:
                     try:
                         gnode.findLayer(layer.id()) \
                             .setItemVisibilityChecked(False)
                     except Exception:  # nosec B110  # 設計上の許容
                         pass
+            imported.append((item["title"], layer, bool(effective_visible)))
             base_inserted += 1
         report["bases"] = base_inserted
+
+        # Canvas の地形設定にある公開 DEM プリセットを URL レイヤとして
+        # DEM グループへ登録する。terrain: url= の直接指定もここで拾い、
+        # quantized-mesh terrain elevation の自動解決へ使えるようにする。
+        if add_to_project and register_dem:
+            try:
+                _register_canvas_dem_layers(
+                    proj, root, skey, doc, base, warnings, report,
+                    imported)
+            except Exception as e:
+                warnings.append("DEMグループ登録失敗: {0}".format(e))
 
         # group: 行の折りたたみ状態を反映
         for g in doc["groups"]:
@@ -1102,6 +1671,23 @@ def import_kasc(source, iface=None, add_to_project=True,
                 _apply_themes(doc, proj, root, warnings, report)
             except Exception as e:
                 warnings.append("theme 復元失敗: {0}".format(e))
+
+        # legendnode: 行 → 凡例ノード順/ユーザー表示名/凡例上の
+        # レイヤ名をレイヤツリーノードへ復元
+        if doc.get("legendnodes"):
+            try:
+                _apply_legendnodes(doc, root, warnings, report)
+            except Exception as e:
+                warnings.append("legendnode 復元失敗: {0}".format(e))
+
+        # 3Dシーン設定(terrain/scene3d/light)と、既存3D Viewの
+        # layers 一覧(ドレープ対象)を復元。terrain 行が無くても、
+        # 取り込んだ表示レイヤは開いている3D Viewへ追加する。
+        try:
+            _apply_3d_scene(doc, proj, iface, imported, warnings, report,
+                            base=base)
+        except Exception as e:
+            warnings.append("3Dシーン復元失敗: {0}".format(e))
 
         # bookmark: → bookmarks.xml をインポート(対応APIがある場合)
         for b in doc["bookmarks"]:
@@ -1157,6 +1743,8 @@ def import_kasc(source, iface=None, add_to_project=True,
         elif cam:
             report["cam"] = {"applied": False,
                              "reason": "apply_camera=False"}
+        _store_kasc_metadata(doc, proj, report)
+
         for it in doc["unsupported"]:
             report["skipped"].append(
                 {"title": it.get("title") or it["type"],
@@ -1168,6 +1756,753 @@ def import_kasc(source, iface=None, add_to_project=True,
             except OSError:  # nosec B110  # 設計上の許容
                 pass
     return report
+
+
+def _store_kasc_metadata(doc, proj, report):
+    """QGIS属性へ直接対応しない .kasc メタ情報をプロジェクトへ保持する。
+
+    plugin:/live:/info:/legend:/default_style:/background: 等は Canvas 側の
+    UI・配布メタであり QGIS のレイヤ属性ではない。破棄すると再エクスポートや
+    外部連携で情報が失われるため、JSON としてプロジェクト customProperty
+    ``kasc/meta`` へ保存する。terrain/scene3d/light は適用済みでも参照用に
+    併せて保持する。
+    """
+    keys = ("background", "info", "legends", "live", "terrain",
+            "scene3d", "lights", "default_styles", "plugins")
+    meta = {k: doc.get(k) for k in keys if doc.get(k)}
+    if doc.get("unsupported"):
+        meta["unsupported"] = [
+            {"type": it.get("type"), "line": it.get("line"),
+             "reason": it.get("reason")}
+            for it in doc.get("unsupported") or []]
+    if not meta:
+        return
+    try:
+        payload = json.dumps(meta, ensure_ascii=False,
+                             separators=(",", ":"))
+        if hasattr(proj, "writeEntry"):
+            proj.writeEntry("kasc", "meta", payload)
+        else:
+            proj.setCustomProperty("kasc/meta", payload)
+        report["metadata"] = sorted(meta.keys())
+    except Exception as e:
+        report.setdefault("warnings", []).append(
+            "kasc メタ情報保存失敗: {0}".format(e))
+
+
+def _layer_title_matches(item_title, layer, proj):
+    """取込タイトルまたはプロジェクト内レイヤ名の照合(葉名フォールバック)。"""
+    leaf = _title_leaf(item_title)
+    try:
+        return layer.name() in (leaf, item_title)
+    except Exception:  # nosec B110  # QGIS版差異の許容
+        return False
+
+
+def _find_imported_or_project_layer(title, imported, proj):
+    """percent-decoding済みタイトルから取込/既存プロジェクトレイヤを探す。"""
+    for it_title, layer, _vis in imported:
+        if it_title == title or _layer_title_matches(title, layer, proj):
+            return layer
+    leaf = _title_leaf(title)
+    try:
+        found = proj.mapLayersByName(leaf) or proj.mapLayersByName(title)
+        if found:
+            return found[0]
+    except Exception:  # nosec B110  # QGIS版差異の許容
+        pass
+    return None
+
+
+def _decode_3d_list(value):
+    """terrain layers= の percent-encoding + カンマ区切りを復号する。"""
+    return [urllib.parse.unquote(part.strip())
+            for part in str(value or "").split(",") if part.strip()]
+
+
+def _valid_3d_canvas(canvas):
+    """再利用できる live な3D canvas かを返す。
+
+    close/delete 途中の canvas が mapCanvases3D() に残っていると、
+    mapSettings() 取得や setLayers() が native crash になり得る。
+    Python の例外だけでなく SIP 上の削除済み参照もここで除外する。
+    """
+    if canvas is None:
+        return False
+    try:
+        from qgis.PyQt import sip
+        if sip.isdeleted(canvas):
+            return False
+    except Exception:  # nosec B110  # sip未提供/非QGISオブジェクトの許容
+        pass
+    try:
+        return canvas.mapSettings() is not None
+    except Exception:  # nosec B110  # 破棄済み/未初期化canvasの除外
+        return False
+
+
+def _first_3d_canvas(iface, create=False, name="3D"):
+    """既存の最初の有効な3D View、または必要時に新規作成した3D Viewを返す。"""
+    if iface is None:
+        return None
+    try:
+        canvases = iface.mapCanvases3D() if hasattr(
+            iface, "mapCanvases3D") else []
+        for canvas in canvases:
+            if _valid_3d_canvas(canvas):
+                return canvas
+        if create and hasattr(iface, "createNewMapCanvas3D"):
+            return iface.createNewMapCanvas3D(name or "3D")
+    except Exception:  # nosec B110  # 3D未搭載/UI状態差異の許容
+        pass
+    return None
+
+
+def _terrain_settings_object(q3d, gtype):
+    """generator= 値から QGIS 4.2+ terrain settings を生成する。"""
+    key = str(gtype or "flat").lower().replace("-", "").replace("_", "")
+    clsname = {
+        "flat": "QgsFlatTerrainSettings",
+        "dem": "QgsDemTerrainSettings",
+        "online": "QgsOnlineDemTerrainSettings",
+        "mesh": "QgsMeshTerrainSettings",
+        "quantizedmesh": "QgsQuantizedMeshTerrainSettings",
+    }.get(key, "QgsFlatTerrainSettings")
+    cls = getattr(q3d, clsname, None)
+    if cls is None:
+        return None
+    try:
+        return cls.create()
+    except Exception:  # nosec B110  # 生成関数が無い版差異の許容
+        try:
+            return cls()
+        except Exception:  # nosec B110
+            return None
+
+
+def _layer_dem_url(layer):
+    """レイヤが保持する DEM/terrain ソースURLを取り出す。"""
+    try:
+        saved = layer.customProperty("kasc_dem_url")
+        if saved:
+            return str(saved)
+    except Exception:  # nosec B110  # customProperty未対応を許容
+        pass
+    try:
+        src = str(layer.source() or "")
+    except Exception:  # nosec B110  # source無しレイヤを許容
+        return ""
+    if src.startswith("url="):
+        return urllib.parse.unquote(src[4:])
+    return src
+
+
+def _find_quantizedmesh_by_url(url, imported, proj):
+    """quantizedmesh レイヤをソースURL一致で探す。"""
+    wanted = _normalized_url_key(url)
+    if not wanted:
+        return None
+    candidates = []
+    for _title, layer, _visible in imported:
+        candidates.append(layer)
+    try:
+        candidates.extend(proj.mapLayers().values())
+    except Exception:  # nosec B110  # QGIS状態差異の許容
+        pass
+    for layer in candidates:
+        try:
+            if ((layer.providerType() or "").lower() == "quantizedmesh"
+                    and _normalized_url_key(_layer_dem_url(layer)) == wanted):
+                return layer
+        except Exception:  # nosec B110  # provider無しレイヤの許容
+            pass
+    return None
+
+
+def _is_dem_preset_layer(layer):
+    try:
+        return bool(layer.customProperty("kasc_dem_preset"))
+    except Exception:  # nosec B110  # customProperty未対応を許容
+        return False
+
+
+def _apply_terrain_to_settings(ms, terrain, imported, proj, warnings,
+                               base=""):
+    """terrain: 行を Qgs3DMapSettings へ適用する(DEM/quantized-mesh/ドレープ含む)。"""
+    opts = (terrain or {}).get("opts") or {}
+    gtype = _terrain_generator_name(opts)
+    gkey = gtype.replace("-", "").replace("_", "")
+    ts = _terrain_settings_object(__import__("qgis._3d")._3d, gtype)
+    if ts is None:
+        warnings.append("terrain: generator={0} はこのQGISで未対応".format(
+            gtype))
+        return False
+
+    if gkey in ("dem", "mesh", "quantizedmesh"):
+        elev_title = urllib.parse.unquote(str(opts.get("elevation") or ""))
+        elev_layer = (_find_imported_or_project_layer(
+            elev_title, imported, proj) if elev_title else None)
+        if elev_layer is None and gkey == "quantizedmesh":
+            terrain_url = str(opts.get("url") or "").strip()
+            if terrain_url:
+                resolved_url = resolve_ref(terrain_url, base)
+                elev_layer = _find_quantizedmesh_by_url(
+                    resolved_url, imported, proj)
+                if elev_layer is None:
+                    warnings.append(
+                        "terrain: url= に一致する quantizedmesh "
+                        "レイヤが見つからない: {0}".format(terrain_url))
+            elif not elev_title:
+                # DEM プリセットを常設すると quantizedmesh レイヤは複数ある。
+                # まずプリセット以外(= .kasc の 3dtiles/custom terrain)の
+                # 1枚を優先し、無ければ Canvas 既定の Re:Earth 楕円体高を選ぶ。
+                qm_layers = []
+                qm_user_layers = []
+                for _title, layer, _visible in imported:
+                    try:
+                        if ((layer.providerType() or "").lower()
+                                != "quantizedmesh"):
+                            continue
+                        qm_layers.append(layer)
+                        if not _is_dem_preset_layer(layer):
+                            qm_user_layers.append(layer)
+                    except Exception:  # nosec B110  # provider無しレイヤの許容
+                        pass
+                if len(qm_user_layers) == 1:
+                    elev_layer = qm_user_layers[0]
+                elif not qm_user_layers and qm_layers:
+                    elev_layer = _find_quantizedmesh_by_url(
+                        _DEM_PRESET_REEARTH_ELLIPSOID, imported, proj)
+        if elev_layer is not None:
+            try:
+                provider = (elev_layer.providerType() or "").lower()
+                if gkey == "quantizedmesh" and provider != "quantizedmesh":
+                    warnings.append(
+                        "terrain: generator=quantizedmesh には quantizedmesh "
+                        "レイヤが必要です: {0}".format(
+                            elev_title or elev_layer.name()))
+                    elev_layer = None
+                elif not elev_layer.isValid():
+                    warnings.append(
+                        "terrain: 標高レイヤが無効です: {0}".format(
+                            elev_title or elev_layer.name()))
+                    elev_layer = None
+                else:
+                    ts.setLayer(elev_layer)
+            except Exception as e:
+                warnings.append(
+                    "terrain: 標高レイヤ設定失敗 {0}: {1}".format(
+                        elev_title, e))
+                elev_layer = None
+        elif gkey == "dem":
+            warnings.append(
+                "terrain: DEMレイヤが見つからない: {0}".format(
+                    elev_title or "(未指定)"))
+        elif gkey == "mesh":
+            warnings.append(
+                "terrain: meshレイヤが見つからない: {0}".format(
+                    elev_title or "(未指定)"))
+        elif gkey == "quantizedmesh":
+            warnings.append(
+                "terrain: quantizedmesh標高レイヤを解決できません: {0}".format(
+                    elev_title or opts.get("url") or "(未指定)"))
+        if elev_layer is None:
+            # QGIS 4.4 の QgsQuantizedMeshTerrainGenerator は layer 未設定の
+            # terrain settings を適用すると native crash し得る。警告だけを
+            # 残し、空の terrain generator で既存 terrain を絶対に置換しない。
+            warnings.append(
+                "terrain: 標高レイヤ未解決のため terrain 設定は適用しません")
+            return False
+
+    def _num(key):
+        try:
+            return float(opts.get(key))
+        except (TypeError, ValueError):
+            return None
+
+    for key, method in (("resolution", "setResolution"),
+                        ("skirt", "setSkirtHeight"),
+                        ("texture", "setMapTileResolution"),
+                        ("maxterrainerror", "setMaximumScreenError"),
+                        ("maxgrounderror", "setMaximumGroundError")):
+        val = _num(key)
+        if val is not None and hasattr(ts, method):
+            try:
+                getattr(ts, method)(int(val) if key in (
+                    "resolution", "texture") else val)
+            except Exception:  # nosec B110  # 一部terrain型では無効
+                pass
+    if (gkey == "quantizedmesh" and _num("maxterrainerror") is None
+            and hasattr(ts, "setMaximumScreenError")):
+        # quantized-mesh は細かすぎる既定誤差だと短期間に大量タイルを要求し、
+        # QGIS 4.4 では terrain 生成スレッドの native crash につながりやすい。
+        # 明示指定が無い場合だけ粗めの安全側既定値を使う。
+        try:
+            ts.setMaximumScreenError(50.0)
+        except Exception:  # nosec B110  # QGIS版差異の許容
+            pass
+    scale = _num("exaggeration")
+    if scale is not None:
+        ts.setVerticalScale(scale)
+    offset = _num("offset")
+    if offset is not None:
+        ts.setElevationOffset(offset)
+    try:
+        current = (ms.terrainSettings()
+                   if hasattr(ms, "terrainSettings") else None)
+        if (current is not None and hasattr(current, "equals")
+                and current.equals(ts)):
+            return True
+    except Exception:  # nosec B110  # 比較不能な場合は通常適用へ進む
+        pass
+    ms.setTerrainSettings(ts)
+    try:
+        ms.setTerrainShadingEnabled(
+            str(opts.get("shading") or "").lower() in ("on", "true", "1"))
+    except Exception:  # nosec B110  # QGIS版差異の許容
+        pass
+    return True
+
+
+def _apply_scene_effects_xml(ms, opts, warnings, proj=None):
+    """shadow/SSAO を Qgs3DMapSettings の XML 往復で適用する。
+
+    QGIS 4.4 の Python binding には shadow/ambient-occlusion settings の
+    公開 setter が無い。一方 Qgs3DMapSettings.writeXml/readXml は公開
+    されており、`<shadow-rendering>` / `<screen-space-ambient-occlusion>`
+    を含む完全な設定を往復できる。ここでは現在設定を一旦 XML 化し、
+    scene3d: 行の2属性だけを書き換えて readXml へ戻す(実機確認済み)。
+    """
+    wanted = {}
+    for key, tag, attr in (
+            ("shadows", "shadow-rendering", "shadow-rendering-enabled"),
+            ("ao", "screen-space-ambient-occlusion", "enabled")):
+        if opts.get(key) is not None:
+            wanted[(tag, attr)] = (
+                "1" if str(opts.get(key)).lower() in ("on", "true", "1")
+                else "0")
+    if not wanted:
+        return False
+    try:
+        from qgis.core import QgsReadWriteContext
+        from qgis.PyQt.QtXml import QDomDocument
+        ctx = QgsReadWriteContext()
+        doc = QDomDocument("qgis3d")
+        el = ms.writeXml(doc, ctx)
+        if el is None or el.isNull():
+            warnings.append("scene3d: 設定XML取得失敗")
+            return False
+        changed = False
+        for (tag, attr), value in wanted.items():
+            child = el.firstChildElement(tag)
+            if child.isNull():
+                child = doc.createElement(tag)
+                el.appendChild(child)
+            if child.attribute(attr) != value:
+                child.setAttribute(attr, value)
+                changed = True
+            if tag == "shadow-rendering" and value == "1":
+                # .kasc は光源UUIDを保持しない。XML 内の light-source が
+                # 旧/既定UUIDのままだと影が有効でも光源解決に失敗するため、
+                # 復元済みの先頭 directional-light へ張り替える。
+                lights_el = el.firstChildElement("lights")
+                light_el = (lights_el.firstChildElement("directional-light")
+                            if not lights_el.isNull() else None)
+                if light_el is not None and not light_el.isNull():
+                    light_id = light_el.attribute("id")
+                    cur_src = child.attribute("light-source")
+                    if light_id and cur_src != light_id:
+                        child.setAttribute("light-source", light_id)
+                        changed = True
+        if changed:
+            ms.readXml(el, ctx)
+            # readXml はレイヤ参照を id の弱参照として読み直すため、
+            # このままでは DEM terrain layer やドレープ layers が
+            # 未解決(None/空)になる。プロジェクトへ即時解決させる。
+            if proj is not None and hasattr(ms, "resolveReferences"):
+                ms.resolveReferences(proj)
+        return changed
+    except Exception as e:
+        warnings.append("scene3d: shadow/SSAO 復元失敗: {0}".format(e))
+        return False
+
+
+def _apply_lights_to_settings(ms, lights, warnings):
+    """light: 行群(az/el/intensity/color)を平行光源へ復元する。"""
+    import math
+    import qgis._3d as q3d
+    from qgis.core import QgsVector3D
+    from qgis.PyQt.QtGui import QColor
+    out = []
+    for item in lights or []:
+        opts = item.get("opts") or {}
+        try:
+            az = math.radians(float(opts.get("az") or 315.0))
+            el = math.radians(float(opts.get("el") or 40.0))
+            horiz = math.cos(el)
+            # export 側は x=東, y=上, z=南(-zが北) の光源方向ベクトルから
+            # az=atan2(x,-z), el=asin(y) で出力している
+            vec = QgsVector3D(
+                horiz * math.sin(az), math.sin(el),
+                -horiz * math.cos(az))
+            light = q3d.QgsDirectionalLightSettings()
+            light.setDirection(vec)
+            if opts.get("intensity") is not None:
+                light.setIntensity(float(opts.get("intensity")))
+            if opts.get("color"):
+                light.setColor(QColor(str(opts.get("color"))))
+            out.append(light)
+        except Exception as e:
+            warnings.append("light: 復元失敗: {0}".format(e))
+    if out:
+        ms.setLightSources(out)
+    return len(out)
+
+
+_WGS84_A = 6378137.0
+_WGS84_E2 = (1.0 / 298.257223563) * (2.0 - 1.0 / 298.257223563)
+
+
+def _geodetic_to_ecef(lat_deg, lon_deg, h):
+    """WGS84 測地座標 → ECEF(m)。"""
+    import math
+    lat, lon = math.radians(lat_deg), math.radians(lon_deg)
+    n = _WGS84_A / math.sqrt(1.0 - _WGS84_E2 * math.sin(lat) ** 2)
+    return ((n + h) * math.cos(lat) * math.cos(lon),
+            (n + h) * math.cos(lat) * math.sin(lon),
+            (n * (1.0 - _WGS84_E2) + h) * math.sin(lat))
+
+
+def _ecef_to_geodetic_import(x, y, z):
+    """ECEF(m) → (lat_deg, lon_deg, h)。export 側と同じ閉形式+反復。"""
+    import math
+    p = math.hypot(x, y)
+    if p < 1e-9:
+        return (math.copysign(90.0, z), 0.0,
+                abs(z) - _WGS84_A * math.sqrt(1.0 - _WGS84_E2))
+    lon = math.atan2(y, x)
+    lat = math.atan2(z, p * (1.0 - _WGS84_E2))
+    for _ in range(5):
+        n = _WGS84_A / math.sqrt(1.0 - _WGS84_E2 * math.sin(lat) ** 2)
+        lat = math.atan2(z + _WGS84_E2 * n * math.sin(lat), p)
+    n = _WGS84_A / math.sqrt(1.0 - _WGS84_E2 * math.sin(lat) ** 2)
+    return math.degrees(lat), math.degrees(lon), p / math.cos(lat) - n
+
+
+def _camera_center_from_export(cam, ms, proj):
+    """cam:QGIS3D のカメラ位置/姿勢/dist から注視点(シーンCRS)を逆算する。"""
+    import math
+    from qgis.core import (QgsCoordinateReferenceSystem,
+                           QgsCoordinateTransform, QgsPointXY)
+    lat, lon, h = cam.get("latitude"), cam.get("longitude"), cam.get("height")
+    dist = cam.get("dist")
+    if lat is None or lon is None or h is None or not dist:
+        return None
+    pitch = float(cam.get("pitch") or 0.0) + 90.0
+    yaw = (-float(cam.get("heading") or 0.0)) % 360.0
+    pr, yr = math.radians(pitch), math.radians(yaw)
+    ground = dist * math.sin(pr)
+    off_e = ground * math.sin(yr)
+    off_n = -ground * math.cos(yr)
+    off_u = dist * math.cos(pr)
+    crs_auth = str(cam.get("crs") or "").upper()
+    globe = crs_auth == "EPSG:4978"
+    if globe:
+        cx, cy, cz = _geodetic_to_ecef(lat, lon, h)
+        # ENU 基底は注視点緯度経度に依存する。最初はカメラ位置で近似し、
+        # 得られた注視点の測地座標で基底を更新する固定点反復を行う。
+        blat, blon = lat, lon
+        center = None
+        for _ in range(4):
+            clat, clon = math.radians(blat), math.radians(blon)
+            up = (math.cos(clat) * math.cos(clon),
+                  math.cos(clat) * math.sin(clon), math.sin(clat))
+            east = (-math.sin(clon), math.cos(clon), 0.0)
+            north = (-math.sin(clat) * math.cos(clon),
+                     -math.sin(clat) * math.sin(clon), math.cos(clat))
+            center = (
+                cx - off_e * east[0] - off_n * north[0] - off_u * up[0],
+                cy - off_e * east[1] - off_n * north[1] - off_u * up[1],
+                cz - off_e * east[2] - off_n * north[2] - off_u * up[2])
+            blat, blon, _bh = _ecef_to_geodetic_import(*center)
+        return center, pitch, yaw, dist
+
+    crs = None
+    if crs_auth:
+        crs = QgsCoordinateReferenceSystem(crs_auth)
+        if not crs.isValid():
+            crs = None
+    if crs is None:
+        crs = ms.crs() if ms.crs().isValid() else proj.crs()
+    tr = QgsCoordinateTransform(
+        QgsCoordinateReferenceSystem("EPSG:4326"), crs, proj)
+    pt = tr.transform(QgsPointXY(lon, lat))
+    return (pt.x() - off_e, pt.y() - off_n, h - off_u), pitch, yaw, dist
+
+
+def _apply_3d_camera(canvas, ms, cam, proj, warnings):
+    """cam:QGIS3D 行を既存/新規3D Viewのカメラ姿勢へ復元する。"""
+    if not cam.get("dist"):
+        warnings.append(
+            "cam:QGIS3D は旧形式(distなし)のため正確な3Dカメラ復元不可")
+        return False
+    try:
+        import qgis._3d as q3d
+        from qgis.core import QgsVector3D
+        solved = _camera_center_from_export(cam, ms, proj)
+        if solved is None:
+            return False
+        center, pitch, yaw, dist = solved
+        world = ms.mapToWorldCoordinates(QgsVector3D(*center))
+        pose = q3d.QgsCameraPose()
+        pose.setCenterPoint(world)
+        pose.setDistanceFromCenterPoint(float(dist))
+        pose.setPitchAngle(float(pitch))
+        pose.setHeadingAngle(float(yaw))
+        canvas.cameraController().setCameraPose(pose)
+        return True
+    except Exception as e:
+        warnings.append("cam:QGIS3D 復元失敗: {0}".format(e))
+        return False
+
+
+def _apply_3d_scene_to_canvas(canvas, ms, doc, proj, imported, warnings,
+                              base=""):
+    """1つの 3D canvas へ terrain/scene3d/light/camera/layers を適用する。"""
+    applied = {"layers": 0, "terrain": False, "lights": 0,
+               "scene": False, "camera": False}
+    terrain = doc.get("terrain") or {}
+    terrain_opts = terrain.get("opts") or {}
+    scene = doc.get("scene3d") or {}
+    scene_opts = scene.get("opts") or {}
+
+    # globe=on の CRS 変更は terrain 生成より先に行う。
+    # terrain 適用後に CRS を変えると generator が作り直され、
+    # QGIS 4.4 の quantized-mesh 再ロード経路で crash リスクが増える。
+    try:
+        from qgis.core import QgsCoordinateReferenceSystem
+        if str(scene_opts.get("globe") or "").lower() in ("on", "true", "1"):
+            cur_auth = ""
+            try:
+                cur_auth = ms.crs().authid()
+            except Exception:  # nosec B110  # crs未取得の許容
+                pass
+            if cur_auth != "EPSG:4978":
+                ms.setCrs(QgsCoordinateReferenceSystem("EPSG:4978"))
+    except Exception as e:
+        warnings.append("scene3d globe CRS 設定失敗: {0}".format(e))
+
+    # layers= 指定時はその一覧を正確に復元。無指定時は既存3D Viewへ
+    # 取り込んだ表示レイヤをマージする(少なくとも3dtilesが3Dへ出る)。
+    try:
+        if terrain_opts.get("layers"):
+            wanted = []
+            for title in _decode_3d_list(terrain_opts.get("layers")):
+                layer = _find_imported_or_project_layer(
+                    title, imported, proj)
+                if layer is not None and layer not in wanted:
+                    wanted.append(layer)
+                elif layer is None:
+                    warnings.append(
+                        "terrain layers: レイヤが見つからない: {0}".format(
+                            title))
+            ms.setLayers(wanted)
+            applied["layers"] = len(wanted)
+        else:
+            current = list(ms.layers() or [])
+            merged = list(current)
+            for _title, layer, visible in imported:
+                if visible and layer not in merged:
+                    merged.append(layer)
+            if len(merged) != len(current):
+                ms.setLayers(merged)
+            applied["layers"] = len(merged)
+    except Exception as e:
+        warnings.append("3D layers/ドレープ設定失敗: {0}".format(e))
+
+    if terrain:
+        try:
+            applied["terrain"] = _apply_terrain_to_settings(
+                ms, terrain, imported, proj, warnings, base=base)
+        except Exception as e:
+            warnings.append("terrain 復元失敗: {0}".format(e))
+
+    # shadow/SSAO の XML 往復では現在の <lights> も一緒に保存される。
+    # そのため光源は scene3d 適用より先に復元し、shadow-rendering の
+    # light-source が復元済み光源IDへ張り替えられるようにする。
+    if doc.get("lights"):
+        try:
+            applied["lights"] = _apply_lights_to_settings(
+                ms, doc.get("lights"), warnings)
+        except Exception as e:
+            warnings.append("light 復元失敗: {0}".format(e))
+
+    if scene:
+        try:
+            from qgis.PyQt.QtGui import QColor
+            if scene_opts.get("background"):
+                ms.setBackgroundColor(
+                    QColor(str(scene_opts.get("background"))))
+            if scene_opts.get("skybox") is not None and hasattr(
+                    ms, "setIsSkyboxEnabled"):
+                ms.setIsSkyboxEnabled(
+                    str(scene_opts.get("skybox")).lower()
+                    in ("on", "true", "1"))
+            if scene_opts.get("edl") is not None:
+                ms.setEyeDomeLightingEnabled(
+                    str(scene_opts.get("edl")).lower() in ("on", "true", "1"))
+            # shadow/SSAO は公開 setter が無いが、Qgs3DMapSettings の
+            # XML 往復で属性だけを書き換えて復元できる(QGIS 4.4実機確認)。
+            _apply_scene_effects_xml(ms, scene_opts, warnings, proj)
+            applied["scene"] = True
+        except Exception as e:
+            warnings.append("scene3d 復元失敗: {0}".format(e))
+
+    cam3d = next(
+        (c for c in doc.get("cams") or []
+         if str(c.get("name") or "").startswith("QGIS3D")), None)
+    if cam3d:
+        applied["camera"] = _apply_3d_camera(
+            canvas, ms, cam3d, proj, warnings)
+    return applied
+
+
+def _apply_3d_scene(doc, proj, iface, imported, warnings, report, base=""):
+    """terrain:/scene3d:/light: と 3D View の layers(ドレープ)を復元する。
+
+    QGIS 3D View のレイヤ一覧は2Dレイヤツリーと独立している。そのため
+    QgsTiledSceneLayer3DRenderer を付けただけでは、既に開いている3D Viewへ
+    レイヤが登録されず描画されない。ここで取込レイヤを各ビューの
+    ``Qgs3DMapSettings.layers`` へマージし、terrain ``layers=`` があれば
+    その一覧を正確に再構成する。ラスタ/2Dベクターは地形テクスチャとして
+    ドレープされ、3D Tiles/点群は各々の3Dレンダラで描画される。
+
+    terrain 設定は 3D View ごとに独立しているため、開いている全ビューへ
+    適用する。どのビューを見ても同じ地形になることが期待されるためである。
+    """
+    has_meta = bool(doc.get("terrain") or doc.get("scene3d")
+                    or doc.get("lights"))
+    if not imported and not has_meta:
+        return
+    canvases = []
+    try:
+        if iface is not None and hasattr(iface, "mapCanvases3D"):
+            canvases = [c for c in iface.mapCanvases3D()
+                        if _valid_3d_canvas(c)]
+    except Exception:  # nosec B110  # 3D未搭載/UI状態差異の許容
+        canvases = []
+    canvas_created = False
+    if not canvases and has_meta:
+        canvas = _first_3d_canvas(
+            iface, create=True,
+            name=((doc.get("scene3d") or {}).get("title") or "3D"))
+        if canvas is not None and _valid_3d_canvas(canvas):
+            canvases = [canvas]
+            canvas_created = True
+    if not canvases:
+        if has_meta:
+            warnings.append(
+                "3Dシーン設定あり: 3D Viewを開けないため未適用")
+        return
+
+    aggregate = {"layers": 0, "terrain": False, "lights": 0,
+                 "scene": False, "camera": False,
+                 "canvas_created": canvas_created,
+                 "canvas_count": len(canvases)}
+    for canvas in canvases:
+        try:
+            ms = canvas.mapSettings()
+        except Exception as e:
+            warnings.append("3D View設定取得失敗: {0}".format(e))
+            continue
+        if ms is None:
+            warnings.append("3D View設定取得失敗: mapSettings=None")
+            continue
+        try:
+            per = _apply_3d_scene_to_canvas(
+                canvas, ms, doc, proj, imported, warnings, base=base)
+        except Exception as e:
+            warnings.append("3Dシーン復元失敗(1ビュー): {0}".format(e))
+            continue
+        aggregate["layers"] = max(aggregate["layers"], per["layers"])
+        aggregate["terrain"] = aggregate["terrain"] or per["terrain"]
+        aggregate["lights"] = max(aggregate["lights"], per["lights"])
+        aggregate["scene"] = aggregate["scene"] or per["scene"]
+        aggregate["camera"] = aggregate["camera"] or per["camera"]
+    report["scene3d"] = aggregate
+
+
+def _find_layer_node_by_title(root, title):
+    """``.kasc`` の groups/leaf タイトルから QgsLayerTreeLayer を探す。"""
+    groups = _title_groups(title)
+    leaf = _title_leaf(title)
+    parent = _find_group(root, groups) if groups else root
+    if parent is not None:
+        for ch in parent.children():
+            if _is_group_node(ch):
+                continue
+            try:
+                if ch.name() == leaf or (
+                        ch.layer() is not None
+                        and ch.layer().name() == leaf):
+                    return ch
+            except Exception:  # nosec B110  # QGIS版差異の許容
+                pass
+    # グループ解釈に失敗した場合のフォールバック(同名は先勝ち)
+    stack = [root]
+    while stack:
+        node = stack.pop(0)
+        for ch in node.children():
+            if _is_group_node(ch):
+                stack.append(ch)
+                continue
+            try:
+                if ch.name() == leaf or (
+                        ch.layer() is not None
+                        and ch.layer().name() == leaf):
+                    return ch
+            except Exception:  # nosec B110  # QGIS版差異の許容
+                pass
+    return None
+
+
+def _apply_legendnodes(doc, root, warnings, report):
+    """legendnode: 行を凡例カスタマイズとして復元する。
+
+    形式は kasugai_export._legend_node_line と対応:
+    ``legendnode: title | order=1,0 | label0=表示名 | title=凡例名``。
+    """
+    from qgis.core import QgsMapLayerLegendUtils
+    applied = 0
+    for item in doc.get("legendnodes") or []:
+        node = _find_layer_node_by_title(root, item.get("title") or "")
+        if node is None:
+            warnings.append(
+                "legendnode: レイヤが見つからない: {0}".format(
+                    item.get("title") or ""))
+            continue
+        opts = item.get("opts") or {}
+        try:
+            order_s = opts.get("order")
+            if order_s:
+                order = [int(x) for x in str(order_s).split(",")
+                         if str(x).strip() != ""]
+                if order:
+                    QgsMapLayerLegendUtils.setLegendNodeOrder(node, order)
+            for key, val in sorted(opts.items()):
+                m = re.match(r"^label(\d+)$", key)
+                if m:
+                    QgsMapLayerLegendUtils.setLegendNodeUserLabel(
+                        node, int(m.group(1)), val)
+            if opts.get("title"):
+                node.setCustomProperty(
+                    "legend/title-label", opts["title"])
+            applied += 1
+        except Exception as e:
+            warnings.append(
+                "legendnode 適用失敗 {0}: {1}".format(
+                    item.get("title") or "", e))
+    report["legendnodes"] = applied
 
 
 def _apply_themes(doc, proj, root, warnings, report):

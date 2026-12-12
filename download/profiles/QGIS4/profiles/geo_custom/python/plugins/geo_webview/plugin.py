@@ -165,6 +165,9 @@ class GeoWebView:
         # AI/外部制御用ブリッジ(initGuiで実体を設定)
         self.bridge = None
 
+        # 外部プロセス埋め込み Canvas ビューア(lazy import/init)
+        self._embedded_canvas = None
+
     def handle_request_origin_changed(self, origin):
         """サーバから受け取った完全URLをパネルのlineEdit_navigateにセットする
 
@@ -366,6 +369,15 @@ class GeoWebView:
             callback=self.open_external_live_view,
             parent=self.iface.mainWindow())
 
+        # QGIS の2Dメインキャンバス上へ、別プロセスで動かす Canvas live
+        # ビューを重ねる。別プロセス化により QGIS 内蔵 WebEngine の
+        # WebGL 制限を回避しつつ、見た目は QGIS のメイン画面に埋め込む。
+        self.add_action(
+            os.path.join(self.plugin_dir, 'icon_live_view.png'),
+            text=self.tr(u'Open Canvas Main View'),
+            callback=self.toggle_embedded_live_view,
+            parent=self.iface.mainWindow())
+
         # HTTPサーバーを起動
         self.server_manager.start_http_server()
 
@@ -490,6 +502,26 @@ class GeoWebView:
                         lambda checked=False: QTimer.singleShot(
                             0, self.on_kasugai_export_clicked))
                     print("KASUGAI export button connected")
+
+                # .kasc → QGIS 逆取り込みUI(kasc_import.py backend)
+                _kasc_browse_btn = getattr(
+                    self.panel, 'pushButton_kasc_import_browse', None)
+                if _kasc_browse_btn is not None:
+                    _kasc_browse_btn.clicked.connect(
+                        lambda checked=False:
+                        self.on_kasc_import_browse_clicked())
+                _kasc_inspect_btn = getattr(
+                    self.panel, 'pushButton_kasc_inspect', None)
+                if _kasc_inspect_btn is not None:
+                    _kasc_inspect_btn.clicked.connect(
+                        lambda checked=False: QTimer.singleShot(
+                            0, self.on_kasc_inspect_clicked))
+                _kasc_import_btn = getattr(
+                    self.panel, 'pushButton_kasc_import', None)
+                if _kasc_import_btn is not None:
+                    _kasc_import_btn.clicked.connect(
+                        lambda checked=False: QTimer.singleShot(
+                            0, self.on_kasc_import_clicked))
 
                 # 出力フォルダ(.kasc/canvas_data/<engine>.html)を開くボタン
                 _folder_btn = getattr(
@@ -1006,6 +1038,53 @@ class GeoWebView:
             if self.panel is not None:
                 self.panel.set_live_status(str(e))
 
+    def _embedded_canvas_controller(self):
+        """外部プロセス埋め込み Canvas コントローラを lazy 生成する。"""
+        if self._embedded_canvas is None:
+            from .canvas_embedded import EmbeddedCanvasController
+            self._embedded_canvas = EmbeddedCanvasController(self)
+        return self._embedded_canvas
+
+    def toggle_embedded_live_view(self, *args):
+        """Canvas Main View アクションの開閉トグル。"""
+        ctl = self._embedded_canvas_controller()
+        if ctl.state in ('starting', 'active'):
+            ctl.close()
+            return None
+        return self.open_embedded_live_view()
+
+    def open_embedded_live_view(self, engine='cesium', mode='overlay'):
+        """Canvas live ビューを QGIS メインキャンバスへ埋め込んで開く。
+
+        QGIS プロセス内の QWebEngineView では WebGL が使えないため、
+        別 Python プロセスで QWebEngineView を起動し、その native window
+        を QGIS の2Dキャンバス位置へ埋め込む。mode='dock' の場合は
+        右ドックへ埋め込む。戻り値は成功時の live URL。
+        """
+        try:
+            ctl = self._embedded_canvas_controller()
+            if ctl.open(engine or 'cesium', mode or 'overlay'):
+                return ctl.url
+            err = ctl.last_error or 'failed to open embedded Canvas view'
+        except Exception as e:
+            err = str(e)
+        self._push_message(
+            self.tr('Canvas Main View'),
+            self.tr('Embedded Canvas view failed: {0}').format(err),
+            level=1, duration=8)
+        return None
+
+    def close_embedded_live_view(self):
+        """埋め込み Canvas live ビューを閉じる。"""
+        if self._embedded_canvas is not None:
+            self._embedded_canvas.close()
+
+    def embedded_live_status(self):
+        """埋め込み Canvas live ビューの状態を返す。"""
+        if self._embedded_canvas is None:
+            return {'state': 'closed'}
+        return self._embedded_canvas.status()
+
     def open_external_live_view(self, engine='cesium'):
         """Canvas live ビューを外部ブラウザで開く(QGIS+Canvas の2画面運用)。
 
@@ -1202,6 +1281,12 @@ class GeoWebView:
 
     def unload(self):
         """プラグインのアンロード時の処理"""
+        # 埋め込み Canvas ビューアと外部プロセスを先に終了する
+        try:
+            self.close_embedded_live_view()
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+
         # HTTPサーバーを停止
         self.server_manager.stop_http_server()
 
@@ -1803,6 +1888,167 @@ class GeoWebView:
                 "geo_webview",
                 self.tr("Failed to copy to the clipboard. Please copy it manually.")
             )
+
+    def _kasc_import_source(self):
+        """パネルの .kasc 入力値(path/URL)を返す。"""
+        edit = (getattr(self.panel, 'lineEdit_kasc_import_source', None)
+                if self.panel is not None else None)
+        if edit is None:
+            return ''
+        try:
+            return str(edit.text() or '').strip()
+        except Exception:  # nosec B110  # 設計上の許容
+            return ''
+
+    def _set_kasc_import_status(self, msg):
+        """パネルの .kasc 取り込みステータス行を更新する。"""
+        try:
+            setter = (getattr(self.panel, 'set_kasc_import_status', None)
+                      if self.panel is not None else None)
+            if setter is not None:
+                setter(msg)
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+
+    def _kasc_parent_widget(self):
+        return self.panel if self.panel is not None else self.iface.mainWindow()
+
+    def _show_kasc_report_dialog(self, title, summary, report):
+        """inspect/import の JSON レポートを詳細付きダイアログで表示する。"""
+        try:
+            box = QMessageBox(self._kasc_parent_widget())
+            box.setIcon(QMessageBox.Icon.Information)
+            box.setWindowTitle(title)
+            box.setText(summary)
+            box.setDetailedText(json.dumps(
+                report, ensure_ascii=False, indent=2))
+            box.exec()
+        except Exception:  # nosec B110  # 詳細表示失敗のみ許容
+            pass
+
+    def on_kasc_import_browse_clicked(self):
+        """KASC Import の「…」— ローカル .kasc を選んで入力欄へ入れる。"""
+        try:
+            from qgis.PyQt.QtWidgets import QFileDialog
+            start = ''
+            try:
+                from . import kasugai_export
+                start = kasugai_export.preferred_output_dir()
+            except Exception:  # nosec B110  # 既定パスなしで続行
+                pass
+            path, _flt = QFileDialog.getOpenFileName(
+                self._kasc_parent_widget(),
+                self.tr('Select .kasc file'),
+                start,
+                self.tr('KASUGAI Canvas project (*.kasc);;All files (*)'))
+            if not path:
+                return
+            edit = (getattr(self.panel, 'lineEdit_kasc_import_source', None)
+                    if self.panel is not None else None)
+            if edit is not None:
+                edit.setText(path)
+        except Exception as e:
+            self._push_message(
+                "geo_webview",
+                self.tr('.kasc import failed: {0}').format(e),
+                level=2, duration=5)
+
+    def on_kasc_inspect_clicked(self):
+        """KASC Import の Inspect — プロジェクトを変えずに解析する。"""
+        source = self._kasc_import_source()
+        if not source:
+            msg = self.tr('Enter a .kasc path or URL first.')
+            self._set_kasc_import_status(msg)
+            self._push_message("geo_webview", msg, level=1, duration=5)
+            return
+        report = None
+        try:
+            from . import kasc_import
+            self._set_kasc_import_status(self.tr('Inspecting .kasc...'))
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            try:
+                report = kasc_import.inspect_kasc(source)
+            finally:
+                QApplication.restoreOverrideCursor()
+        except Exception as e:
+            msg = self.tr('.kasc inspection failed: {0}').format(e)
+            self._set_kasc_import_status(msg)
+            self._push_message(
+                "geo_webview", msg, level=2, duration=6)
+            return
+        n_layers = len(report.get('layers') or [])
+        n_bases = len(report.get('bases') or [])
+        n_unsupported = len(report.get('unsupported') or [])
+        msg = self.tr(
+            '.kasc inspection: {0} layer row(s), {1} base row(s), '
+            '{2} unsupported row(s)').format(
+                n_layers, n_bases, n_unsupported)
+        self._set_kasc_import_status(msg)
+        self._push_message("geo_webview", msg, duration=7)
+        self._show_kasc_report_dialog(
+            self.tr('.kasc inspection report'), msg, report)
+
+    def on_kasc_import_clicked(self):
+        """KASC Import の Import — backend(kasc_import.py)で QGIS へ再構成。
+
+        UI はソース指定とオプションのみを担い、レイヤ構築・QML/縮尺/
+        グループ/テーマ/カメラ復元は kasc_import.import_kasc に閉じ込める。
+        """
+        source = self._kasc_import_source()
+        if not source:
+            msg = self.tr('Enter a .kasc path or URL first.')
+            self._set_kasc_import_status(msg)
+            self._push_message("geo_webview", msg, level=1, duration=5)
+            return
+        panel = self.panel
+        replace = bool(getattr(
+            panel, 'checkBox_kasc_import_replace', None)
+            and panel.checkBox_kasc_import_replace.isChecked())
+        only_visible = bool(getattr(
+            panel, 'checkBox_kasc_import_only_visible', None)
+            and panel.checkBox_kasc_import_only_visible.isChecked())
+        apply_camera = bool(getattr(
+            panel, 'checkBox_kasc_import_camera', None)
+            and panel.checkBox_kasc_import_camera.isChecked())
+        report = None
+        try:
+            from . import kasc_import
+            self._set_kasc_import_status(self.tr('Importing .kasc...'))
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            try:
+                report = kasc_import.import_kasc(
+                    source, iface=self.iface, add_to_project=True,
+                    only_visible=only_visible,
+                    apply_camera=apply_camera,
+                    replace=replace)
+            finally:
+                QApplication.restoreOverrideCursor()
+        except Exception as e:
+            msg = self.tr('.kasc import failed: {0}').format(e)
+            self._set_kasc_import_status(msg)
+            self._push_message(
+                "geo_webview", msg, level=2, duration=6)
+            return
+        n_added = len(report.get('added') or [])
+        n_skipped = len(report.get('skipped') or [])
+        n_warnings = len(report.get('warnings') or [])
+        msg = self.tr(
+            '.kasc import: {0} layer(s) added, {1} base(s), '
+            '{2} skipped, {3} warning(s)').format(
+                n_added, int(report.get('bases') or 0),
+                n_skipped, n_warnings)
+        replaced = int(report.get('replaced') or 0)
+        if replaced:
+            msg += self.tr(
+                ' (replaced {0} previous layer(s))').format(replaced)
+        self._set_kasc_import_status(msg)
+        self._push_message(
+            "geo_webview", msg,
+            level=1 if (n_skipped or n_warnings) else 0,
+            duration=8)
+        if n_skipped or n_warnings:
+            self._show_kasc_report_dialog(
+                self.tr('.kasc import report'), msg, report)
 
     def on_kasugai_open_folder(self):
         """KASUGAI 出力フォルダ(.kasc/canvas_data/<engine>.html/index.html が

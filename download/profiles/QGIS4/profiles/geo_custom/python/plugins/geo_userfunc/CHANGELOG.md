@@ -1,5 +1,11 @@
 # CHANGELOG — geo_userfunc
 
+## 1.0.13
+
+- user_functions.py の無効なエスケープシーケンス `\]` を `\\]` へ修正し
+  Python 3.12+ の SyntaxWarning を解消(文字列の意味は不変)
+
+
 ## 1.0.12
 
 - bridge evalExpression の feature_id 指定経路で

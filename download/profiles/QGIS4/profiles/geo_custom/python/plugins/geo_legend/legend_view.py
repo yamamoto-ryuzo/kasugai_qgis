@@ -33,7 +33,6 @@ from .i18n_json import install_translator
 from qgis.core import QgsSettings, QgsProject, QgsExpressionContextUtils
 
 # Initialize Qt resources from file resources.py
-from .resources_rc import *
 
 # Import version information
 
@@ -257,7 +256,8 @@ class LegendView:
     def initGui(self):
         """Create the menu entries and toolbar icons inside the QGIS GUI."""
 
-        icon_path = ':/plugins/legend_view/icon.png'
+        import os
+        icon_path = os.path.join(os.path.dirname(__file__), 'icon.png')
 
         self.add_action(
             icon_path,

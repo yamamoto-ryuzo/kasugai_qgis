@@ -30,14 +30,14 @@ from qgis.PyQt.QtWidgets import QAction, QMessageBox, QApplication
 
 # mmへ単位変換する際に使用
 unit_for_mm = {
-    QgsUnitTypes.DistanceMeters: 1000,
-    QgsUnitTypes.DistanceKilometers: 1000000,
-    QgsUnitTypes.DistanceFeet: 304.8,
-    QgsUnitTypes.DistanceNauticalMiles: 1852000,
-    QgsUnitTypes.DistanceYards: 914.4,
-    QgsUnitTypes.DistanceMiles: 1609344,
-    QgsUnitTypes.DistanceCentimeters: 10,
-    QgsUnitTypes.DistanceMillimeters: 1
+    QgsUnitTypes.DistanceUnit.DistanceMeters: 1000,
+    QgsUnitTypes.DistanceUnit.DistanceKilometers: 1000000,
+    QgsUnitTypes.DistanceUnit.DistanceFeet: 304.8,
+    QgsUnitTypes.DistanceUnit.DistanceNauticalMiles: 1852000,
+    QgsUnitTypes.DistanceUnit.DistanceYards: 914.4,
+    QgsUnitTypes.DistanceUnit.DistanceMiles: 1609344,
+    QgsUnitTypes.DistanceUnit.DistanceCentimeters: 10,
+    QgsUnitTypes.DistanceUnit.DistanceMillimeters: 1
 }
 
 # レイヤ変数定義
@@ -559,7 +559,7 @@ def create_map_image(filepath: str, map_scale: float, pt_width: float, pt_height
 
     # 2023.1.27 測地系の場合のエラー修正 start
     before_crs = iface.mapCanvas().mapSettings().destinationCrs().authid().replace("EPSG:", "")
-    if map_canvas.mapUnits() == QgsUnitTypes.DistanceDegrees:
+    if map_canvas.mapUnits() == QgsUnitTypes.DistanceUnit.DistanceDegrees:
         xy_flg = center.x() > center.y()
         if xy_flg:
             center_geometry = QgsGeometry.fromPointXY(QgsPointXY(center.x(), center.y()))

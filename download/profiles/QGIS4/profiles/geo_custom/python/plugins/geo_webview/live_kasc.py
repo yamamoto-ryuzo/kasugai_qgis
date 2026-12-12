@@ -247,7 +247,7 @@ def build_live_kasc(iface, base_url, warnings=None):
 
             if isinstance(layer, QgsVectorLayer):
                 try:
-                    if layer.wkbType() == QgsWkbTypes.NoGeometry:
+                    if layer.wkbType() == QgsWkbTypes.Type.NoGeometry:
                         skipped.append(
                             '{0} (属性テーブル)'.format(layer.name()))
                         continue
