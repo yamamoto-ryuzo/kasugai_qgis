@@ -357,7 +357,6 @@
     "Other": "其他",
     "Canvas Live": "Canvas Live",
     "Live": "Live",
-    "Open Live View": "打开实时视图",
     "Open the current project as a live view in the browser (served on demand via /live/kasc — no export needed)": "在浏览器中以实时视图打开当前项目（通过 /live/kasc 按需提供服务——无需导出）",
     "Follow QGIS canvas": "跟随 QGIS 画布",
     "Make the Canvas camera follow the QGIS canvas": "使 Canvas 相机跟随 QGIS 画布",
@@ -401,7 +400,16 @@
     ".kasc import failed: {0}": ".kasc 导入失败：{0}",
     ".kasc import report": ".kasc 导入报告",
     " (replaced {0} previous layer(s))": "（已替换 {0} 个先前图层）",
-    "Integration": "联动"
+    "Canvas": "Canvas",
+    "Open or close the embedded Canvas Main View (a separate-process WebGL window embedded in the QGIS window — Windows only). Uses the engine selected above": "打开或关闭嵌入式 Canvas 主视图（嵌入 QGIS 窗口的独立进程 WebGL 窗口——仅限 Windows）。使用上方选择的引擎",
+    "Overlay on map canvas": "叠加在地图画布上",
+    "Dock on right side": "停靠在右侧",
+    "How the embedded Canvas Main View is displayed — overlaid on the QGIS map canvas, or embedded in a right dock": "嵌入式 Canvas 主视图的显示方式——叠加在 QGIS 地图画布上，或嵌入右侧停靠面板",
+    "Canvas Main View": "Canvas 主视图",
+    "Embedded Canvas view failed: {0}": "嵌入式 Canvas 视图失败：{0}",
+    "Open Canvas Main View": "打开 Canvas 主视图",
+    "Select the local web/ folder": "选择本地 web/ 文件夹",
+    "Browse for a local web/ folder (sets 'custom' mode with a folder path — served at /<engine>/ by this server)": "浏览本地 web/ 文件夹（以文件夹路径设置 'custom' 模式——由本服务器在 /<engine>/ 提供）"
   },
   "geo_webview.page": {
     "  rotation: ": "  旋转：",

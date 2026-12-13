@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2. 連携タブ | geo_webview ドキュメント</title>
-<meta name="description" content="geo_webview パネル連携タブの使い方 — Canvas Live View・双方向連携・Add to Canvas・KASC Import">
+<title>2. Canvas タブ | geo_webview ドキュメント</title>
+<meta name="description" content="geo_webview パネルCanvas タブの使い方 — Canvas Live View・双方向連携・Add to Canvas・KASC Import">
 <link rel="icon" href="../favicon.ico">
 <link rel="stylesheet" href="../style.css">
 <script src="../nav.js" defer></script>
@@ -12,24 +12,44 @@
 <body>
 <div class="container">
 <header>
-<h1>2. 連携タブ — Live / KASC <span class="version-badge" data-plugin-version hidden></span></h1>
+<h1>2. Canvas タブ — Live / KASC <span class="version-badge" data-plugin-version hidden></span></h1>
 <p><a href="../index.html">geo_webview ドキュメント</a> / 使い方</p>
 </header>
 <main>
 <section>
 <h2 id="使い方">使い方</h2>
-<p>連携タブ（Web タブの直後に動的挿入）は、QGIS ↔ KASUGAI Canvas の双方向 live 連携と、
+<p>Canvas タブ（Web タブの直後に動的挿入）は、QGIS ↔ KASUGAI Canvas の双方向 live 連携と、
 <code>.kasc</code>+<code>canvas_data/</code> の QGIS への逆取り込みをまとめたタブです。
 上部の <strong>Canvas Live</strong> グループはエクスポート不要の<strong>常駐 live ビュー</strong>の起動と操縦、
 下部の <strong>KASC Import</strong> グループは <code>.kasc</code> → QGIS の再構成を担当します。</p>
+<figure style="margin:16px 0;text-align:center">
+<img src="../images/canvas-tab-panel.png" alt="Canvas タブの実画面 — Canvas Live グループ(エンジン選択・2つのビューボタン・CDN選択・追従オプション・Add to Canvas)と KASC Import グループ" style="width:360px;max-width:100%;border:1px solid #ccc;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.15)">
+<figcaption style="color:#666;font-size:0.9em">図1. Canvas タブの実画面 — 上からエンジン選択・2つのビューを開くボタン（ツールバーと同じアイコン表記）・CDN 選択・追従オプション・Add to Canvas、下段に KASC Import</figcaption>
+</figure>
 <h3 id="open-live-view">Open Live View（起動）</h3>
 <ul>
 <li>エンジン選択コンボ＋<code>Open Live View</code> — 常駐 live ビューを既定ブラウザで開く。
 <code>?kasc=&lt;base&gt;/live/kasc</code> が現在プロジェクトから .kasc を毎回オンデマンド生成するため
-<strong>エクスポートは不要</strong>（編集内容は常に最新）。エンジン供給元は Web タブの
-<code>CDN:</code> コンボに従う</li>
-<li>起動経路は 連携タブのボタン / ツールバー「Open Canvas Live View」/ bridge
+<strong>エクスポートは不要</strong>（編集内容は常に最新）。エンジン供給元はこのタブの
+<code>CDN:</code> コンボ（Web タブと同期）で選べる</li>
+<li>起動経路は Canvas タブのボタン / ツールバー「Open Canvas Live View」/ bridge
 <code>liveView</code> の3系統</li>
+</ul>
+<h3 id="open-main-view">Open Main View（埋め込み）</h3>
+<ul>
+<li>表示モードコンボ（<strong>Overlay on map canvas</strong>＝地図キャンバスへ重ねる /
+<strong>Dock on right side</strong>＝右側ドックに表示）＋<code>Open Main View</code> —
+埋め込み Canvas Main View を開閉トグルで開く。上段のエンジン選択コンボを共有する。
+別プロセス WebGL のため <strong>Windows 限定</strong>。詳細は
+<a href="../toolbar/3-MainViewボタン.html">3. 3D画面をQGIS内に表示する</a>を参照</li>
+</ul>
+<h3 id="cdn-select">CDN（エンジン供給元の選択）</h3>
+<ul>
+<li><code>CDN:</code> コンボ＋値入力欄 — Canvas ビューが使うエンジンの供給元をこのタブから直接選べる。
+<code>stable</code>/<code>unstable</code>（kasugai-canvas-web の CDN ホスト版・Canvas アプリ不要）/
+<code>canvas</code>（稼働中の Canvas アプリ :8510）/<code>custom</code>（http(s) URL またはローカル web/ パス）
+から選択。Web タブの <code>CDN:</code> コンボと<strong>同じ設定を双方向に同期</strong>するため、
+どちらで変更しても即時に両方へ反映される</li>
 </ul>
 <h3 id="双方向連携">双方向連携（追従・選択）</h3>
 <ul>
@@ -55,8 +75,32 @@ live Canvas へオンデマンド追加</li>
 </ul>
 </section>
 <section>
+<h2 id="ツールバーボタン">ツールバーの2つの Canvas ビューボタン（Live View / Main View）</h2>
+<p>ツールバーには live ビューを開くボタンが2つ並びます。どちらも同じ <code>GET /live/kasc</code>
+（リクエストごとに現在プロジェクトから .kasc をオンデマンド生成。<strong>エクスポート不要</strong>）の
+双方向 live 連携へ入り、エンジン供給元はどちらも <code>CDN:</code> コンボ（Web タブ・Canvas タブのどちらからでも選択可・双方向同期）に従います。
+違いは<strong>開き方と用途</strong>です。QGIS 4.x は Qt Quick Software 描画強制（QTBUG-139109 対策）により
+QGIS 内蔵 WebEngine で WebGL が使えないため、外部ブラウザで開くか、別プロセスの WebEngine を
+埋め込むか、という2つの回避策がそのまま2つのボタンに対応しています。</p>
+<table>
+<tr><th></th><th><img src="../images/icon_live_view.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:4px">Open Canvas Live View</th><th><img src="../images/icon_main_view.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:4px">Open Canvas Main View</th></tr>
+<tr><td>開き方</td><td>外部ブラウザで開く。Chrome/Edge があれば <code>--app</code> モードの専用ウィンドウ（アドレスバー・タブ無しのアプリ風）、無ければ既定ブラウザ</td><td>別 Python プロセスで QtWebEngine を起動し、そのネイティブウィンドウを QGIS の 2D キャンバス位置へ overlay 埋め込み</td></tr>
+<tr><td>見た目</td><td>QGIS とは別ウィンドウ。<strong>QGIS+Canvas の2画面運用</strong>（セカンドモニタへのフル画面ビューア向け）</td><td>QGIS のメイン画面に埋め込まれたように見える。<strong>QGIS 画面内で3Dを確認するメインビュー運用</strong>向け</td></tr>
+<tr><td>WebGL</td><td>ブラウザのフル WebGL（Cesium の3D Tiles・地形も高速）</td><td>別プロセス化により QGIS 内蔵 WebEngine の WebGL 制限を回避して描画</td></tr>
+<tr><td>エンジン</td><td>既定 Cesium。エンジンを選ぶにはCanvas タブのエンジン選択コンボ＋<code>Open Live View</code> ボタン、または bridge <code>liveView</code> の engine 引数を使う</td><td>既定 Cesium・overlay モード。Canvas タブでは表示モードコンボ＋<code>Open Main View</code> で選択できる。bridge <code>canvasMainView</code> では engine（cesium/maplibre/openlayers/leaflet/gsimaps/navara）と mode（overlay/dock=右ドック埋め込み）を指定できる</td></tr>
+<tr><td>閉じ方</td><td>ブラウザのウィンドウを閉じる（外部ウィンドウのため QGIS 側へ閉じた通知は来ない。開いた時点で live 監視が view_active になり、以後ブラウザを閉じても監視コストはリスナー分のみ）</td><td>もう一度同じボタンを押す（開閉トグル）。bridge <code>canvasMainView</code> の <code>close</code>/<code>status</code> でも操作・確認できる</td></tr>
+</table>
+<ul>
+<li><strong>Open Canvas Main View の動作詳細</strong> — QGIS 本体のドック・パネルは隠しません。表示領域を広げるため、埋め込んだ Canvas 本体のレイヤパネルだけを <code>panel=collapsed</code> 付き URL で最小化して開き、ナビゲーションツールバーは <code>compass-only</code>（方位コンパス＋最小化ボタン）に留めます。overlay モードでは下にある QGIS 2D キャンバスの描画のみ一時停止し、閉じると元の描画状態へ戻ります</li>
+<li><strong>二重起動の防止</strong> — 同一 engine/mode/URL で既に稼働中なら新規プロセスを起こさず再利用します</li>
+<li><strong>孤児プロセスの防止</strong> — 埋め込みホストは親 QGIS の PID を監視し、QGIS のクラッシュ・強制終了時には残らず自動終了します</li>
+<li><strong>共通</strong> — どちらで開いても双方向連携（編集の即時反映・Follow 系の視点追従・選択ハイライト・Add to Canvas・AI チャットの <code>/live/mcp</code> リレー）は同一です。Follow 系の制御はCanvas タブのチェックボックス（QSettings が正）を共有します</li>
+</ul>
+<p>ボタン別の詳細は <a href="../toolbar/2-LiveViewボタン.html">2. 3D画面を別ウィンドウで開く（Open Canvas Live View）</a> / <a href="../toolbar/3-MainViewボタン.html">3. 3D画面をQGIS内に表示する（Open Canvas Main View）</a> を参照してください。</p>
+</section>
+<section>
 <h2 id="live-タブ">設定・ツール仕様</h2>
-<p>連携タブ（<code>panel.py: _build_live_tab</code> / <code>_build_kasc_import_group</code> で動的生成、Web タブの直後に挿入）は
+<p>Canvas タブ（<code>panel.py: _build_live_tab</code> / <code>_build_kasc_import_group</code> で動的生成、Web タブの直後に挿入）は
 <strong>Canvas Live</strong> グループと <strong>KASC Import (.kasc → QGIS)</strong> グループを持ち、
 QGIS ↔ Canvas の双方向連携と <code>.kasc</code> 逆取り込みを1か所へ集約します:</p>
 <ul>
@@ -74,6 +118,7 @@ QGIS ↔ Canvas の双方向連携と <code>.kasc</code> 逆取り込みを1か�
 <li><code>checkBox_kasc_import_replace</code> / <code>checkBox_kasc_import_only_visible</code> / <code>checkBox_kasc_import_camera</code> — 置換・表示行のみ・カメラ適用</li>
 <li>実処理は Python/backend の <code>kasc_import.py</code> に閉じ込め、AI/API は bridge <code>kascInspect</code>/<code>kascImport</code> を正規経路とする</li>
 <li>復元対象は <code>xyz:</code>/<code>base:</code>/<code>wms:</code>/<code>geojson:</code>/<code>gpkg:</code>/<code>geoparquet:</code>/<code>flatgeobuf:</code>/<code>duckdb:</code>/<code>mvt:</code>/<code>3dtiles:</code>/<code>geotiff:</code> 等のレイヤ行、QML、縮尺、不透明度、フィルタ、グループ、テーマ、ブックマーク、カメラ、<code>terrain:</code>/<code>scene3d:</code>/<code>light:</code>/<code>legendnode:</code> の3Dシーン・凡例設定。未対応オプションは <code>skipped</code>/<code>warnings</code> に列挙</li>
+<li><code>pmtiles:</code> 行は PMTiles v3 header の tileType/compression を先読みして振り分ける。MVT アーカイブは QGIS vector tile provider ではなく GDAL/OGR PMTiles driver の通常ベクターレイヤ(タイル地物展開・EPSG:3857)として取り込み、<code>layers=</code> または metadata の先頭 source layer を選択する。raster PMTiles(PNG/JPEG/WebP)は GDAL 3.14+ でラスタとして開く。AVIF raster・MLT・brotli 圧縮は GDAL 側未対応として明示警告し、複数 source layer の1レイヤ化も未対応</li>
 <li><code>base:</code> 行は正規グループ「背景図」へ集約し、タイトル由来のサブグループを保ったまま排他選択として復元。複数の表示候補があっても最初に読み込めた表示候補だけを ON にする。レイヤタイトルの <code>//</code> は排他グループ指定として扱い、同名の通常グループとは別ノードへ復元する（例: <code>A/B/レイヤ</code> と <code>A/B//レイヤ</code> の <code>B</code> は別グループ）。レイヤツリー末尾は上から「背景図」→「DEM」（末尾から見て DEM→背景図）に固定し、DEM が通常レイヤを隠さないようにする</li>
 <li><code>3dtiles:</code> 行は通常の Cesium 3D Tiles では QGIS の <code>cesiumtiles</code> プロバイダ、quantized-mesh 地形では <code>quantizedmesh</code> プロバイダで開く。<code>provider=quantizedmesh</code> または末尾 <code>layer.json</code> で quantized-mesh と判定し、ローカルディレクトリは <code>tileset.json</code>/<code>layer.json</code> へ解決する。取込後は <code>QgsTiledSceneLayer3DRenderer</code> を設定し、QGIS 3D View でも立体表示する</li>
 <li>Import 時は既定で Canvas の公開 DEM プリセットを <code>DEM</code> グループへ非表示 URL レイヤとして登録する。Re:Earth Terrain 2件は terrain elevation に使える <code>quantizedmesh</code> レイヤ、地理院 5m+10m(DEM5A/B/C・10B)と1m(DEM1A)は地理院独自RGBのため QGIS では参考用 XYZ ラスタとして登録される。<code>terrain: url=</code> の quantized-mesh endpoint も不足時は同グループへ追加され、<code>register_dem=False</code> で登録を抑止できる。<code>terrain:</code> は DEM グループへ置くだけでなく QGIS 3D View の terrain elevation へ適用し、同一 URL がプリセット/既存 terrain ソースとして登録済みなら重複追加せず再利用する。旧形式の <code>3dtiles: DEM/...</code> quantized-mesh 行も表示レイヤではなく terrain ソースとして解釈する。QGIS → Canvas エクスポート/Live KASC では、ルート <code>DEM</code> グループ内の quantized-mesh を通常の <code>3dtiles:</code> 行へ出さず、Canvas 解釈可能な endpoint 形式の <code>terrain: url=</code> へ集約する</li>
@@ -90,7 +135,7 @@ QGIS ↔ Canvas の双方向連携と <code>.kasc</code> 逆取り込みを1か�
 <li><strong>Canvas → QGIS</strong>: <code>POST /live/camera</code> の <code>latitude/longitude</code> は画面中央の地表点。3Dカメラ空中位置は必要に応じて <code>camera_latitude/camera_longitude</code> へ分離する。<code>heading</code> は北から時計回りの視線方位なので、QGIS のキャンバス回転へは逆符号（<code>rotation=(-heading) mod 360</code>）で適用する。直接 <code>rotation</code> を送る旧クライアント互換では符号変換しない</li>
 <li>これらの変換は <code>/live/*</code> を使う Live View だけに適用され、通常のエクスポート済み WebView や静的 .kasc 再生には適用されない</li>
 </ul>
-<p>起動経路は 連携タブの <code>Open Live View</code>（エンジン選択コンボ付き）/
+<p>起動経路は Canvas タブの <code>Open Live View</code>（エンジン選択コンボ付き）/
 ツールバー「Open Canvas Live View」/ bridge <code>liveView</code> の3系統。
 <strong>エクスポートは行わず</strong>、<code>?kasc=</code> が指す
 <code>GET /live/kasc</code> がリクエストごとに現在プロジェクトから .kasc をオンデマンド生成する（図6）。
@@ -105,7 +150,7 @@ POST は <code>/live/</code> 配下のみ受け付け、従来の CORS 許可リ
 <p>色分け（この節）: <span style="background:#fff3e0;border:1px solid #e65100;padding:0 6px">橙 = live API（/live/*）</span></p>
 <p><strong>図6. Live View の起動とデータ供給</strong> — 起動はブラウザで <code>&lt;engine&gt;/?kasc=&lt;base&gt;/live/kasc</code> を開くだけ。生成される .kasc の各行はエクスポート済みファイルではなく live API の URL を指し、データ・スタイル・描画はすべて :8089 がオンデマンドで供給する。</p>
 <pre><code class="language-mermaid">flowchart TB
-    BTN["Open Live View&lt;br/&gt;（連携タブ・ツールバー&lt;br/&gt;bridge liveView）"]
+    BTN["Open Live View&lt;br/&gt;（Canvas タブ・ツールバー&lt;br/&gt;bridge liveView）"]
     ENG["＜engine＞/?kasc=…/live/kasc&lt;br/&gt;（エンジン供給元は図4と同じ&lt;br/&gt;CDN コンボで解決）"]
     KASC["GET /live/kasc&lt;br/&gt;現在プロジェクトから毎回&lt;br/&gt;オンデマンド生成&lt;br/&gt;（エクスポート不要）"]
     BTN --&gt; ENG --&gt; KASC
@@ -116,7 +161,7 @@ POST は <code>/live/</code> 配下のみ受け付け、従来の CORS 許可リ
     classDef live fill:#fff3e0,stroke:#e65100,color:#bf360c;
     class BTN,ENG,KASC,F,LF,ST,RN live;</code></pre>
 <p><code>/live/style</code> が返す .qml 内のシンボル画像参照（svgmarker・rastermarker・svgfill 等）は、サーバ側で実ファイルへ解決したうえ <code>/live/file/&lt;encoded-abs-path&gt;</code> へ書き換えて出力される（エクスポート経路の canvas_data/ 複製に相当）。配信許可はレイヤソース原本に加え「QGIS SVG 検索パス・プロジェクト dir 配下」の実ファイルのみで、対象外パスは 403。</p>
-<p><strong>図7. QGIS → Canvas（編集・状態の配信）</strong> — 編集検出は LiveSyncController が 1.2s デバウンスで <code>live.json</code> の rev を更新し、Canvas はポーリングで変化を検出して <code>/live/kasc</code> を再取得。キャンバス状態・QGIS 選択は <code>/live/state</code> で公開される。<code>live.controls</code>（follow / selection / qgis_follow）の正は QSettings で、パネル 連携タブ・<code>POST /live/controls</code>・bridge <code>liveControls</code>/<code>liveSetControls</code> が同じ状態を共有する。通常の WebView/Export 出力には <code>live:</code> 行を出さず、ライブ連携はこの explicit Live View 経路だけに限定される（v4.36.0 以降。旧 <code>kasugai_live_sync</code> による exported WebView 自動 Live 化は廃止）。</p>
+<p><strong>図7. QGIS → Canvas（編集・状態の配信）</strong> — 編集検出は LiveSyncController が 1.2s デバウンスで <code>live.json</code> の rev を更新し、Canvas はポーリングで変化を検出して <code>/live/kasc</code> を再取得。キャンバス状態・QGIS 選択は <code>/live/state</code> で公開される。<code>live.controls</code>（follow / selection / qgis_follow）の正は QSettings で、パネル Canvas タブ・<code>POST /live/controls</code>・bridge <code>liveControls</code>/<code>liveSetControls</code> が同じ状態を共有する。通常の WebView/Export 出力には <code>live:</code> 行を出さず、ライブ連携はこの explicit Live View 経路だけに限定される（v4.36.0 以降。旧 <code>kasugai_live_sync</code> による exported WebView 自動 Live 化は廃止）。</p>
 <pre><code class="language-mermaid">flowchart TB
     subgraph QGIS["QGIS 側"]
         EDIT["レイヤ編集・スタイル・&lt;br/&gt;ツリー変更"]
@@ -136,7 +181,7 @@ POST は <code>/live/</code> 配下のみ受け付け、従来の CORS 許可リ
     ENG2 --&gt;|"ポーリング"| LJ
     ENG2 --&gt;|"400ms ポーリング"| ST
     ENG2 --&gt;|"rev 変化で再取得"| KA
-    CT["live.controls&lt;br/&gt;（正=QSettings）&lt;br/&gt;連携タブ / POST /live/controls /&lt;br/&gt;bridge liveControls・liveSetControls・liveAddToCanvas"]
+    CT["live.controls&lt;br/&gt;（正=QSettings）&lt;br/&gt;Canvas タブ / POST /live/controls /&lt;br/&gt;bridge liveControls・liveSetControls・liveAddToCanvas"]
     CT --&gt; ST
     classDef live fill:#fff3e0,stroke:#e65100,color:#bf360c;
     class LJ,ST,KA,CT live;</code></pre>
@@ -158,7 +203,7 @@ POST は <code>/live/</code> 配下のみ受け付け、従来の CORS 許可リ
     ENG2 --&gt; WB --&gt; PROJ
     classDef live fill:#fff3e0,stroke:#e65100,color:#bf360c;
     class CAM,SEL,WB live;</code></pre>
-<p><code>POST /live/camera</code> は <code>controls.qgis_follow</code>（「Follow Canvas view」、既定 ON）が有効なときのみ QGIS キャンバスへ適用される。「Add to Canvas」（連携タブのレイヤコンボ＋ボタン / <code>POST /live/controls</code> の <code>add</code> / bridge <code>liveAddToCanvas</code>）は <code>live.add_layers</code> キュー（{seq,title}・上限50）へ積み、Canvas が <code>/live/state</code> ポーリングで新しい seq を検出して <code>/live/features</code> で現在表示範囲の地物を取得する。</p>
+<p><code>POST /live/camera</code> は <code>controls.qgis_follow</code>（「Follow Canvas view」、既定 ON）が有効なときのみ QGIS キャンバスへ適用される。「Add to Canvas」（Canvas タブのレイヤコンボ＋ボタン / <code>POST /live/controls</code> の <code>add</code> / bridge <code>liveAddToCanvas</code>）は <code>live.add_layers</code> キュー（{seq,title}・上限50）へ積み、Canvas が <code>/live/state</code> ポーリングで新しい seq を検出して <code>/live/features</code> で現在表示範囲の地物を取得する。</p>
 <p><strong>図9. Live Driver MCP リレー（v4.12.0〜）</strong> — CDN ホスト版を含む Canvas の AI チャットが Live Driver のツール（<code>qgis_pyeval</code>・<code>bridge_call</code>・<code>screenshot</code> 等）を使う経路。ドライバの <code>/mcp</code> は Bearer 保護・CORS 無しでブラウザから直接 fetch できないため本リレーがある。任意コード実行が乗るため <strong>TCP ピアが loopback の接続のみ許可</strong>（他 /live/* より露出を絞る）。</p>
 <pre><code class="language-mermaid">flowchart LR
     AI["Canvas AI チャット&lt;br/&gt;（CDN ホスト版・アプリ）"]

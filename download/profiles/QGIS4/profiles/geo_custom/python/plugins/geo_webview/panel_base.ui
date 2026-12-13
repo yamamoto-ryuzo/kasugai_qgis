@@ -291,11 +291,31 @@
            </layout>
           </item>
           <item>
-           <widget class="QLineEdit" name="lineEdit_hosted_value">
-            <property name="toolTip">
-             <string>Engine source value — for 'custom' an http(s) base URL ending with '/' or a local web/ folder path (FILE mode — served at /&lt;engine&gt;/ by this server). Shows the resolved source for other modes (read-only)</string>
-            </property>
-           </widget>
+           <layout class="QHBoxLayout" name="horizontalLayout_hosted_value">
+            <item>
+             <widget class="QLineEdit" name="lineEdit_hosted_value">
+              <property name="toolTip">
+               <string>Engine source value — for 'custom' an http(s) base URL ending with '/' or a local web/ folder path (FILE mode — served at /&lt;engine&gt;/ by this server). Shows the resolved source for other modes (read-only)</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="pushButton_hosted_browse">
+              <property name="text">
+               <string notr="true">…</string>
+              </property>
+              <property name="toolTip">
+               <string>Browse for a local web/ folder (sets 'custom' mode with a folder path — served at /&lt;engine&gt;/ by this server)</string>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>28</width>
+                <height>16777215</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+           </layout>
           </item>
           <item>
            <layout class="QGridLayout" name="gridLayout_kasugai_launch" columnstretch="1,1">

@@ -357,7 +357,6 @@
     "Other": "Altro",
     "Canvas Live": "Canvas Live",
     "Live": "Live",
-    "Open Live View": "Apri vista live",
     "Open the current project as a live view in the browser (served on demand via /live/kasc — no export needed)": "Apre il progetto corrente come vista live nel browser (servita su richiesta via /live/kasc — nessuna esportazione necessaria)",
     "Follow QGIS canvas": "Segui il canvas QGIS",
     "Make the Canvas camera follow the QGIS canvas": "La camera di Canvas segue il canvas QGIS",
@@ -401,7 +400,16 @@
     ".kasc import failed: {0}": "Importazione .kasc non riuscita: {0}",
     ".kasc import report": "Rapporto di importazione .kasc",
     " (replaced {0} previous layer(s))": " ({0} layer precedenti sostituiti)",
-    "Integration": "Integrazione"
+    "Canvas": "Canvas",
+    "Open or close the embedded Canvas Main View (a separate-process WebGL window embedded in the QGIS window — Windows only). Uses the engine selected above": "Apri o chiudi la vista principale di Canvas incorporata (finestra WebGL in processo separato incorporata nella finestra di QGIS — solo Windows). Usa il motore selezionato sopra",
+    "Overlay on map canvas": "Sovrapposto alla mappa",
+    "Dock on right side": "Nel pannello a destra",
+    "How the embedded Canvas Main View is displayed — overlaid on the QGIS map canvas, or embedded in a right dock": "Come viene mostrata la vista principale di Canvas incorporata — sovrapposta alla mappa di QGIS o incorporata in un pannello a destra",
+    "Canvas Main View": "Vista principale di Canvas",
+    "Embedded Canvas view failed: {0}": "Vista Canvas incorporata non riuscita: {0}",
+    "Open Canvas Main View": "Apri vista principale di Canvas",
+    "Select the local web/ folder": "Seleziona la cartella locale web/",
+    "Browse for a local web/ folder (sets 'custom' mode with a folder path — served at /<engine>/ by this server)": "Sfoglia una cartella locale web/ (imposta la modalità 'custom' con un percorso di cartella — servita su /<engine>/ da questo server)"
   },
   "geo_webview.page": {
     "  rotation: ": "  rotazione: ",

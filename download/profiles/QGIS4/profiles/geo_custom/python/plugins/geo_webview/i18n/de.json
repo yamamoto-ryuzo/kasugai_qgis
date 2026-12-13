@@ -357,7 +357,6 @@
     "Other": "Sonstiges",
     "Canvas Live": "Canvas Live",
     "Live": "Live",
-    "Open Live View": "Live-Ansicht öffnen",
     "Open the current project as a live view in the browser (served on demand via /live/kasc — no export needed)": "Öffnet das aktuelle Projekt als Live-Ansicht im Browser (wird über /live/kasc bedarfsweise bereitgestellt – kein Export nötig)",
     "Follow QGIS canvas": "QGIS-Karte folgen",
     "Make the Canvas camera follow the QGIS canvas": "Die Canvas-Kamera folgt der QGIS-Karte",
@@ -401,7 +400,16 @@
     ".kasc import failed: {0}": ".kasc-Import fehlgeschlagen: {0}",
     ".kasc import report": ".kasc-Importbericht",
     " (replaced {0} previous layer(s))": " ({0} frühere Layer ersetzt)",
-    "Integration": "Integration"
+    "Canvas": "Canvas",
+    "Open or close the embedded Canvas Main View (a separate-process WebGL window embedded in the QGIS window — Windows only). Uses the engine selected above": "Eingebettete Canvas-Hauptansicht öffnen oder schließen (WebGL-Fenster in separatem Prozess, in das QGIS-Fenster eingebettet — nur Windows). Verwendet die oben gewählte Engine",
+    "Overlay on map canvas": "Über der Kartenansicht",
+    "Dock on right side": "Im rechten Dock",
+    "How the embedded Canvas Main View is displayed — overlaid on the QGIS map canvas, or embedded in a right dock": "Darstellung der eingebetteten Canvas-Hauptansicht — über der QGIS-Kartenansicht oder eingebettet in ein rechtes Dock",
+    "Canvas Main View": "Canvas-Hauptansicht",
+    "Embedded Canvas view failed: {0}": "Eingebettete Canvas-Ansicht fehlgeschlagen: {0}",
+    "Open Canvas Main View": "Canvas-Hauptansicht öffnen",
+    "Select the local web/ folder": "Lokalen Ordner web/ auswählen",
+    "Browse for a local web/ folder (sets 'custom' mode with a folder path — served at /<engine>/ by this server)": "Lokalen Ordner web/ durchsuchen (setzt den Modus 'custom' mit einem Ordnerpfad — wird von diesem Server unter /<engine>/ bereitgestellt)"
   },
   "geo_webview.page": {
     "  rotation: ": "  Drehung: ",

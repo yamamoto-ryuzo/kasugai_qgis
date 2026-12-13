@@ -357,7 +357,6 @@
     "Other": "Outros",
     "Canvas Live": "Canvas Live",
     "Live": "Live",
-    "Open Live View": "Abrir vista ao vivo",
     "Open the current project as a live view in the browser (served on demand via /live/kasc — no export needed)": "Abre o projeto atual como vista ao vivo no navegador (servido sob demanda via /live/kasc — sem exportação)",
     "Follow QGIS canvas": "Seguir a tela do QGIS",
     "Make the Canvas camera follow the QGIS canvas": "A câmera do Canvas segue a tela do QGIS",
@@ -401,7 +400,16 @@
     ".kasc import failed: {0}": "Falha na importação de .kasc: {0}",
     ".kasc import report": "Relatório de importação de .kasc",
     " (replaced {0} previous layer(s))": " ({0} camada(s) anterior(es) substituída(s))",
-    "Integration": "Integração"
+    "Canvas": "Canvas",
+    "Open or close the embedded Canvas Main View (a separate-process WebGL window embedded in the QGIS window — Windows only). Uses the engine selected above": "Abrir ou fechar a vista principal do Canvas incorporada (janela WebGL em processo separado incorporada à janela do QGIS — apenas Windows). Usa o motor selecionado acima",
+    "Overlay on map canvas": "Sobreposto à tela do mapa",
+    "Dock on right side": "Em painel à direita",
+    "How the embedded Canvas Main View is displayed — overlaid on the QGIS map canvas, or embedded in a right dock": "Como a vista principal incorporada do Canvas é exibida — sobreposta à tela do mapa do QGIS ou incorporada num painel à direita",
+    "Canvas Main View": "Vista principal do Canvas",
+    "Embedded Canvas view failed: {0}": "Falha na vista incorporada do Canvas: {0}",
+    "Open Canvas Main View": "Abrir vista principal do Canvas",
+    "Select the local web/ folder": "Selecionar a pasta local web/",
+    "Browse for a local web/ folder (sets 'custom' mode with a folder path — served at /<engine>/ by this server)": "Procurar uma pasta local web/ (define o modo 'custom' com um caminho de pasta — servido em /<engine>/ por este servidor)"
   },
   "geo_webview.page": {
     "  rotation: ": "  rotação: ",

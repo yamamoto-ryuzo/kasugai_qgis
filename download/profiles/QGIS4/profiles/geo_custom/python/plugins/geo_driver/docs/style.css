@@ -554,9 +554,18 @@ strong {
 }
 
 #site-nav .nav-sub {
+  display: none;
   padding-left: 14px;
   border-left: 2px solid #e8e8e8;
   margin-left: 14px !important;
+}
+
+#site-nav li.open > .nav-sub {
+  display: block;
+}
+
+#site-nav li.open > a {
+  font-weight: 700;
 }
 
 #site-nav .nav-sub a {
@@ -599,4 +608,73 @@ strong {
   .nav-toggle {
     display: block;
   }
+}
+
+/* 画像ライトボックス(nav.js が動的生成) */
+img.kg-lb-zoomable {
+  cursor: zoom-in;
+}
+
+body.kg-lb-open {
+  overflow: hidden;
+}
+
+.kg-lb-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.kg-lb-img {
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border-radius: 0;
+  box-shadow: none !important;
+  transform-origin: center center;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.kg-lb-toolbar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+
+.kg-lb-toolbar button {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.kg-lb-toolbar button:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.kg-lb-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 16px;
+  color: #ddd;
+  font-size: 0.85em;
+  text-align: center;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+  pointer-events: none;
 }

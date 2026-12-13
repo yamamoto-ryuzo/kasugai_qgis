@@ -357,7 +357,6 @@
     "Other": "その他",
     "Canvas Live": "Canvas Live",
     "Live": "Live",
-    "Open Live View": "ライブビューを開く",
     "Open the current project as a live view in the browser (served on demand via /live/kasc — no export needed)": "現在のプロジェクトをブラウザでライブビューとして開きます(/live/kasc でオンデマンド配信・エクスポート不要)",
     "Follow QGIS canvas": "QGIS キャンバスへ追従",
     "Make the Canvas camera follow the QGIS canvas": "Canvas のカメラを QGIS キャンバスへ追従させます",
@@ -401,7 +400,16 @@
     ".kasc import failed: {0}": ".kasc 取り込みに失敗しました: {0}",
     ".kasc import report": ".kasc 取り込みレポート",
     " (replaced {0} previous layer(s))": "（前回のレイヤ {0} 件を置換）",
-    "Integration": "連携"
+    "Canvas": "Canvas",
+    "Open or close the embedded Canvas Main View (a separate-process WebGL window embedded in the QGIS window — Windows only). Uses the engine selected above": "埋め込み Canvas メインビューを開く/閉じる（別プロセスの WebGL ウィンドウを QGIS ウィンドウへ埋め込み。Windows のみ）。上で選択したエンジンを使います",
+    "Overlay on map canvas": "地図キャンバスへ重ねる",
+    "Dock on right side": "右側ドックに表示",
+    "How the embedded Canvas Main View is displayed — overlaid on the QGIS map canvas, or embedded in a right dock": "埋め込み Canvas メインビューの表示方式 — QGIS 地図キャンバスへの重ね合わせ、または右ドックへの埋め込み",
+    "Canvas Main View": "Canvas メインビュー",
+    "Embedded Canvas view failed: {0}": "埋め込み Canvas ビューの起動に失敗: {0}",
+    "Open Canvas Main View": "Canvas メインビューを開く",
+    "Select the local web/ folder": "ローカルの web/ フォルダを選択",
+    "Browse for a local web/ folder (sets 'custom' mode with a folder path — served at /<engine>/ by this server)": "ローカルの web/ フォルダを参照（フォルダパスで custom モードに設定。このサーバが /<engine>/ で配信）"
   },
   "geo_webview.page": {
     "  rotation: ": "  回転: ",

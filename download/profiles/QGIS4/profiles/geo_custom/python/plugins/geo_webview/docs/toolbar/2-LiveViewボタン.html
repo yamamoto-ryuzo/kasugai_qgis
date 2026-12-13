@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2. 3D画面を別ウィンドウで開く（Open Canvas Live View） | geo_webview ドキュメント</title>
+<meta name="description" content="Open Canvas Live View — QGISの3D画面を別ウィンドウで開き、セカンドモニタでの2画面運用をする方法">
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../style.css">
+<script src="../nav.js" defer></script>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>2. 3D画面を別ウィンドウで開く <span class="version-badge" data-plugin-version hidden></span></h1>
+<p><a href="../index.html">geo_webview ドキュメント</a> / ツールバー / Open Canvas Live View</p>
+</header>
+<main>
+<section>
+<h2 id="使い方">使い方</h2>
+<p><img src="../images/icon_live_view.png" alt="Open Canvas Live View のツールバーアイコン" style="width:32px;height:32px;vertical-align:middle;margin-right:4px"> <strong>Open Canvas Live View</strong>（上のアイコンが目印）を押すと、QGIS の3D画面が<strong>別ウィンドウ</strong>で開きます。
+Chrome/Edge がある環境ではアドレスバーやタブの無い専用ウィンドウで開くので、
+普通のアプリの画面のような感覚で使えます。セカンドモニタへドラッグして全画面にすれば、
+<strong>メイン画面で QGIS を編集し、サブ画面で3Dを確認する2画面運用</strong>のできあがりです。</p>
+<figure style="margin:16px 0;text-align:center">
+<img src="../images/qgis-liveview-window.png" alt="Live View で開いた実際の画面 — 別ウィンドウに Canvas の3Dビュー(建物3D・レイヤパネル・コンパス・AIチャット)が表示されている" style="max-width:100%;border:1px solid #ccc;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.15)">
+<figcaption style="color:#666;font-size:0.9em">図1. Live View で開いた実際の画面 — ブラウザの別ウィンドウに Canvas の3Dビューが表示されます。左にレイヤパネル、右上にコンパスと操作ボタン、右下に AI チャットパネルを備えます</figcaption>
+</figure>
+<h3 id="基本操作">基本操作</h3>
+<ul>
+<li><strong>開く</strong> — ボタンを1回押すだけ。編集中のプロジェクトがそのまま3D画面になります。
+エクスポート等の準備は不要です</li>
+<li><strong>見る・動かす</strong> — ドラッグで回転、ホイールでズーム。地形や 3D Tiles の建物を
+自由な角度から確認できます。表示は QGIS のシンボル・ラベル付きです</li>
+<li><strong>編集する</strong> — QGIS 側で編集・スタイル変更すると、3D画面へ自動で反映されます。
+反映のために何か操作する必要はありません</li>
+<li><strong>閉じる</strong> — ウィンドウを閉じるだけ。QGIS 側の作業へ影響はありません</li>
+</ul>
+<h3 id="エンジン選択">見た目（エンジン）を変えたいとき</h3>
+<ul>
+<li>ツールバーボタンは <strong>Cesium</strong>（3D メインエンジン）で開きます。通常はこれで十分です</li>
+<li>MapLibre / OpenLayers / Leaflet など別のエンジンで見たい場合は、
+<strong>Canvas タブのエンジン選択コンボ</strong>を選んでから <code>Open Live View</code> を押します</li>
+<li>AI/外部アプリからは bridge <code>liveView</code> の engine 引数で指定できます</li>
+</ul>
+<h3 id="用途">こんな使い方に</h3>
+<ul>
+<li><strong>2画面での編集作業</strong> — サブモニタに3D画面を出しっぱなしにして、
+メインの QGIS で編集。視点追従を ON にすれば同じ場所を見続けられます</li>
+<li><strong>3D Tiles・地形の確認</strong> — 大きな3Dデータもブラウザの高速描画で快適に動きます</li>
+<li><strong>説明・プレゼン</strong> — 専用ウィンドウは余計な UI が無いので、
+画面共有や来客への説明にもそのまま使えます</li>
+<li>QGIS の画面内に3Dを埋め込みたい場合は
+<a href="3-MainViewボタン.html">3. 3D画面をQGIS内に表示する</a> を使います</li>
+</ul>
+</section>
+<section>
+<h2 id="設定・ツール仕様">設定・ツール仕様</h2>
+<ul>
+<li>実体は <code>plugin.py: open_external_live_view(engine)</code>。URL は <code>_live_url(engine)</code> が
+組み立てる <code>&lt;server&gt;/&lt;engine&gt;/?kasc=&lt;base&gt;/live/kasc</code> で、
+HTTP サーバー（既定 :8089）が未起動なら起動を試み、それでも無理なら警告メッセージを出します</li>
+<li>専用ウィンドウは <code>_open_app_window()</code> が Chrome/Edge の <code>--app</code> モードで起動し、
+見つからなければ既定ブラウザの通常タブへフォールバックします</li>
+<li>開くと live 監視（<code>LiveSyncController.set_view_active(True)</code>）が始まり、
+プロジェクト変更が <code>/live/live.json</code> の rev を進めます。Canvas はポーリングで
+rev 変化を検出して <code>/live/kasc</code> を再取得します。外部ウィンドウのため
+閉じた通知は QGIS 側へ来ませんが、監視コストはリスナー分のみです</li>
+<li>エンジンの配信元は Web タブの <code>CDN:</code> コンボに従います
+（stable/unstable=ホスト版・canvas=稼働中アプリ・カスタム URL・FILE=ローカル web/ 配信）。
+Canvas アプリ未導入でもホスト版で完結します</li>
+<li>bridge <code>liveView</code> は <code>open</code>（既定。<code>external</code> も同義）/ <code>status</code> を持ち、
+AI 制御の正規経路です。engine は <code>cesium/maplibre/openlayers/leaflet/gsimaps/navara</code></li>
+<li>生成 .kasc 内の <code>live:</code> 行で Canvas が双方向連携モードへ入ります。通常の
+WebView/Export 出力には <code>live:</code> 行を出さず、live 連携はこの明示的な Live View
+経路だけに限定されます（v4.36.0 以降）</li>
+</ul>
+</section>
+<section>
+<h2 id="関連仕様">関連仕様</h2>
+<ul>
+<li><a href="1-概要.html">1. 概要 — QGISの3D画面</a></li>
+<li><a href="../use/1-2-Liveタブ.html">2. Canvas タブ — Live / KASC</a>（起動経路・双方向連携・図6〜図9）</li>
+<li><a href="../use/1-2-Liveタブ.html#ツールバーボタン">ツールバーの2つの Canvas ビューボタン（対比表）</a></li>
+<li><a href="3-MainViewボタン.html">3. 3D画面をQGIS内に表示する（Open Canvas Main View）</a></li>
+<li><a href="../use/1-1-Webタブ.html">1. Web タブ</a>（CDN コンボ・エンジン供給元）</li>
+</ul>
+</section>
+</main>
+</div>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

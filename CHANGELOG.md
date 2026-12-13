@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.9.9] - 2026-12-15
+
+### Changed
+- 同梱 geo_custom プロファイルの geo_webview を 4.42.1 → 5.0.0 へ更新（「連携」タブを「Canvas」タブへ再編し Live View / Main View の起動・表示モード(overlay/dock)・CDN 選択(stable/unstable/canvas/custom・参照ボタン付き)を1画面に集約。パネルボタンをツールバーと同じアイコン+表記に統一。CDN 参照ボタンのダイアログ不具合修正、CDN コンボの選択表示修正。ドキュメント全面刷新 — 実機スクリーンショット・ガイド画像・実演動画・必要なシステム節・画像クリック拡大ライトボックス）。プロファイル同梱物の変更のため本リリースは full update（update.json `full=true`）
+
 ## [2.9.8] - 2026-12-13
 
 ### Changed

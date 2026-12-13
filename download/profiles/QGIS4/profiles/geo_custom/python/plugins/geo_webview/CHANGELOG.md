@@ -1,5 +1,85 @@
 # 変更履歴(Changelog)
 
+## 5.0.0
+
+- **メジャーバージョンアップ: Canvas タブ再編とドキュメント全面刷新の確定版** — 4.44.x〜4.45.0 で段階的に入れた以下の変更をまとめて 5.0.0 として確定: (1) 「連携」タブを「Canvas」タブへ再編し Live View / Main View の起動・表示モード(overlay/dock)・CDN 選択(stable/unstable/canvas/custom・参照ボタン付き)を1画面に集約、(2) パネルボタンをツールバーと同じアイコン+表記に統一、(3) ドキュメント全面刷新 — 実機スクリーンショット(ツールバー/Canvas タブ/Live View 別ウィンドウ/Main View 埋め込み)・ガイド画像・実演動画・必要なシステム節・実アイコン明示、(4) 画像クリック拡大ライトボックス(ホイールズーム・ドラッグパン)を全プラグイン docs に標準搭載
+
+## 4.45.0
+
+- **docs: 画像クリック拡大ライトボックス(ズーム・パン対応)＋画像の中央寄せ修正** — ドキュメントの画像をクリックすると全画面拡大し、ホイールでカーソル中心ズーム・ドラッグでパン・ダブルクリックで倍率切替・ESC/背景クリックで閉じるライトボックスを導入(Harness 共通機能として nav.js に標準搭載)。あわせて直近追加したスクリーンショットのインライン margin が CSS の中央寄せを潰していた問題を修正し、全スクリーンショットを中央表示に統一
+
+## 4.44.9
+
+- **docs: Live View の実画面スクリーンショットを追加** — ユーザー提供キャプチャ(別ウィンドウに Canvas 3Dビュー・レイヤパネル・コンパス・AIチャットが表示された状態)を `qgis-liveview-window.png` として追加し、`toolbar/2-LiveViewボタン.html` 冒頭に図1として掲載
+
+## 4.44.8
+
+- **docs: Main View スクリーンショットをタスクバー無しの実画面へ再差替** — ユーザー提供の新キャプチャ(QGIS ウィンドウのみ・dock モードで右ドックに Cesium 3D ビュー)へ `qgis-mainview-embedded.png` を差替
+
+## 4.44.7
+
+- **docs: Main View 埋め込みスクリーンショットをユーザー提供の実画面へ差替** — `qgis-mainview-embedded.png` を、dock モードで右側ドックに Cesium 3D ビュー(建物3D表示・コンパス・Cesium ion クレジット)が埋め込まれた現在の実稼働画面キャプチャへ差替。4.44.6 の自動キャプチャは QWidget.grab() では別プロセス埋め込みウィンドウが描画されず白く写る問題があったため、実際のスクリーンショットへ置換
+
+## 4.44.6
+
+- **docs: 実機スクリーンショット付きの分かりやすいドキュメントへ強化** — 稼働中の実 QGIS から実画面をキャプチャして3点を docs/images/ へ追加し各ページへ埋め込み: (1) `canvas-tab-panel.png`(Canvas タブの実画面全体)を use/1-2 使い方冒頭へ図1として掲載、(2) `qgis-toolbar-canvas-buttons.png`(ツールバーの2ボタンの実際の表示)を概要ページ「はじめかた」へ、(3) `qgis-mainview-embedded.png`(Main View で3D画面が QGIS 内に埋め込まれた実画面 1920x1068)を概要ページ図2と 3-MainViewボタン ページ図1へ掲載
+
+## 4.44.5
+
+- **docs: ツールバー概要ページへ「必要なシステム」節を追加** — Live View / Main View それぞれの動作要件を対比表で整理: Live View は WebGL 対応ブラウザのみで OS 不問・追加インストール不要、Main View は Windows 限定で QGIS 同梱 Python(PyQt6/QtWebEngine・通常は既定で揃う)と WebGL 対応 GPU が必要。既定(stable)ではインターネット経由の CDN ホスト版エンジンで動き Canvas アプリのインストールは不要であること、閉鎖網/オフライン・V5 ローカル連携・canvas モードでは切替やインストールが必要なこと、Canvas タブの CDN: コンボ(4.44.0 追加)での切替方法を明記
+
+## 4.44.4
+
+- **fix: CDN 参照ボタンを押してもフォルダ選択ダイアログが開かない問題を修正** — 根本原因はダイアログの親に `self.ui`（uic フォームクラス=QWidget ではない）を渡していたため TypeError でコンストラクタが失敗し、例外が静かに飲まれて無反応になっていたこと。親をドック自身（panel）へ修正し、あわせて Windows ネイティブダイアログが背面へ隠れる症例対策として `DontUseNativeDialog` を指定。Web タブ・Canvas タブ両方の参照ボタンが対象
+
+## 4.44.3
+
+- **fix: Canvas タブの CDN コンボでドロップダウン選択ボタンが見えない問題を修正** — editable コンボは矢印が小さく選択ボタンに見えないため、エンジン選択コンボと同じ非 editable の通常コンボへ変更。custom の実値は隣の値入力欄（参照ボタン付き）へ入れる構成のため editable である必要がなかった。旧形式（コンボへの URL/パス直書き）で保存された値は一時アイテムとして動的追加して表示を吸収
+
+## 4.44.2
+
+- **CDN 値入力欄へ参照ボタン(…)を追加し custom モードへ直接移行可能に** — Canvas タブと Web タブ両方の CDN 値入力欄の横に参照ボタンを追加。ローカルの web/ フォルダをダイアログで選ぶと値欄へパスが入り、固定モード(stable 等)の選択中でも自動で `custom` モードへ切り替わる(FILE モード=このサーバが `/<engine>/` で配信。閉鎖網・開発用)。http(s) URL は従来どおり値欄へ直接入力。従来は custom のパスを手入力するしかなかったため、フォルダ指定の導線を GUI 化した
+
+## 4.44.1
+
+- **Canvas タブのボタンをツールバーと同じアイコン＋文字へ統一** — `ライブビューを開く`/`メインビューを開く` だったパネルボタンを、ツールバーアクションと同じ `Open Canvas Live View`/`Open Canvas Main View` の表記へ変更し、実際のツールバーアイコン（icon_live_view.png/icon_main_view.png）をボタンへ表示。ユーザーがツールバーとパネルの操作を見た目で対応づけられるようにした。ソース文字列はツールバー側と同一キーを再利用するため翻訳も一致。不要になった旧キー（'Open Live View'/'Open Main View'）は9言語カタログから除去
+
+## 4.44.0
+
+- **Canvas タブへ Main View 操作と CDN 専用選択を追加・タブ名を「連携」から「Canvas」へ改名** — Canvas Live グループへ以下を追加: (1) 表示モードコンボ（Overlay on map canvas=地図キャンバスへ重ねる / Dock on right side=右側ドックに表示）＋ Open Main View ボタン — 埋め込み Main View の開閉トグルをパネルから直接操作でき、従来 bridge `canvasMainView` でしか選べなかった overlay/dock モードを GUI で選択可能に。(2) `CDN:` コンボ＋値入力欄 — エンジン供給元（stable/unstable/canvas/custom）をこのタブから直接選択でき、Web タブの CDN コンボと同じ QSettings を双方向同期（どちらで変更しても両方へ即時反映・値欄は解決先 URL を表示）。タブ名は内容（ビュー起動・追従・レイヤ追加・CDN 選択・KASC 取り込み）を正確に表す「Canvas」へ変更。新規文言は9言語カタログへ登録し、未登録だった 'Open Canvas Main View'/'Canvas Main View'/'Embedded Canvas view failed: {0}' の3キーもあわせて登録（実行時の英語フォールバックを解消）。ドキュメント（use/1-2・toolbar 各ページ・SPEC.md・nav.js）の「連携タブ」表記を「Canvas タブ」へ更新し、Main View 操作と CDN 選択の節を use/1-2 へ追加
+
+## 4.43.7
+
+- **docs: 実際のツールバーアイコンをドキュメントへ明示** — `icon_live_view.png`/`icon_main_view.png`（プラグイン本体と同じ32x32アイコン）を docs/images/ へ配置し、概要ページ「はじめかた」のボタン名・両ボタンページの導入文・use/1-2 対比表のヘッダへ実アイコン画像をインライン表示。ユーザーがツールバーで押すべきボタンを見た目で特定できるようにした
+
+## 4.43.6
+
+- **docs: ツールバー概要ページにデモ動画を追加** — `docs/images/qgis-3d-screen-live.mp4`（QGISの3D画面: 2D編集を即座に立体化する仕組み）をガイド画像（図1）の直下へ動画1として掲載。controls/muted/playsinline で index.html のデモ動画と同じ再生仕様
+
+## 4.43.5
+
+- **docs: ツールバー概要ページにガイド画像とモード比較表を追加** — `docs/images/qgis-3d-screen-guide.jpg`（QGIS 3D画面機能 完全ガイドのインフォグラフィック）を概要ページ冒頭へ図1として掲載し、「はじめかた」へ Live View/Main View の機能比較表（最適な環境・表示スタイル・主な用途）を追加
+
+## 4.43.4
+
+- **docs: ツールバーセクションを「QGISの3D画面」ユーザー視点へ再構築・連番整理** — 概要ページを `1-概要.html`（1. 概要 — QGISの3D画面）とし、ボタン別ページを `2-LiveViewボタン.html`（2. 3D画面を別ウィンドウで開く）・`3-MainViewボタン.html`（3. 3D画面をQGIS内に表示する）へ改番。3ページとも技術用語先行ではなくユーザー視点の紹介へ書き直し: 概要は「3D画面でできること/はじめかた/こんな場面に/QGIS本体の3Dビューとの違い」、各ボタンページは「開く・見る・編集する・閉じる」の操作観点と用途別使い方を主軸に据え、技術詳細は設定・ツール仕様節へ分離。use/1-2-Liveタブ.html からのリンクも新タイトルへ追随
+
+## 4.43.3
+
+- **docs: ツールバー概要ページを追加** — `docs/toolbar/0-概要.html` を新設。Open Canvas Live View / Open Canvas Main View を「QGIS に3D Tiles等の3D表示画面を追加する特別なボタン」として位置づけ、特別なボタンである理由（重い3Dコンテンツの高速表示メインブラウザ・エクスポート不要のlive接続・QGIS 4.x WebGL制限の回避）、利便性の整理表（ワンクリック3D化・編集即時反映・2運用スタイル・視点双方向追従・選択/追加連携・AI操作・アプリ未導入でも動作）、使い分け表、QGISネイティブ3D View との棲み分け、構成図（図T-1）を記述。両ボタンページからの相互リンクも追加
+
+## 4.43.2
+
+- **docs: ナビに「ツールバー」セクションを新設しボタン別詳細ページを追加** — `docs/toolbar/1-LiveViewボタン.html`（外部ブラウザ live ビュー・--app 専用ウィンドウ・エンジン選択・2画面運用）と `docs/toolbar/2-MainViewボタン.html`（別プロセス埋め込み・開閉トグル・overlay/dock・panel=collapsed+compass-only・二重起動/孤児プロセス防止・高速化）を新設し、左ナビで「タブ別機能」の前に「ツールバー」セクションとして配置。ナビ生成は build-plugin-docs.py の "<subdir>_tabs" 汎用サポートで行う
+
+## 4.43.1
+
+- **docs: ツールバーの2つの Canvas ビューボタン専用セクションを追加** — `docs/use/1-2-Liveタブ.html` に「ツールバーの2つの Canvas ビューボタン（Live View / Main View）」節を新設。Open Canvas Live View（外部ブラウザ・Chrome/Edge は --app 専用ウィンドウ・2画面運用）と Open Canvas Main View（別プロセス QtWebEngine の overlay 埋め込み・開閉トグル・panel=collapsed+compass-only・二重起動/孤児プロセス防止）の開き方・用途・エンジン指定・閉じ方の対比表と動作詳細を記述
+
+## 4.43.0
+
+- **KASC Import の PMTiles v3 仕様を Canvas と同期** — `pmtiles://` スキームを QGIS/GDAL 用に剥がして相対/絶対参照を解決し、先頭127バイトの v3 header から tileType/compression/minzoom/maxzoom を判定。MVT PMTiles は QGIS vector tile provider ではなく GDAL/OGR PMTiles driver の通常ベクターレイヤ(タイル地物展開・EPSG:3857)として取り込み、`layers=` の先頭または metadata 先頭 source layer を `|layername=`、`|option:ZOOM_LEVEL_AUTO=YES` で選択する。raster PMTiles(PNG/JPEG/WebP)は GDAL 3.14+ でラスタとして開き、古い GDAL・AVIF raster・MLT・brotli 圧縮は未対応理由を警告へ明示。複数 source layer の1レイヤ化は未対応として警告する
+
 ## 4.42.1
 
 - **Open Canvas Main View の起動・終了を高速化** — 同一 engine/mode/URL で既に稼働中の open は再利用し、winId 公開・panel collapse・WebGL probe の固定待ち(600/350/1200ms)を除去。終了時は状態を持たない viewer を即時終了し、従来の graceful close timeout による 2〜3秒級の GUI ブロックを解消。report file は起動状態確立後 500ms 間隔へ下げ、ジオメトリ同期は実際にサイズ/位置が変わった時だけ Win32 `SetWindowPos`/`setGeometry` を実行し、status/report で WebGL renderer(ハードウェア加速の確認用)も取得できるようにする

@@ -301,10 +301,19 @@ def _read_source(source, timeout=15):
 
 
 def resolve_ref(ref, base):
-    """canvas_data/x.gpkg 等の相対参照を base(.kasc の所在)から絶対化する。"""
+    """canvas_data/x.gpkg 等の相対参照を base(.kasc の所在)から絶対化する。
+
+    Canvas の ``pmtiles://`` は MapLibre 由来のスキームで、アーカイブ実体は
+    内側の URL/パス。QGIS/GDAL 側ではスキームを1重だけ剥がして解決する
+    (``pmtiles://https://…`` だけでなく ``pmtiles://canvas_data/x.pmtiles``
+    の相対ラップも .kasc 所在から解決できるようにする)。
+    """
     r = str(ref or "").strip()
     if not r:
         return ""
+    pm = re.match(r"^pmtiles://(.+)$", r, re.IGNORECASE)
+    if pm:
+        return resolve_ref(pm.group(1), base)
     if _ABS_RE.match(r):
         if r.lower().startswith("file:///"):
             return urllib.parse.unquote(r[8:])
@@ -323,6 +332,86 @@ def _ogr_source(ref):
     if _is_remote(ref):
         return "/vsicurl/" + ref
     return ref
+
+
+def _read_pmtiles_header_info(ref, timeout=5):
+    """PMTiles v3 header の圧縮・tileType・zoom を先頭127Bから読む。
+
+    vector/raster の provider 振り分けと、GDAL が扱えない圧縮の明示警告に
+    使う。Range 非対応サーバでも先頭だけ読んで切断すれば全件ダウンロードは
+    避けられる。判定できない場合は None を返し、読み出し例外は呼び出し側へ
+    回さない。
+    """
+    try:
+        if _is_remote(ref):
+            req = urllib.request.Request(
+                ref, headers={
+                    "User-Agent": "geo_webview-kasc_import",
+                    "Range": "bytes=0-126",
+                })
+            urlopen = urllib.request.urlopen
+            with urlopen(req, timeout=timeout) as r:  # nosec B310
+                data = r.read(127)
+        elif os.path.isfile(ref):
+            with open(ref, "rb") as f:
+                data = f.read(127)
+        else:
+            return None
+        if len(data) >= 102 and data[:7] == b"PMTiles" and data[7] == 3:
+            return {
+                "internal_compression": data[97],
+                "tile_compression": data[98],
+                "tile_type": data[99],
+                "min_zoom": data[100],
+                "max_zoom": data[101],
+            }
+    except (OSError, urllib.error.URLError):
+        return None
+    return None
+
+
+def _read_pmtiles_tile_type(ref, timeout=5):
+    """PMTiles v3 header の tileType(byte 99)。判定不可時は None。"""
+    info = _read_pmtiles_header_info(ref, timeout=timeout)
+    return info.get("tile_type") if info else None
+
+
+def _gdal_version_number():
+    """GDAL バージョンを 3140000 形式の整数で返す。取得不可時は0。"""
+    try:
+        from osgeo import gdal
+        candidates = [
+            str(getattr(gdal, "__version__", "") or ""),
+            str(gdal.VersionInfo() or ""),
+        ]
+        for text in candidates:
+            m = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", text)
+            if m:
+                return (int(m.group(1)) * 1000000
+                        + int(m.group(2)) * 10000
+                        + int(m.group(3) or 0) * 100)
+        # VersionInfo() は環境により 3130300 形式の数値文字列を返す。
+        # その場合は GDAL_VERSION_NUM としてそのまま使う(3.13.3→3130300)。
+        digits = re.sub(r"\D", "", candidates[-1])
+        return int(digits) if len(digits) >= 7 else 0
+    except Exception:  # nosec B110  # GDAL非初期化環境を許容
+        return 0
+
+
+def _ogr_vector_layer_names(src):
+    """OGR vector dataset のサブレイヤ名一覧。失敗時は空配列。"""
+    try:
+        from osgeo import gdal
+        ds = gdal.OpenEx(src, gdal.OF_VECTOR)
+        if not ds:
+            return []
+        return [ds.GetLayerByIndex(i).GetName()
+                for i in range(ds.GetLayerCount())]
+    except Exception:  # nosec B110  # layer名列挙不可時は既定経路へ
+        return []
+
+
+_PMTILES_RASTER_TYPES = {2: "PNG", 3: "JPEG", 4: "WebP", 5: "AVIF"}
 
 
 def _tiledscene_provider(ref, opts=None):
@@ -743,7 +832,7 @@ def _build_vector(item, base, warnings):
 
 def _build_raster(item, base, warnings):
     """ラスタ/タイル行 → (QgsMapLayer, src_desc)。不可時 (None, 理由)。"""
-    from qgis.core import (QgsRasterLayer, QgsVectorTileLayer,
+    from qgis.core import (QgsRasterLayer, QgsVectorLayer, QgsVectorTileLayer,
                            QgsTiledSceneLayer, QgsPointCloudLayer,
                            QgsRectangle, QgsCoordinateReferenceSystem)
     t = item["type"]
@@ -780,9 +869,85 @@ def _build_raster(item, base, warnings):
                        for k, v in q.items() if v != "")
         return QgsRasterLayer(uri, leaf, "wms"), uri
     if t in ("mvt", "pmtiles"):
-        ptype = "pmtiles" if (t == "pmtiles"
-                              or ref.lower().endswith(".pmtiles")) \
-            else "xyz"
+        is_pmtiles = (t == "pmtiles"
+                      or ref.lower().endswith(".pmtiles"))
+        if is_pmtiles:
+            # Canvas は PMTiles v3 header.tileType で MVT/ラスタを分岐する。
+            # QGIS のベクタータイルプロバイダは MVT 前提なので、raster/MLT を
+            # 無警告で vector tile へ入れないよう先頭127Bだけ先読みする。
+            header = _read_pmtiles_header_info(ref)
+            tile_type = header.get("tile_type") if header else None
+            if header:
+                compressions = (
+                    header.get("internal_compression"),
+                    header.get("tile_compression"))
+                if 3 in compressions:
+                    reason = (
+                        "pmtiles: brotli 圧縮は Canvas では表示できるが、"
+                        "QGIS/GDAL PMTiles driver は未対応")
+                    warnings.append("{0}: {1}".format(leaf, reason))
+                    return None, reason
+                if any(c not in (0, 1, 2, 4) for c in compressions):
+                    reason = (
+                        "pmtiles: 未知の compression enum は QGIS/GDAL "
+                        "PMTiles driver では扱えない")
+                    warnings.append("{0}: {1}".format(leaf, reason))
+                    return None, reason
+            if tile_type in _PMTILES_RASTER_TYPES:
+                fmt = _PMTILES_RASTER_TYPES[tile_type]
+                if tile_type == 5:
+                    reason = (
+                        "pmtiles: tileType=AVIF raster は Canvas では表示できるが、"
+                        "QGIS/GDAL raster PMTiles driver は PNG/JPEG/WebP のみ")
+                    warnings.append("{0}: {1}".format(leaf, reason))
+                    return None, reason
+                if _gdal_version_number() < 3140000:
+                    reason = (
+                        "pmtiles: tileType={0} raster は Canvas では表示できるが、"
+                        "QGIS 側読み込みには GDAL 3.14+ の raster PMTiles driver が必要"
+                        .format(fmt))
+                    warnings.append("{0}: {1}".format(leaf, reason))
+                    return None, reason
+                src = _ogr_source(ref)
+                return QgsRasterLayer(src, leaf, "gdal"), src
+            if tile_type == 6:
+                reason = (
+                    "pmtiles: tileType=MLT(MapLibre Vector Tile) は "
+                    "Canvas/QGIS とも現行デコーダ未対応")
+                warnings.append("{0}: {1}".format(leaf, reason))
+                return None, reason
+            # QGIS の vector tile provider は xyz/mbtiles 系で、PMTiles を
+            # type=pmtiles では開けない(QGIS 2026-12 時点)。GDAL/OGR PMTiles
+            # driver の通常ベクターレイヤとして開き、ZOOM_LEVEL_AUTO で表示
+            # 範囲に応じたタイルズームを選ばせる。Canvas のタイル描画とは
+            # 異なり地物ベクターになるため、複数 source layer の同居や描画
+            # スタイルは近似であることを警告する。
+            src = _ogr_source(ref)
+            names = _ogr_vector_layer_names(src)
+            requested = [
+                x.strip()
+                for x in str(o.get("layers") or "").split(",")
+                if x.strip()]
+            chosen = requested[0] if requested else (names[0] if names else "")
+            if len(requested) > 1:
+                warnings.append(
+                    "{0}: pmtiles layers={1} は QGIS 側では先頭 {2} のみ"
+                    "取込(複数 source layer の1レイヤ化は未対応)".format(
+                        leaf, ",".join(requested), requested[0]))
+            elif not requested and len(names) > 1:
+                warnings.append(
+                    "{0}: pmtiles は QGIS 側では先頭 source layer {1} のみ"
+                    "取込(全 {2} layer・layers= で個別指定可)".format(
+                        leaf, names[0], len(names)))
+            if chosen:
+                src += "|layername=" + chosen
+            src += "|option:ZOOM_LEVEL_AUTO=YES"
+            warnings.append(
+                "{0}: pmtiles は QGIS では vector tile 描画ではなく OGR "
+                "vector layer(タイル地物展開・EPSG:3857)として取込".format(
+                    leaf))
+            return QgsVectorLayer(src, leaf, "ogr"), src
+        ptype = "xyz"
         uri = "type={0}&url={1}".format(ptype, enc)
         if o.get("minzoom") is not None:
             uri += "&zmin={0}".format(int(_f(o["minzoom"]) or 0))

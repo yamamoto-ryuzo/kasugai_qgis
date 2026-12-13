@@ -186,11 +186,13 @@ QGIS プロジェクトのレイヤツリーを、KASUGAI Canvas のプロジェ
 | HTTP | `GET http://localhost:8089/kasugai` (server_manager._handle_kasugai) | 外部アプリ・AI からの一発起動。`?engine=` で起動エンジン指定可。応答は `{ok,url,via,dir,layers,tiles,engine}` JSON |
 | Bridge | `bridge_call` の `kasugaiExport(output_dir, open_app, native_formats, hidden_as_off, emit_themes, emit_bookmarks, emit_launchers, engine, install, route, use_existing, emit_atlas, link_files, vector_format, visible_data_only, progress_cb, site_control)` | Live Driver 経由の AI 制御（MCP `qgis_bridge_call` / REST `/api/cmd` / JSONL）。`use_existing=True` で再エクスポートせず既存の `.kasc` のみ使用（未出力なら `code=not_exported`） |
 
-### .kasc 逆取り込み（連携タブ）
+### .kasc 逆取り込み（Canvas タブ）
 
-パネルには Web タブの直後へ動的挿入される **連携** タブがあり、Canvas Live グループに続いてコード生成の **KASC Import (.kasc → QGIS)** グループ（`groupBox_kasc_import`）を持つ。`.kasc` パス/URL 入力・`…` 参照・`Inspect`（プロジェクト非変更の dry run）・`Import`（QGIS プロジェクトへの再構成）・`Replace previous import`（同じ source の前回取込分を除去。既定 ON）・`Visible rows only`（`| off` 行を除外）・`Apply camera`（`cam:` 行をキャンバスへ適用。既定 ON）・ステータス表示で構成する。
+パネルには Web タブの直後へ動的挿入される **Canvas** タブがあり、Canvas Live グループに続いてコード生成の **KASC Import (.kasc → QGIS)** グループ（`groupBox_kasc_import`）を持つ。`.kasc` パス/URL 入力・`…` 参照・`Inspect`（プロジェクト非変更の dry run）・`Import`（QGIS プロジェクトへの再構成）・`Replace previous import`（同じ source の前回取込分を除去。既定 ON）・`Visible rows only`（`| off` 行を除外）・`Apply camera`（`cam:` 行をキャンバスへ適用。既定 ON）・ステータス表示で構成する。
 
 UI は入力とオプション指定だけを担い、実処理は Python/backend の `kasc_import.py` へ委譲する（WebView/JS 側には実装しない）。AI/API からは同じ backend を使う bridge `kascInspect`/`kascImport` が正規経路。復元対象は `xyz:`/`base:`/`wms:`/`geojson:`/`gpkg:`/`geoparquet:`/`flatgeobuf:`/`duckdb:`/`mvt:`/`3dtiles:`/`geotiff:` 等のレイヤ行、`style=` の QML、`minScale=`/`maxScale=`、`opacity=`、`where=`、`attr=`、タイトル `/` のグループ、`group:`、`theme:`、`bookmark:`、`cam:`、`terrain:`、`scene3d:`、`light:`、`legendnode:`。`base:` 行は正規グループ「背景図」へ集約し、タイトル由来のサブグループを保ったまま各グループを排他選択(mutually exclusive)として復元する（複数の表示候補があっても最初に読み込めた表示候補だけを ON）。レイヤタイトル中の `//` は排他グループ指定として扱い、同名の通常グループとは別の QGIS グループノードへ復元する（例: `A/B/レイヤ` の `B` と `A/B//レイヤ` の `B` は同居する別ノード）。`base:`/`DEM` の固定グループも regular/exclusive 種別を区別して再利用し、レイヤツリー末尾の固定順は上から `背景図` → `DEM`（末尾から見て `DEM` → `背景図`）として base/DEM グループの作成・再利用時に正規化する。ルート `DEM` グループは terrain ソース専用の特別グループで、内部の quantized-mesh は通常表示レイヤではなく地形ソースとして扱う。
+
+`pmtiles:` 行は PMTiles v3 header の tileType/compression を先読みして Canvas と同じ分類で振り分ける。MVT アーカイブは QGIS vector tile provider ではなく GDAL/OGR PMTiles driver の通常ベクターレイヤ(タイル地物展開・EPSG:3857)として開き、`|option:ZOOM_LEVEL_AUTO=YES` を使う。`layers=` の先頭または metadata の先頭 source layer を `|layername=` で選択し、複数 source layer の1レイヤ化は未対応として警告する。raster PMTiles(PNG/JPEG/WebP)は GDAL 3.14+ の raster PMTiles driver で開き、GDAL が古い場合・AVIF raster・MLT・brotli 圧縮は未対応として明示警告する。
 
 `Replace previous import` で前回取込分を削除する場合は、削除対象レイヤを先に開いている3Dビューとレイアウト内3Dマップの `Qgs3DMapSettings` から外し、DEM terrain の標高レイヤ参照も flat terrain へ置換する。`Qgs3DMapSettings` は2Dレイヤツリーと独立した参照を持つため、この事前解除が無いと削除済みレイヤ参照の解体時に QGIS 本体が access violation で落ちる。あわせて2Dキャンバスの実行中描画は `stopRendering` でキャンセルする。
 
@@ -515,7 +517,7 @@ site（Layers タブの site= 解決規則と同一、グループ無しは「�
 ---
 ## §12 実装ファイルと責務マッピング
 - `plugin.py` — メインプラグインロジック、パーマリンク/ナビゲート、パネルイベント配線。
-- `panel.py` — パネル UI 実装（Web配信グループ、連携タブ動的生成、Layers/Filter/XYZ 各タブ、共有グループ、外部制御トグル等）。
+- `panel.py` — パネル UI 実装（Web配信グループ、Canvas タブ動的生成、Layers/Filter/XYZ 各タブ、共有グループ、外部制御トグル等）。
 - `panel_base.ui` — Qt Designer の UI 定義（tabWidget_main: Web/Layers/Filter/XYZ/Other + 下部 External Control）。
 - `server_manager.py` — 組み込み HTTP サーバーの起動/停止・ルーティング（`/kasugai` `/export-data/` `/live/*` `/present` `/present/state` `/screenshot` `/received` `/layouts` `/layout-pdf` `/<engine>/` 等）。
 - `http_server.py` — HTTP 応答の低水準送信ユーティリティ。

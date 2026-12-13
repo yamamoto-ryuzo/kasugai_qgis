@@ -21,7 +21,7 @@
 <p>Web タブは2つのグループで構成されます。<strong>「Web配信（サーバレス）」</strong>が主機能（QGIS
 プロジェクト → <code>.kasc</code>+<code>canvas_data/</code> 出力とブラウザ起動）、
 <strong>「HTTP Server」</strong>が補助（出力物の配信・起動経路の土台）です。
-<code>.kasc</code> → QGIS の逆取り込みは Live 連携とまとめた <a href="1-2-Liveタブ.html">連携タブ</a>にあります。</p>
+<code>.kasc</code> → QGIS の逆取り込みは Live 連携とまとめた <a href="1-2-Liveタブ.html">Canvas タブ</a>にあります。</p>
 <h3 id="エクスポート">エクスポート・出力設定</h3>
 <ul>
 <li><code>Export</code> — 出力先へ <code>.kasc</code>+<code>canvas_data/</code>+<code>&lt;engine&gt;.html</code>+<code>index.html</code> を書き出す（起動・登録・ZIP 生成はしない）</li>
@@ -102,7 +102,7 @@
 </table>
 <h3 id="起動モードと出力形式">起動モード（CDN コンボ）と出力形式の関係</h3>
 <p>色分け: <span style="background:#e8f5e9;border:1px solid #2e7d32;padding:0 6px">緑 = 形式（データの中身）</span> <span style="background:#e3f2fd;border:1px solid #1565c0;padding:0 6px">青 = CDN（エンジン供給元）</span></p>
-<p><strong>図1. 起動ボタン</strong> — 「▶ WebView」（Web タブ）クリックで、<strong>エクスポート（図3）→ route 変換・起動先解決（図4）→ ブラウザ起動・データ供給（図5）</strong>の順に逐次処理する（並列ではない）。エクスポートが完了してから起動されるため、開かれる .kasc は必ず最新。なお「Open Live View」（連携タブ、§2）は<strong>エクスポートを伴わない別経路</strong>で、<code>/live/kasc</code> のオンデマンド生成を使う（図6〜図9）。</p>
+<p><strong>図1. 起動ボタン</strong> — 「▶ WebView」（Web タブ）クリックで、<strong>エクスポート（図3）→ route 変換・起動先解決（図4）→ ブラウザ起動・データ供給（図5）</strong>の順に逐次処理する（並列ではない）。エクスポートが完了してから起動されるため、開かれる .kasc は必ず最新。なお「Open Live View」（Canvas タブ、§2）は<strong>エクスポートを伴わない別経路</strong>で、<code>/live/kasc</code> のオンデマンド生成を使う（図6〜図9）。</p>
 <pre><code class="language-mermaid">flowchart TB
     BTN["▶ WebView&lt;br/&gt;（geo_webview パネル Web タブ）"]
     BTN --&gt;|クリック| F3["図3: 形式でエクスポート&lt;br/&gt;.kasc + canvas_data/ を生成"]
@@ -175,7 +175,7 @@
     class D1,D2 fmt;</code></pre>
 <p>形式選択（<code>vector_format</code>）は全ルート共通の単一経路で <code>.kasc</code>+<code>canvas_data/</code> の中身を決め、CDN モード（エンジン供給元）とは独立 — どのモードでも同じ形式が効く。route 変換だけがモード依存。</p>
 <h3 id="出力フォルダ構成">出力フォルダ構成</h3>
-<p>通常のエクスポート物は<strong>静的配信専用</strong>で、<code>.kasc</code> に <code>live:</code> 行や <code>live.json</code> は出力されません。ライブ連携は 連携タブの <code>Open Live View</code> が使う <code>/live/kasc</code> 経路だけに限定されます。</p>
+<p>通常のエクスポート物は<strong>静的配信専用</strong>で、<code>.kasc</code> に <code>live:</code> 行や <code>live.json</code> は出力されません。ライブ連携は Canvas タブの <code>Open Live View</code> が使う <code>/live/kasc</code> 経路だけに限定されます。</p>
 <pre><code>&lt;out_dir&gt;/                    # 既定: &lt;ドキュメント&gt;/kasugai_canvas_qgis
 ├─ kasugai_canvas.kasc        # インスペクタ設定(外部プロジェクト登録対象)
 ├─ project.json               # {&quot;title&quot;: ...}

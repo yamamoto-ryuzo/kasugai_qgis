@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1. 概要 — QGISの3D画面 | geo_webview ドキュメント</title>
+<meta name="description" content="geo_webview ツールバー概要 — QGISに3D画面が加わる。編集中のプロジェクトをそのまま3D Tiles・地形付きで表示・操作できる3D画面の紹介">
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../style.css">
+<script src="../nav.js" defer></script>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>概要 — QGISの3D画面 <span class="version-badge" data-plugin-version hidden></span></h1>
+<p><a href="../index.html">geo_webview ドキュメント</a> / ツールバー</p>
+</header>
+<main>
+<section>
+<h2 id="使い方">使い方</h2>
+<p>ツールバーの2つのボタンを押すと、<strong>あなたの QGIS に3D画面が加わります</strong>。
+いま編集しているプロジェクトが、そのまま地形付き・3D Tiles 対応の3D画面として開き、
+回転・拡大・俯視での確認、編集内容の即時反映、選択地物のハイライトができます。
+セットアップやエクスポートは不要で、ボタンを押すだけです。</p>
+<figure style="margin:18px 0;text-align:center">
+<img src="../images/qgis-3d-screen-guide.jpg" alt="QGIS 3D画面機能 完全ガイド — コア機能と強み（リアルタイム自動同期・重い3Dデータも高速描画・2D見た目の完全再現）と2つの表示モード（Open Canvas Live View=別ウィンドウ / Open Canvas Main View=QGIS埋め込み）の比較" style="max-width:100%;border:1px solid #ddd;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08)">
+<figcaption style="font-size:.9em;color:#666;margin-top:6px">図1. QGIS 3D画面機能の全体像 — コア機能と2つの表示モード</figcaption>
+</figure>
+<figure style="margin:18px 0;text-align:center">
+<video src="../images/qgis-3d-screen-live.mp4" controls muted playsinline preload="metadata" style="max-width:100%;border:1px solid #ddd;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08)"></video>
+<figcaption style="font-size:.9em;color:#666;margin-top:6px">動画1. QGISの3D画面 — 2D編集を即座に立体化する仕組み。QGIS での編集が3D画面へリアルタイムに反映される様子</figcaption>
+</figure>
+<h3 id="3d画面でできること">3D画面でできること</h3>
+<ul>
+<li><strong>編集しながら3Dで確認する</strong> — QGIS でレイヤを編集・スタイル変更すると、
+3D画面へ自動で反映されます。保存や再出力の操作はいりません</li>
+<li><strong>重い3Dデータを快適に見る</strong> — 建物群や写真測量モデルの大規模 3D Tiles、
+地形（3D 地形の上に地図をドレープ）を、ブラウザの高速な描画でスムーズに動かせます</li>
+<li><strong>場所を見失わない</strong> — QGIS のキャンバスを動かすと3D画面の視点が追従します
+（逆方向の追従も選べます）。QGIS で選んだ地物は3D画面でハイライトされます</li>
+<li><strong>2D の見た目をそのまま再現</strong> — QGIS のシンボル・ラベル（QML スタイル）が
+3D画面にも引き継がれます。いつもの地図の見た目で立体確認できます</li>
+<li><strong>AI に操作させる</strong> — 3D画面の AI チャットから QGIS の操作や問い合わせができます</li>
+</ul>
+<h3 id="はじめかた">はじめかた</h3>
+<ul>
+<li>ツールバーの <img src="../images/icon_live_view.png" alt="Open Canvas Live View のツールバーアイコン" style="width:32px;height:32px;vertical-align:middle;margin-right:4px"> <strong>Open Canvas Live View</strong> を押すと、3D画面が<strong>別ウィンドウ</strong>で開きます。
+セカンドモニタに移してフル画面で使うのに向いています。実際のツールバーでは次のように並んでいます:<br>
+<img src="../images/qgis-toolbar-canvas-buttons.png" alt="QGIS ツールバーの2つの Canvas ビューボタン(実際の表示)" style="height:35px;image-rendering:auto;border:1px solid #ccc;border-radius:4px;margin:6px 0"></li>
+<li><img src="../images/icon_main_view.png" alt="Open Canvas Main View のツールバーアイコン" style="width:32px;height:32px;vertical-align:middle;margin-right:4px"> <strong>Open Canvas Main View</strong> を押すと、3D画面が <strong>QGIS の地図キャンバスの位置に埋め込まれ</strong>ます。
+もう一度押すと閉じます。1画面のまま2D/3Dを切り替える感覚で使えます</li>
+<li>どちらも同じ3D画面です。開いている間は常に最新のプロジェクトが映り、
+閉じても QGIS 側の作業へ影響はありません</li>
+</ul>
+<table>
+<tr><th>項目</th><th>Live View（別ウィンドウ）</th><th>Main View（QGIS埋め込み）</th></tr>
+<tr><td>最適な環境</td><td>2画面（サブモニタ運用）</td><td>1画面（ノートPCなど）</td></tr>
+<tr><td>表示スタイル</td><td>アドレスバー無しの専用ウィンドウ</td><td>QGISキャンバス位置への重ね合わせ</td></tr>
+<tr><td>主な用途</td><td>画面共有・常時3D確認・プレゼン</td><td>2D/3Dの手早く頻繁な切替</td></tr>
+</table>
+<h3 id="必要なシステム">必要なシステム</h3>
+<p>3D画面はエンジン（描画プログラム）を <strong>CDN ホスト版</strong>から取得して動くのが既定です。
+供給元は <strong>Canvas タブ（または Web タブ）の <code>CDN:</code> コンボ</strong>でいつでも切り替えられます。</p>
+<table>
+<tr><th>項目</th><th><img src="../images/icon_live_view.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:4px">Live View（別ウィンドウ）</th><th><img src="../images/icon_main_view.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:4px">Main View（QGIS埋め込み）</th></tr>
+<tr><td>OS</td><td>不問（Windows / macOS / Linux）</td><td><strong>Windows 限定</strong>（QGIS 内への埋め込みに Windows の仕組みを使うため）</td></tr>
+<tr><td>表示に使うもの</td><td>WebGL 対応ブラウザ（Chrome / Edge 推奨。無ければ既定ブラウザ）</td><td>QGIS 同梱の Python（PyQt6 + QtWebEngine。通常の QGIS インストールなら既定で揃っています）＋ WebGL が使える GPU/ドライバ</td></tr>
+<tr><td>KASUGAI Canvas のインストール</td><td colspan="2"><strong>既定では不要</strong> — CDN ホスト版（stable）をブラウザ等が直接読み込むため、<strong>インターネット接続</strong>があれば動きます</td></tr>
+</table>
+<ul>
+<li><strong>インターネット接続</strong> — 既定（<code>stable</code>）ではエンジンを GitHub Pages の CDN から取得するため必要です。
+データ自体は geo_webview の内蔵サーバ（localhost）から供給されます</li>
+<li><strong>KASUGAI Canvas のインストールが必要・有用な場合</strong>:
+閉鎖網・オフライン環境で使いたい場合（<code>CDN:</code> を <code>custom</code>＋ローカル web/ フォルダ、または <code>canvas</code> に切替）、
+rclone クラウドストレージ連携やローカルファイル保存などのアプリ版（V5）だけの機能を使いたい場合、
+アプリ一体運用（<code>canvas</code> モード）を明示的に選ぶ場合です</li>
+<li><strong>CDN コンボの選択肢</strong> — <code>stable</code>（安定版・既定）/ <code>unstable</code>（開発版）/
+<code>canvas</code>（稼働中の Canvas アプリ）/ <code>custom</code>（自前ホストの URL またはローカル web/ フォルダ。値入力欄の参照ボタンでフォルダを選べます）</li>
+</ul>
+<figure style="margin:16px 0;text-align:center">
+<img src="../images/qgis-mainview-embedded.png" alt="Main View で3D画面が QGIS の地図キャンバス位置に埋め込まれた実際の画面" style="max-width:100%;border:1px solid #ccc;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.15)">
+<figcaption style="color:#666;font-size:0.9em">図2. Main View で開いた実際の画面 — 3D画面が QGIS の地図キャンバス位置に埋め込まれ、左のパネル操作と並行して使えます</figcaption>
+</figure>
+<h3 id="こんな場面に">こんな場面に</h3>
+<table>
+<tr><th>場面</th><th>3D画面の役割</th></tr>
+<tr><td>建物モデル・点群・写真測量モデルを確認したい</td><td>大規模 3D Tiles でも快適に回転・ズーム。重さで諦めていた確認作業が回ります</td></tr>
+<tr><td>地形に沿って地図を見たい</td><td>3D 地形の上にベクター・ラスタをドレープ。尾根・谷・斜面の関係が直感的に分かります</td></tr>
+<tr><td>編集結果の立体感を確かめたい</td><td>編集が即時反映されるので、高さ・配置・見え方をその場で確認しながら進められます</td></tr>
+<tr><td>2画面で調査・説明したい</td><td>サブモニタに3D画面を出しっぱなしにし、メインの QGIS で編集。視点追従で同じ場所を見続けます</td></tr>
+<tr><td>1画面で手早く2D/3Dを切り替えたい</td><td>埋め込み（Main View）ならボタン1つで3Dを開閉。閉じると元の2D編集へそのまま戻ります</td></tr>
+</table>
+<h3 id="qgis本体の3dビューとの違い">QGIS 本体の3Dビューとの違い</h3>
+<ul>
+<li>QGIS 本体の 3Dビューは QGIS 内で完結する簡易確認に向きます。
+この3D画面はブラウザの高速描画を使うため、<strong>大規模な 3D Tiles や地形ドレープを
+実用速度で動かせる本格的な3D作業画面</strong>です</li>
+<li>建物などの 3D Tiles メッシュへの直接ドレープなど、QGIS 4.4 本体ではまだできない表現も
+こちらでは動きます。迷ったら3D画面（こちら）をメインに使うのがおすすめです</li>
+</ul>
+</section>
+<section>
+<h2 id="設定・ツール仕様">設定・ツール仕様</h2>
+<p><strong>図T-1. 3D画面の構成</strong> — 2つのボタンはどちらも同じ live 接続
+（<code>GET /live/kasc</code> のオンデマンド生成・エクスポート不要）へつながり、
+違いは画面の出し方だけです。</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph TB["ツールバー（QGISに3D画面を追加するボタン）"]
+        LV["Open Canvas Live View"]
+        MV["Open Canvas Main View"]
+    end
+    LV --&gt;|"外部ブラウザ&lt;br/&gt;（Chrome/Edge は専用ウィンドウ）"| EXT["別ウィンドウの3D画面&lt;br/&gt;2画面運用"]
+    MV --&gt;|"別プロセスの描画画面を&lt;br/&gt;QGIS キャンバスへ埋め込み"| EMB["QGIS 内に見える3D画面&lt;br/&gt;overlay / dock"]
+    EXT --&gt; KASC["GET /live/kasc&lt;br/&gt;現在プロジェクトから毎回生成&lt;br/&gt;（エクスポート不要）"]
+    EMB --&gt; KASC
+    KASC --&gt; SYNC["双方向 live 連携&lt;br/&gt;編集即時反映・視点追従・選択・Add to Canvas"]
+    classDef live fill:#fff3e0,stroke:#e65100,color:#bf360c;
+    class KASC,SYNC live;</code></pre>
+<ul>
+<li>3D画面の正体は KASUGAI Canvas（描画エンジンは Cesium が主軸。MapLibre/OpenLayers/Leaflet/GSI Maps/Navara へ切替可）で、
+QGIS プロジェクトを live で再生する専用ビューアとして動きます</li>
+<li>QGIS 4.x は内蔵 WebView で WebGL が使えない制約があるため、外部ブラウザ（Live View）または
+別プロセス埋め込み（Main View）の2方式で回避しています。利用者が意識する必要はありません</li>
+<li>エンジンの供給元は Web タブの <code>CDN:</code> コンボに従います。
+既定のホスト版（stable）なら KASUGAI Canvas アプリ未インストールでも動作し、
+閉鎖網ではローカル配信も選べます</li>
+</ul>
+</section>
+<section>
+<h2 id="関連仕様">関連仕様</h2>
+<ul>
+<li><a href="2-LiveViewボタン.html">2. 3D画面を別ウィンドウで開く（Open Canvas Live View）</a></li>
+<li><a href="3-MainViewボタン.html">3. 3D画面をQGIS内に表示する（Open Canvas Main View）</a></li>
+<li><a href="../use/1-2-Liveタブ.html#ツールバーボタン">ツールバーの2つの Canvas ビューボタン（対比表）</a></li>
+<li><a href="../use/1-2-Liveタブ.html">2. Canvas タブ — Live / KASC</a>（双方向連携の詳細仕様・図6〜図9）</li>
+</ul>
+</section>
+</main>
+</div>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

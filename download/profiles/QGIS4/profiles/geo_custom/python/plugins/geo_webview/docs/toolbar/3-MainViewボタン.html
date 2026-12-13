@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3. 3D画面をQGIS内に表示する（Open Canvas Main View） | geo_webview ドキュメント</title>
+<meta name="description" content="Open Canvas Main View — QGISの3D画面を地図キャンバスの位置に埋め込んで表示し、1画面で2D/3Dを切り替える方法">
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../style.css">
+<script src="../nav.js" defer></script>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>3. 3D画面をQGIS内に表示する <span class="version-badge" data-plugin-version hidden></span></h1>
+<p><a href="../index.html">geo_webview ドキュメント</a> / ツールバー / Open Canvas Main View</p>
+</header>
+<main>
+<section>
+<h2 id="使い方">使い方</h2>
+<p><img src="../images/icon_main_view.png" alt="Open Canvas Main View のツールバーアイコン" style="width:32px;height:32px;vertical-align:middle;margin-right:4px"> <strong>Open Canvas Main View</strong>（上のアイコンが目印）を押すと、QGIS の3D画面が<strong>地図キャンバスの位置に
+埋め込まれて</strong>表示されます。別ウィンドウを開かず、QGIS の中に3D画面が現れるので、
+<strong>1つの画面のまま2Dと3Dを切り替える感覚</strong>で使えます。</p>
+<figure style="margin:16px 0;text-align:center">
+<img src="../images/qgis-mainview-embedded.png" alt="Main View で3D画面が QGIS 内に埋め込まれた実際の画面" style="max-width:100%;border:1px solid #ccc;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,0.15)">
+<figcaption style="color:#666;font-size:0.9em">図1. Main View で開いた実際の画面 — QGIS の地図キャンバス位置に3D画面が埋め込まれています</figcaption>
+</figure>
+<h3 id="基本操作">基本操作</h3>
+<ul>
+<li><strong>開く・閉じる</strong> — ボタンはトグルです。1回押すと3D画面が開き、
+もう一度押すと閉じて元の2Dキャンバスへ戻ります</li>
+<li><strong>開いている間</strong> — 編集内容は自動で反映されます。埋め込み画面のパネル類は
+最小化されていて操作の邪魔になりません。方位コンパスが表示されているので、
+現在の向きはいつでも分かります</li>
+<li><strong>QGIS の他のパネル</strong> — ドックやツールバーはそのまま残ります。
+3D画面の下にある2Dキャンバスは開いている間だけ描画を休止し、閉じると元どおり動きます</li>
+</ul>
+<h3 id="モードとエンジン">表示モードとエンジン</h3>
+<ul>
+<li>ツールバーボタンは <strong>overlay モード</strong>（地図キャンバスに重ねる）で開きます。
+ウィンドウをリサイズしても3D画面はキャンバスに追随します</li>
+<li><strong>dock モード</strong>（右ドックへの埋め込み）で常駐させたい場合や、
+MapLibre など別エンジンで開きたい場合は、bridge <code>canvasMainView</code> から指定できます
+（AI/外部アプリ向けの経路。engine・mode を指定）</li>
+</ul>
+<h3 id="用途">こんな使い方に</h3>
+<ul>
+<li><strong>1画面での編集作業</strong> — ノートPC1台やモニタ1台の環境で、
+編集中にさっと3D確認して閉じる、を繰り返せます</li>
+<li><strong>2D と3Dの見比べ</strong> — 同じキャンバス位置で開閉するので、
+2D の編集画面と3Dの見え方の対応が取りやすいです</li>
+<li>セカンドモニタへ大きく出して使いたい場合は
+<a href="2-LiveViewボタン.html">2. 3D画面を別ウィンドウで開く</a> が向いています</li>
+</ul>
+</section>
+<section>
+<h2 id="設定・ツール仕様">設定・ツール仕様</h2>
+<ul>
+<li>実体は <code>plugin.py: toggle_embedded_live_view()</code>（開閉トグル）→
+<code>open_embedded_live_view(engine, mode)</code>。制御は <code>canvas_embedded.py</code> の
+コントローラが担い、viewer プロセスは <code>canvas_embed_host.py</code> です</li>
+<li><strong>別プロセス構成</strong> — QGIS 内蔵 WebEngine では WebGL が使えないため、
+独立した Python プロセスの QWebEngineView で描画し、そのネイティブウィンドウを
+Win32 の reparent で QGIS キャンバス上のホスト widget へ埋め込みます。
+ジオメトリ同期は実際にサイズ/位置が変わった時だけ実行します</li>
+<li><strong>開くときの URL</strong> — <code>panel=collapsed</code> 付きで Canvas 本体のレイヤパネルを
+最小化し、ナビゲーションは <code>compass-only</code>（方位コンパス＋最小化ボタン）に留めます</li>
+<li><strong>二重起動の防止</strong> — 同一 engine/mode/URL で既に稼働中なら新規プロセスを起こさず
+再利用します（v4.42.1 で起動の固定待ちも除去され高速化）</li>
+<li><strong>孤児プロセスの防止</strong> — ホストは親 QGIS の PID を監視し、QGIS のクラッシュ・
+強制終了時には残らず自動終了します</li>
+<li><strong>終了</strong> — 状態を持たない viewer は即時終了し、従来の graceful close timeout による
+GUI ブロック（2〜3秒級）を解消済みです（v4.42.1）</li>
+<li>bridge <code>canvasMainView</code> は <code>open</code>（既定）/ <code>close</code> / <code>status</code>、
+engine（cesium/maplibre/openlayers/leaflet/gsimaps/navara）、mode（overlay/dock）を持ち、
+status では state・winId・WebGL renderer 等を返します。AI 制御の正規経路です</li>
+</ul>
+</section>
+<section>
+<h2 id="関連仕様">関連仕様</h2>
+<ul>
+<li><a href="1-概要.html">1. 概要 — QGISの3D画面</a></li>
+<li><a href="../use/1-2-Liveタブ.html">2. Canvas タブ — Live / KASC</a>（双方向連携・図6〜図9）</li>
+<li><a href="../use/1-2-Liveタブ.html#ツールバーボタン">ツールバーの2つの Canvas ビューボタン（対比表）</a></li>
+<li><a href="2-LiveViewボタン.html">2. 3D画面を別ウィンドウで開く（Open Canvas Live View）</a></li>
+<li><a href="../use/1-1-Webタブ.html">1. Web タブ</a>（CDN コンボ・エンジン供給元）</li>
+</ul>
+</section>
+</main>
+</div>
+<script type="module" src="../assets/site.js"></script>
+</body>
+</html>

@@ -355,7 +355,6 @@
     "Other": "Прочее",
     "Canvas Live": "Canvas Live",
     "Live": "Live",
-    "Open Live View": "Открыть live-вид",
     "Open the current project as a live view in the browser (served on demand via /live/kasc — no export needed)": "Открывает текущий проект как live-вид в браузере (обслуживается по запросу через /live/kasc — экспорт не требуется)",
     "Follow QGIS canvas": "Следовать за картой QGIS",
     "Make the Canvas camera follow the QGIS canvas": "Камера Canvas следует за картой QGIS",
@@ -397,7 +396,16 @@
     ".kasc import failed: {0}": "Ошибка импорта .kasc: {0}",
     ".kasc import report": "Отчёт импорта .kasc",
     " (replaced {0} previous layer(s))": " (заменено прежних слоёв: {0})",
-    "Integration": "Интеграция"
+    "Canvas": "Canvas",
+    "Open or close the embedded Canvas Main View (a separate-process WebGL window embedded in the QGIS window — Windows only). Uses the engine selected above": "Открыть или закрыть встроенный главный вид Canvas (окно WebGL отдельного процесса, встроенное в окно QGIS — только Windows). Используется выбранный выше движок",
+    "Overlay on map canvas": "Поверх карты",
+    "Dock on right side": "В панели справа",
+    "How the embedded Canvas Main View is displayed — overlaid on the QGIS map canvas, or embedded in a right dock": "Как отображается встроенный главный вид Canvas — поверх холста карты QGIS или встроенный в правую панель",
+    "Canvas Main View": "Главный вид Canvas",
+    "Embedded Canvas view failed: {0}": "Сбой встроенного вида Canvas: {0}",
+    "Open Canvas Main View": "Открыть главный вид Canvas",
+    "Select the local web/ folder": "Выберите локальную папку web/",
+    "Browse for a local web/ folder (sets 'custom' mode with a folder path — served at /<engine>/ by this server)": "Выбрать локальную папку web/ (устанавливает режим 'custom' с путём к папке — обслуживается на /<engine>/ этим сервером)"
   },
   "geo_webview.page": {
     "  rotation: ": "  поворот: ",

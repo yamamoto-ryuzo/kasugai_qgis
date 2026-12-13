@@ -2587,7 +2587,7 @@ dependencies = [
 
 [[package]]
 name = "qgis_launcher"
-version = "2.9.8"
+version = "2.9.9"
 dependencies = [
  "axum",
  "clap",
