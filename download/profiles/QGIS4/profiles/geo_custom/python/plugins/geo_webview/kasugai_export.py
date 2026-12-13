@@ -1170,16 +1170,35 @@ def _kasc_escape(text):
     return re.sub(r'[|\r\n]+', ' ', str(text or '')).strip()
 
 
-def _kasc_layer_title(groups, leaf_name, exclusive_groups=None):
+def _tree_node_parent_exclusive(tnode):
+    """レイヤツリーノード直属親の排他状態を返す(不明なら None)。"""
+    try:
+        parent = tnode.parent() if tnode is not None else None
+    except Exception:  # nosec B110  # QGIS版差異/破棄途中を許容
+        return None
+    try:
+        if parent is not None:
+            return bool(parent.isMutuallyExclusive())
+    except Exception:  # nosec B110  # QGIS版差異の許容
+        pass
+    return None
+
+
+def _kasc_layer_title(groups, leaf_name, exclusive_groups=None,
+                      parent_exclusive=None):
     """レイヤツリーのパンくずタイトルを返す。
 
-    直系の親グループが相互排他(exclusive_groups に収集済み)なら
-    親子間を ``//`` で繋ぐ(Canvas の排他グループ指定と同規則)。
+    直系の親グループが相互排他なら親子間を ``//`` で繋ぐ(Canvas の
+    排他グループ指定と同規則)。同名の通常/排他グループが並存する場合は
+    名前パスだけでは区別できないため、``parent_exclusive`` に実ノードの
+    状態を渡す。省略時は従来互換として exclusive_groups のパス集合を使う。
     """
     parts = ([_kasc_escape(g) for g in groups if g] +
              [_kasc_escape(leaf_name)])
-    if len(parts) > 1 and exclusive_groups is not None \
-            and tuple(groups) in exclusive_groups:
+    if parent_exclusive is None:
+        parent_exclusive = (exclusive_groups is not None
+                            and tuple(groups) in exclusive_groups)
+    if len(parts) > 1 and parent_exclusive:
         return '/'.join(parts[:-1]) + '//' + parts[-1]
     return '/'.join(parts)
 
@@ -1778,6 +1797,51 @@ def _quantizedmesh_endpoint_ref(ref):
     return value
 
 
+def _tiledscene_target(layer):
+    """tiled scene レイヤ source から参照 URL/パスを取り出す。"""
+    src = layer.source() or ''
+    m = re.search(r'(?:^|&)url=([^&]+)', src)
+    target = urllib.parse.unquote(m.group(1)) if m else src.strip()
+    if target.startswith('/vsicurl/'):
+        target = target[len('/vsicurl/'):]
+    return target
+
+
+def _tiledscene_remote_ref(layer):
+    """http(s) tiled scene 参照だけを返す。ローカル/非対応は None。"""
+    target = _tiledscene_target(layer)
+    if not target or not re.match(r'https?://', target):
+        return None
+    # Cesium tileset.json / quantized-mesh layer.json を対象とする
+    # (Esri i3s 等の SceneServer URL は除外)。quantizedmesh は
+    # provider 明示済みなら layer.json 名を持たない endpoint URL も許容する。
+    if (target.split('?')[0].lower().endswith('.json')
+            or _tiledscene_provider(layer) == 'quantizedmesh'):
+        return target
+    return None
+
+
+DEM_GROUP_NAME = 'DEM'
+
+
+def _is_dem_group_path(groups):
+    """root 固定の ``DEM`` グループ配下かを返す。"""
+    return bool(groups and str(groups[0] or '').strip().lower()
+                == DEM_GROUP_NAME.lower())
+
+
+def _is_dem_terrain_source(layer, groups):
+    """DEM グループ内の quantized-mesh terrain ソースレイヤかを返す。
+
+    ``DEM`` は地形ソース専用の特別グループであり、quantized-mesh を
+    Canvas の通常 3dtiles レイヤ行として出さない。実際の地形利用は
+    ``terrain:`` 行へ集約する。
+    """
+    return (_is_dem_group_path(groups)
+            and _is_tiled_scene(layer)
+            and _tiledscene_provider(layer) == 'quantizedmesh')
+
+
 def _tiledscene_ref(layer, slug, data_dir, copied, warnings, write=True):
     """3D Tiles/quantized-mesh レイヤの参照先を返す。解決できなければ None。
 
@@ -1788,20 +1852,13 @@ def _tiledscene_ref(layer, slug, data_dir, copied, warnings, write=True):
     write=False(非表示 base: 候補の参照のみ出力)時はリンク参照または
     既存複製の再利用のみ行い、新規複製が必要なら None。
     """
-    src = layer.source() or ''
-    m = re.search(r'(?:^|&)url=([^&]+)', src)
-    target = urllib.parse.unquote(m.group(1)) if m else src.strip()
+    target = _tiledscene_target(layer)
     if not target:
         return None
-    if target.startswith('/vsicurl/'):
-        target = target[len('/vsicurl/'):]
+    remote = _tiledscene_remote_ref(layer)
+    if remote:
+        return remote
     if re.match(r'https?://', target):
-        # Cesium tileset.json / quantized-mesh layer.json を対象とする
-        # (Esri i3s 等の SceneServer URL は除外)。quantizedmesh は
-        # provider 明示済みなら layer.json 名を持たない endpoint URL も許容する。
-        if (target.split('?')[0].lower().endswith('.json')
-                or _tiledscene_provider(layer) == 'quantizedmesh'):
-            return target
         return None
     path = _local_path(target)
     index_name = _tiledscene_index_name(layer, target)
@@ -1824,6 +1881,52 @@ def _tiledscene_ref(layer, slug, data_dir, copied, warnings, write=True):
     if not _copy_tree_to_data(base_dir, data_dir, slug, copied, write=write):
         return None
     return _dref(data_dir, '{0}/{1}'.format(slug, os.path.basename(ts_path)))
+
+
+def _dem_terrain_fallback_line(tree, data_dir=None, used_names=None,
+                               copied=None, warnings=None):
+    """DEM グループの quantized-mesh から ``terrain:`` 行を合成する。
+
+    QGIS の root ``DEM`` グループは terrain ソース専用の特別グループ。
+    保存済み3Dビューに terrain 設定が無い場合でも、DEM グループへ
+    quantized-mesh ソースがあるときは Canvas/KASC では通常の 3dtiles
+    レイヤではなく地形指定として出力する。KASC は terrain を1件だけ
+    持つため、表示中候補を優先し、無ければツリー順の先頭を使う。
+    """
+    candidates = []
+    for layer, groups, visible, tnode in tree or []:
+        try:
+            if _is_dem_terrain_source(layer, groups):
+                candidates.append((layer, groups, visible, tnode))
+        except Exception:  # nosec B112  # 個別レイヤ破損を許容
+            continue
+    if not candidates:
+        return None
+    chosen = next((entry for entry in candidates if entry[2]),
+                  candidates[0])
+    layer, groups, _visible, tnode = chosen
+    slug = (_slugify(layer.name() or 'terrain', used_names)
+            if used_names is not None else 'terrain')
+    if data_dir is not None:
+        ref = _tiledscene_ref(layer, slug, data_dir,
+                              copied if copied is not None else {},
+                              warnings if warnings is not None else [])
+    else:
+        ref = _tiledscene_remote_ref(layer)
+    if not ref:
+        if warnings is not None:
+            warnings.append(
+                '{0}: DEM terrain参照を解決できないため terrain: 行を出力'
+                'しません'.format(layer.name()))
+        return None
+    endpoint = _quantizedmesh_endpoint_ref(ref)
+    title = _kasc_layer_title(
+        groups, layer.name(),
+        parent_exclusive=_tree_node_parent_exclusive(tnode))
+    return ('terrain: qgis | generator=quantizedmesh | elevation={0} | '
+            'url={1}').format(
+        urllib.parse.quote(str(title or ''), safe=''),
+        _kasc_escape(endpoint))
 
 
 def _local_xyz_template(url, slug, data_dir, copied, warnings, write=True):
@@ -4319,8 +4422,7 @@ def _threed_lines(project, warnings, data_dir=None, used_names=None,
                     # 区別も保てる。copied をレイヤ行出力と共有してローカル
                     # タイルツリーの二重複製を防ぐ。
                     if (gtype.lower().replace('-', '').replace('_', '')
-                            == 'quantizedmesh'
-                            and elev_id and data_dir is not None):
+                            == 'quantizedmesh' and elev_id):
                         try:
                             elev_layer = project.mapLayer(elev_id)
                             if (elev_layer is not None
@@ -4329,10 +4431,17 @@ def _threed_lines(project, warnings, data_dir=None, used_names=None,
                                     elev_layer.name() or 'terrain',
                                     used_names)
                                     if used_names is not None else 'terrain')
-                                ref = _tiledscene_ref(
+                                # static export ではローカルタイルも
+                                # canvas_data へ複製する。live(data_dir=None)
+                                # では複製を作らず、remote endpoint だけを
+                                # terrain:url へ出す(Canvas は url= 指定を
+                                # 直接 CesiumTerrainProvider として使う)。
+                                ref = (_tiledscene_ref(
                                     elev_layer, slug, data_dir,
                                     copied if copied is not None else {},
                                     warnings)
+                                    if data_dir is not None
+                                    else _tiledscene_remote_ref(elev_layer))
                                 if ref:
                                     opts.append('url={0}'.format(
                                         _kasc_escape(
@@ -5108,11 +5217,21 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                 '{0} (Canvasへ引き継がない設定のため出力対象外)'.format(
                     layer.name()))
             continue
+        if _is_dem_terrain_source(layer, groups):
+            # DEM グループは terrain ソース専用。quantized-mesh を
+            # 通常の 3dtiles 表示レイヤとして Canvas へ出すと地形ではなく
+            # タイル物体扱いになるため、terrain: 行へ集約する。
+            skipped.append(
+                '{0} (DEM terrainソースのため terrain: 行へ集約)'.format(
+                    layer.name()))
+            continue
         # 「背景図」「basemap」名のグループはベースマップ候補の入れ物。
         # 中の XYZ レイヤはレイヤ行ではなく base: 行として登録する
         # (グループ名はタイトルから外し、配下のサブグループは残す)
         bm_idx = _basemap_group_index(groups, basemap_names)
-        title = _kasc_layer_title(groups, layer.name(), exclusive_groups)
+        title = _kasc_layer_title(
+            groups, layer.name(), exclusive_groups,
+            parent_exclusive=_tree_node_parent_exclusive(tnode))
         # レイヤ別オプション(site=/order=/list=off/追加opts)。
         # カスタムレイヤタブ ON のときグループ名を site= として自動付与、
         # customProperty(kasugai_site 等)は設定有無に関わらず常時有効
@@ -5778,8 +5897,15 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
     # 保存済み3Dビュー → cam:QGIS3D 行 + terrain: 行
     # + アニメーション → fly_geojson: 行(#60)
     try:
-        header.extend(_threed_lines(project, warnings, data_dir,
-                                    used_names, copied))
+        threed_lines = _threed_lines(project, warnings, data_dir,
+                                     used_names, copied)
+        header.extend(threed_lines)
+        if not any(line.startswith('terrain:') for line in threed_lines):
+            dem_terrain = _dem_terrain_fallback_line(
+                tree, data_dir=data_dir, used_names=used_names,
+                copied=copied, warnings=warnings)
+            if dem_terrain:
+                header.append(dem_terrain)
     except Exception as e:
         warnings.append('3Dビュー出力失敗: {0}'.format(e))
 
@@ -5793,7 +5919,8 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                 if id(layer) in basemap_layer_ids:
                     continue  # base: 行へ回したレイヤはテーマ対象外
                 title_by_id[layer.id()] = _kasc_layer_title(
-                    groups, layer.name(), exclusive_groups)
+                    groups, layer.name(), exclusive_groups,
+                    parent_exclusive=_tree_node_parent_exclusive(_tn))
             for name in theme_names:
                 try:
                     visible_ids = set(

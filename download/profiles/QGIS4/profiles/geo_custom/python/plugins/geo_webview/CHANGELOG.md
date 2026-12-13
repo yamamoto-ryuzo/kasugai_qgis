@@ -1,5 +1,14 @@
 # 変更履歴(Changelog)
 
+## 4.42.0
+
+- **KASC Import で排他グループと通常グループを同名でも別ノードとして復元** — `A/B/レイヤ`（通常）と `A/B//レイヤ`（排他）が同じ `B` グループへ合成され、排他設定やレイヤ所属が混ざる問題を修正。グループパスを名前だけでなく regular/exclusive 種別付きで辿り、排他側だけ `mutually exclusive` を設定する。`base:`/`DEM` の固定グループも同名のユーザーグループと混ざらないよう種別を区別し、従来どおり末尾固定順を維持する
+- **DEM グループを terrain ソース専用として往復** — QGIS のルート `DEM` グループ内にある quantized-mesh は、通常の表示用 `3dtiles:` 行ではなく `terrain: qgis | generator=quantizedmesh | ... | url=<endpoint>` としてエクスポート/Live KASC へ出力する。保存済み3Dビューの terrain 設定が無くても DEM グループの quantized-mesh から `terrain:` 行を合成し、Canvas 側へ地形 endpoint を引き渡す。逆取り込みでは `terrain:` が実際に QGIS 3D View の terrain elevation へ適用され、同じ quantized-mesh URL が DEM プリセット/既存 terrain ソースとして登録済みなら重複レイヤを追加せず既存レイヤを再利用する。旧形式の `3dtiles: DEM/... quantizedmesh` 行も表示レイヤではなく terrain ソースとして解釈し、terrain 行が無い場合は合成する
+
+## 4.41.0
+
+- **DEM/背景図グループの末尾固定順** — レイヤツリー末尾(下側)を上から `背景図` → `DEM` の順(末尾から見て `DEM` → `背景図`)に固定する。起動時 DEM 自動補完で `DEM` が先に存在していても、KASC Import の `base:` 復元や DEM 登録時に順序を正規化し、DEM が上位へ来て通常レイヤを隠す状態を防ぐ
+
 ## 4.40.1
 
 - **plugins.qgis.org Bandit スキャン指摘の解消** — 4.39.0 で追加した Open Canvas Main View の埋め込みホスト/コントローラにある意図的な try/except/pass 23箇所へ `# nosec B110` を付記し、サイト側セキュリティスキャンで 4.40.0 が BLOCKED になる原因を解消。動作変更なし

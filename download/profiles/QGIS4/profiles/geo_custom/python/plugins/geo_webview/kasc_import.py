@@ -406,10 +406,46 @@ def inspect_kasc(source, timeout=15):
 # QGIS 依存部(以下は全て関数内importに閉じ込め)
 # ---------------------------------------------------------------------------
 
+def _split_title_parts(title):
+    """タイトルを ``(要素名, 直後の区切り)`` 列へ分解する。
+
+    KASC/Canvas の排他グループ指定 ``//`` は1つの区切りとして扱い、
+    通常の ``/`` と区別できるよう連続スラッシュを潰さず保持する。
+    """
+    raw = str(title or "")
+    pieces = []
+    separators = []
+    pos = 0
+    for match in re.finditer(r"[\\/]+", raw):
+        pieces.append(raw[pos:match.start()])
+        separators.append(match.group(0))
+        pos = match.end()
+    pieces.append(raw[pos:])
+    items = []
+    for i, piece in enumerate(pieces):
+        name = piece.strip()
+        sep = separators[i] if i < len(separators) else ""
+        if name:
+            items.append((name, sep))
+    return items
+
+
+def _title_group_specs(title):
+    """タイトルのグループ階層を ``(名前, 排他フラグ)`` 列で返す。
+
+    ``A/B//C`` では ``B`` の直後が二重スラッシュなので
+    ``[(A, False), (B, True)]``。``C`` はリーフ名なので含まない。
+    """
+    items = _split_title_parts(title)
+    return [(name, len(sep) >= 2) for name, sep in items[:-1]]
+
+
 def _title_leaf(title):
     """'g1/g2/名' → リーフ名。'//' (排他グループ) も分割対象。"""
-    t = str(title or "").replace("//", "/")
-    return t.split("/")[-1].strip() or str(title or "layer")
+    items = _split_title_parts(title)
+    if items:
+        return items[-1][0]
+    return str(title or "layer")
 
 
 def _norm_title(s):
@@ -428,22 +464,13 @@ def _source_key(source):
 
 def _title_groups(title):
     """'g1/g2/名' → ['g1','g2']。"""
-    t = str(title or "").replace("//", "/")
-    parts = [p.strip() for p in t.split("/") if p.strip()]
-    return parts[:-1]
+    return [name for name, _exclusive in _title_group_specs(title)]
 
 
 def _exclusive_groups(title):
     """'g1//g2/名' → 排他扱いの親グループ名一覧(//直前の末端名)。"""
-    parts = str(title or "").split("//")
-    if len(parts) < 2:
-        return []
-    out = []
-    for p in parts[:-1]:
-        seg = [s.strip() for s in p.split("/") if s.strip()]
-        if seg:
-            out.append(seg[-1])
-    return out
+    return [name for name, exclusive in _title_group_specs(title)
+            if exclusive]
 
 
 # ---------------------------------------------------------------------------
@@ -1029,14 +1056,25 @@ def _is_group_node(node):
 
 
 def _find_group(root, path_parts):
-    """ルートからパスを辿ってグループノードを探す(無ければ None)。"""
+    """ルートからパスを辿ってグループノードを探す(無ければ None)。
+
+    要素が ``(名前, 排他フラグ)`` の場合は regular/exclusive 種別も
+    一致するノードだけを辿る。文字列だけの旧形式パスは同名の先頭一致とする。
+    """
     node = root
-    for name in path_parts:
-        found = None
-        for ch in node.children():
-            if _is_group_node(ch) and ch.name() == name:
-                found = ch
-                break
+    for part in path_parts:
+        exact = isinstance(part, (tuple, list)) and len(part) >= 2
+        name = str((part[0] if exact else part) or "")
+        if not name:
+            return None
+        if exact:
+            found = _direct_child_group(node, name, bool(part[1]))
+        else:
+            found = None
+            for ch in node.children():
+                if _is_group_node(ch) and ch.name() == name:
+                    found = ch
+                    break
         if found is None:
             return None
         node = found
@@ -1044,6 +1082,7 @@ def _find_group(root, path_parts):
 
 
 _TAG = "kasc_source"
+_GROUP_KIND = "kasc_group_kind"
 
 # QGIS 側で base: 候補をまとめる正規グループ名。
 # kasugai_export.BASEMAP_GROUP_NAMES の内蔵名と揃え、再送出で
@@ -1056,6 +1095,12 @@ _BASEMAP_GROUP_NAME = "背景図"
 # quantized-mesh/Terrain-RGB ではなく地理院独自RGBのため、QGIS では
 # 参考用 XYZ ラスタとして登録する(terrain elevation には自動使用しない)。
 _DEM_GROUP_NAME = "DEM"
+
+# レイヤツリー末尾の固定順(上から見て 背景図 → DEM。
+# 末尾側から見ると DEM → 背景図)。DEM を通常レイヤより上へ置かない。
+# 同名の通常グループと混ざらないよう、(名前, 排他フラグ) で識別する。
+_BOTTOM_GROUP_ORDER = ((_BASEMAP_GROUP_NAME, True), (_DEM_GROUP_NAME, False))
+
 _DEM_PRESET_REEARTH_ELLIPSOID = (
     "https://terrain.reearth.land/cesium-mesh/ellipsoid")
 _DEM_PRESET_REEARTH_ELEVATION = (
@@ -1148,12 +1193,215 @@ def _terrain_generator_name(opts):
     return "quantizedmesh" if (opts or {}).get("url") else "flat"
 
 
-def _set_mutually_exclusive(node):
-    """レイヤツリーグループを排他選択へ設定(失敗は無視)。"""
+def _is_dem_group_title(title):
+    """タイトルが root 固定の ``DEM`` グループ配下かを返す。"""
+    specs = _title_group_specs(title)
+    return bool(specs and specs[0][0].strip().lower()
+                == _DEM_GROUP_NAME.lower())
+
+
+def _is_dem_terrain_item(item):
+    """DEM グループ内の quantized-mesh 3dtiles 行かを返す。"""
+    if str((item or {}).get("type") or "").lower() != "3dtiles":
+        return False
+    if not _is_dem_group_title((item or {}).get("title")):
+        return False
+    return _tiledscene_provider(
+        (item or {}).get("url"), (item or {}).get("opts")) == "quantizedmesh"
+
+
+def _dem_terrain_items(doc):
+    """``.kasc`` レイヤ行のうち DEM グループ terrain ソース行を返す。"""
+    return [item for item in (doc or {}).get("layers") or []
+            if _is_dem_terrain_item(item)]
+
+
+def _prepare_dem_terrain_rows(doc):
+    """DEM グループの quantized-mesh 行を terrain ソースとして正規化する。
+
+    QGIS の ``DEM`` グループは地形ソース専用の特別グループであり、
+    quantized-mesh 行は通常の表示レイヤではなく terrain elevation の
+    候補として扱う。旧形式/手書きの ``3dtiles: DEM/...`` 行だけを持つ
+    .kasc でも地形が復元できるよう、terrain 行が無い場合は先頭候補
+    (visible 指定があればそれを優先)から ``terrain:`` 相当を合成する。
+    Canvas へ表示レイヤとして出すものではないため、DEM グループ内の
+    quantized-mesh 行は常に非表示へ倒す。
+    """
+    items = _dem_terrain_items(doc)
+    if not items:
+        return 0
+    chosen = next((item for item in items if item.get("visible")), items[0])
+    for item in items:
+        item["visible"] = False
+    if not doc.get("terrain"):
+        opts = {"generator": "quantizedmesh",
+                "elevation": str(chosen.get("title") or "terrain")}
+        url = str(chosen.get("url") or "").strip()
+        if url:
+            opts["url"] = url
+        doc["terrain"] = {
+            "type": "terrain", "title": "qgis", "url": "",
+            "opts": opts,
+            "line": "# synthesized terrain from DEM group"}
+    return len(items)
+
+
+def _set_mutually_exclusive_state(node, enabled):
+    """レイヤツリーグループの排他選択状態を設定(失敗は無視)。"""
     try:
-        node.setIsMutuallyExclusive(True)
+        node.setIsMutuallyExclusive(bool(enabled))
     except Exception:  # nosec B110  # QGIS版差異の許容
         pass
+
+
+def _set_mutually_exclusive(node):
+    """レイヤツリーグループを排他選択へ設定(失敗は無視)。"""
+    _set_mutually_exclusive_state(node, True)
+
+
+def _group_is_exclusive(node):
+    """グループの排他選択状態を返す(取得不可なら通常扱い)。"""
+    try:
+        return bool(node.isMutuallyExclusive())
+    except Exception:  # nosec B110  # QGIS版差異/破棄途中を許容
+        return bool(getattr(node, "exclusive", False))
+
+
+def _set_group_kind(node, exclusive):
+    """グループの regular/exclusive 種別をカスタムプロパティへ記録する。"""
+    try:
+        node.setCustomProperty(
+            _GROUP_KIND, "exclusive" if exclusive else "regular")
+    except Exception:  # nosec B110  # QGIS版差異の許容
+        pass
+
+
+def _group_kind_matches(node, exclusive):
+    """グループが要求された regular/exclusive 種別かを返す。
+
+    QGIS 本体が mutually-exclusive 状態を持つ環境では実状態を優先し、
+    ユーザーが後から排他設定を切り替えた場合もその状態へ従う。
+    旧版等で状態取得できない場合だけ、作成時のカスタムプロパティを使う。
+    """
+    want = bool(exclusive)
+    if hasattr(node, "isMutuallyExclusive"):
+        return _group_is_exclusive(node) == want
+    try:
+        kind = str(node.customProperty(_GROUP_KIND) or "")
+        if kind in ("regular", "exclusive"):
+            return (kind == "exclusive") == want
+    except Exception:  # nosec B110  # 判定不可時は通常扱いへフォールバック
+        pass
+    return _group_is_exclusive(node) == want
+
+
+def _direct_child_group(parent, name, exclusive=None):
+    """parent 直下の同名グループノードを返す。
+
+    ``exclusive`` 指定時は regular/exclusive 種別も一致するものだけを返す。
+    同名でも排他グループと通常グループは別ノードとして扱う。
+    """
+    try:
+        children = list(parent.children())
+    except Exception:  # nosec B110  # 破棄途中ノードを許容
+        return None
+    for child in children:
+        try:
+            if not (_is_group_node(child) and child.name() == name):
+                continue
+            if exclusive is not None and \
+                    not _group_kind_matches(child, exclusive):
+                continue
+            return child
+        except Exception:  # nosec B112  # 個別ノード破損を許容
+            continue
+    return None
+
+
+def _move_direct_group_to_end(parent, name, exclusive=None):
+    """parent 直下の指定グループを末尾へ移し、移動後ノードを返す。"""
+    try:
+        children = list(parent.children())
+    except Exception:  # nosec B110  # 破棄途中ノードを許容
+        return None
+    node = None
+    index = -1
+    for i, child in enumerate(children):
+        try:
+            if not (_is_group_node(child) and child.name() == name):
+                continue
+            if exclusive is not None and \
+                    not _group_kind_matches(child, exclusive):
+                continue
+            node = child
+            index = i
+            break
+        except Exception:  # nosec B112  # 個別ノード破損を許容
+            continue
+    if node is None:
+        return None
+    if index == len(children) - 1:
+        return node
+    try:
+        clone = node.clone()
+        parent.insertChildNode(-1, clone)
+        parent.removeChildNode(node)
+        if exclusive is not None:
+            _set_mutually_exclusive_state(clone, exclusive)
+            _set_group_kind(clone, exclusive)
+        return clone
+    except Exception:  # nosec B110  # QGIS版差異/破棄途中の許容
+        return node
+
+
+def _normalize_fixed_bottom_groups(parent):
+    """背景図/DEM を parent 末尾の固定順へ正規化する。
+
+    レイヤツリーは上から下へ描画の下位側へ進むため、通常レイヤより
+    下(末尾)へ ``背景図`` → ``DEM`` の順に置く。末尾側から見ると
+    ユーザー指定どおり ``DEM`` → ``背景図`` である。
+    """
+    try:
+        children = list(parent.children())
+    except Exception:  # nosec B110  # 破棄途中ノードを許容
+        return
+    present = [
+        (name, exclusive) for name, exclusive in _BOTTOM_GROUP_ORDER
+        if _direct_child_group(parent, name, exclusive) is not None]
+    if not present:
+        return
+    tail = children[len(children) - len(present):]
+    tail_names = []
+    for child in tail:
+        try:
+            tail_names.append(
+                (child.name(), _group_is_exclusive(child))
+                if _is_group_node(child) else (None, None))
+        except Exception:  # nosec B112  # 個別ノード破損を許容
+            tail_names.append((None, None))
+    if tail_names == present:
+        return
+    for name, exclusive in present:
+        _move_direct_group_to_end(parent, name, exclusive)
+
+
+def _ensure_fixed_bottom_group(parent, name, tag=None, exclusive=False):
+    """背景図/DEM グループを find-or-create し末尾固定順を維持する。"""
+    node = _direct_child_group(parent, name, exclusive)
+    if node is None:
+        node = parent.addGroup(name)
+        _set_group_kind(node, exclusive)
+        if exclusive:
+            _set_mutually_exclusive(node)
+        if tag:
+            try:
+                node.setCustomProperty(_TAG, tag)
+            except Exception:  # nosec B110  # QGIS版差異の許容
+                pass
+    elif exclusive:
+        _set_mutually_exclusive(node)
+    _normalize_fixed_bottom_groups(parent)
+    return _direct_child_group(parent, name, exclusive) or node
 
 
 def _ensure_basemap_group(root, subgroups=None, tag=None):
@@ -1165,42 +1413,50 @@ def _ensure_basemap_group(root, subgroups=None, tag=None):
     どの階層の候補同士でも同時に1枚だけが選ばれる状態を再現する。
     戻り値は base レイヤを入れる末端グループ。
     """
-    node = _ensure_group(root, [_BASEMAP_GROUP_NAME], tag=tag)
+    node = _ensure_fixed_bottom_group(
+        root, _BASEMAP_GROUP_NAME, tag=tag, exclusive=True)
     _set_mutually_exclusive(node)
     for name in subgroups or []:
-        node = _ensure_group(node, [name], tag=tag)
+        node = _ensure_group(node, [name], [name], tag=tag)
         _set_mutually_exclusive(node)
     return node
 
 
 def _ensure_group(root, path_parts, exclusive_names=None, tag=None):
-    """グループパスを find-or-create で辿る。
+    """グループパスを regular/exclusive を区別して find-or-create で辿る。
 
+    同名グループでも排他グループと通常グループは Canvas 側と同じく
+    別ノードとして扱う。``exclusive_names`` に含まれる階層だけを
+    mutually exclusive とし、通常グループへ通常レイヤが混ざらないようにする。
     tag 指定時は「新規作成した」グループノードのみカスタム
     プロパティ _TAG=tag を付ける(replace 時の除去対象識別用。
     既存=ユーザ由来のグループは汚さない)。
     """
     node = root
-    for name in path_parts:
-        found = None
-        for ch in node.children():
-            if _is_group_node(ch) and ch.name() == name:
-                found = ch
-                break
+    exclusive_set = set(exclusive_names or [])
+    for part in path_parts:
+        if isinstance(part, (tuple, list)) and len(part) >= 2:
+            name = str(part[0] or "")
+            exclusive = bool(part[1])
+        else:
+            name = str(part or "")
+            exclusive = name in exclusive_set
+        if not name:
+            continue
+        found = _direct_child_group(node, name, exclusive)
         if found is None:
             found = node.addGroup(name)
+            _set_group_kind(found, exclusive)
+            if exclusive:
+                _set_mutually_exclusive(found)
             if tag:
                 try:
                     found.setCustomProperty(_TAG, tag)
                 except Exception:  # nosec B110  # QGIS版差異の許容
                     pass
+        elif exclusive:
+            _set_mutually_exclusive(found)
         node = found
-    if exclusive_names and node is not None:
-        try:
-            if node.name() in exclusive_names:
-                node.setIsMutuallyExclusive(True)
-        except Exception:  # nosec B110  # QGIS版差異の許容
-            pass
     return node
 
 
@@ -1442,7 +1698,7 @@ def _find_dem_spec_layer(dem_root, spec):
 
 
 def _register_canvas_dem_layers(proj, root, tag, doc, base,
-                                warnings, report, imported):
+                                warnings, report, imported, iface=None):
     """Canvas DEM プリセットを ``DEM`` グループへ URL レイヤ登録する。
 
     Re:Earth Terrain は QGIS quantizedmesh provider の terrain elevation
@@ -1452,7 +1708,7 @@ def _register_canvas_dem_layers(proj, root, tag, doc, base,
     terrain: url= の quantized-mesh 直接指定はプリセットに無い場合だけ
     追加登録し、terrain 標高レイヤの自動解決へ使えるようにする。
     """
-    dem_root = _ensure_group(root, [_DEM_GROUP_NAME], tag=tag)
+    dem_root = _ensure_fixed_bottom_group(root, _DEM_GROUP_NAME, tag=tag)
     registered = []
     new_layers = []
     url_keys = set()
@@ -1550,7 +1806,24 @@ def _register_canvas_dem_layers(proj, root, tag, doc, base,
                     "DEMグループへXYZ登録できません: {0}".format(
                         terrain_url))
             else:
-                _insert_spec(custom_spec, custom=True)
+                # terrain: url= が DEM プリセット/DEM グループ/開いている
+                # 3D View の terrain elevation へ既登録済みなら、同じ
+                # quantized-mesh を DEM グループへ重複追加しない。単に
+                # quantized-mesh レイヤが存在するだけでは terrain 登録と
+                # みなさず、登録済みソースへの一致だけを再利用する。
+                existing_terrain = _find_registered_dem_terrain_by_url(
+                    resolved, imported, proj, root, iface=iface)
+                if existing_terrain is not None:
+                    imported.append((custom_spec["title"],
+                                     existing_terrain, False))
+                    registered.append((custom_spec, existing_terrain))
+                    report.setdefault("reused", []).append({
+                        "title": custom_spec["title"],
+                        "type": "terrain",
+                        "layer_id": existing_terrain.id(),
+                        "reason": "terrain既登録"})
+                else:
+                    _insert_spec(custom_spec, custom=True)
 
     for layer in new_layers:
         try:
@@ -1635,18 +1908,23 @@ def ensure_dem_preset_layers(project=None, force=False):
     """DEM が無いプロジェクトへ Canvas DEM プリセット群を追加する。
 
     起動時/プロジェクト読込時の自動補完用。``DEM`` グループ内に
-    既にレイヤがある場合は何もしない(``force=True`` でも既存レイヤの
-    削除・再配置は行わない)。追加は全て非表示レイヤで、QGIS 3D View の
-    terrain elevation へ使える Re:Earth quantized-mesh と、参考用の
-    地理院標高 XYZ タイル群からなる。
+    既にレイヤがある場合は追加しないが、``背景図``/``DEM`` の末尾固定順
+    だけは正規化する(``force=True`` でも既存レイヤの削除・再配置は
+    行わない)。追加は全て非表示レイヤで、QGIS 3D View の terrain elevation
+    へ使える Re:Earth quantized-mesh と、参考用の地理院標高 XYZ タイル群
+    からなる。
     """
-    from qgis.core import QgsProject
-    proj = project or QgsProject.instance()
+    if project is None:
+        from qgis.core import QgsProject
+        proj = QgsProject.instance()
+    else:
+        proj = project
     before = dem_preset_state(proj)
+    root = proj.layerTreeRoot()
+    _normalize_fixed_bottom_groups(root)
     if before.get("has_dem") and not force:
         return {"ok": True, "skipped": True, "reason": "dem_exists",
                 "state": before, "added": 0, "warnings": []}
-    root = proj.layerTreeRoot()
     warnings = []
     report = {"added": []}
     imported = []
@@ -1686,10 +1964,13 @@ def import_kasc(source, iface=None, add_to_project=True,
 
     text, base = _read_source(source, timeout=timeout)
     doc = parse_kasc(text)
+    dem_terrain_rows = _prepare_dem_terrain_rows(doc)
     report = {"ok": True, "source": source, "base": base,
               "title": doc["title"], "added": [], "skipped": [],
               "warnings": [], "groups": [], "themes": [],
               "cam": None, "bases": 0, "replaced": 0}
+    if dem_terrain_rows:
+        report["dem_terrain_rows"] = dem_terrain_rows
     warnings = report["warnings"]
     tmp_files = []
     imported = []  # [(kasc title, QgsMapLayer, visible)]
@@ -1723,11 +2004,27 @@ def import_kasc(source, iface=None, add_to_project=True,
 
     try:
         for item in doc["layers"]:
-            if only_visible and not item["visible"]:
+            dem_terrain = _is_dem_terrain_item(item)
+            if only_visible and not item["visible"] and not dem_terrain:
                 report["skipped"].append(
                     {"title": item["title"], "reason": "| off"})
                 continue
             t = item["type"]
+            if dem_terrain:
+                # terrain: url= / DEM グループへ同じ quantized-mesh が
+                # 既登録済みなら、KASC の重複行を新規レイヤとして追加しない。
+                # imported へ既存レイヤを対応付け、terrain elevation の
+                # elevation=/url= 解決だけは通常どおり行う。
+                existing_dem = _find_registered_dem_terrain_by_url(
+                    resolve_ref(item.get("url"), base), imported, proj,
+                    root, iface=iface)
+                if existing_dem is not None:
+                    imported.append((item["title"], existing_dem, False))
+                    report.setdefault("reused", []).append(
+                        {"title": item["title"], "type": t,
+                         "layer_id": existing_dem.id(),
+                         "reason": "DEM terrain既登録"})
+                    continue
             try:
                 if t in ("geojson", "layer", "geoparquet", "parquet",
                          "flatgeobuf", "fgb", "gpkg", "geopackage",
@@ -1752,13 +2049,19 @@ def import_kasc(source, iface=None, add_to_project=True,
                      "reason": "ソースを開けない: {0}".format(desc)})
                 continue
             _apply_common(layer, item, base, warnings, tmp_files)
+            if dem_terrain:
+                # DEM グループの quantized-mesh は通常表示レイヤではなく
+                # terrain elevation ソース。URL 一致と自動 terrain 解決に
+                # 使えるよう種別をレイヤへ記録する。
+                layer.setCustomProperty("kasc_dem_terrain", "1")
+                layer.setCustomProperty(
+                    "kasc_dem_url", str(item.get("url") or ""))
             if add_to_project:
                 layer.setCustomProperty(_TAG, skey)
                 proj.addMapLayer(layer, False)
-                gpath = _title_groups(item["title"])
-                excl = _exclusive_groups(item["title"])
-                gnode = (_ensure_group(root, gpath, excl, tag=skey)
-                         if gpath else root)
+                gspecs = _title_group_specs(item["title"])
+                gnode = (_ensure_group(root, gspecs, tag=skey)
+                         if gspecs else root)
                 _insert(gnode, layer, item["visible"])
             imported.append((item["title"], layer, bool(item["visible"])))
             report["added"].append(
@@ -1816,7 +2119,7 @@ def import_kasc(source, iface=None, add_to_project=True,
             try:
                 _register_canvas_dem_layers(
                     proj, root, skey, doc, base, warnings, report,
-                    imported)
+                    imported, iface=iface)
             except Exception as e:
                 warnings.append("DEMグループ登録失敗: {0}".format(e))
 
@@ -2093,6 +2396,94 @@ def _is_dem_preset_layer(layer):
         return bool(layer.customProperty("kasc_dem_preset"))
     except Exception:  # nosec B110  # customProperty未対応を許容
         return False
+
+
+def _active_terrain_layer_ids(iface):
+    """開いている3D Viewで terrain elevation へ使用中のレイヤID集合。"""
+    ids = set()
+    try:
+        canvases = (iface.mapCanvases3D()
+                    if iface is not None and hasattr(iface, "mapCanvases3D")
+                    else [])
+    except Exception:  # nosec B110  # 3D未搭載/UI状態差異の許容
+        return ids
+    for canvas in canvases:
+        try:
+            if not _valid_3d_canvas(canvas):
+                continue
+            ms = canvas.mapSettings()
+            ts = (ms.terrainSettings()
+                  if ms is not None and hasattr(ms, "terrainSettings")
+                  else None)
+            layer = (ts.layer()
+                     if ts is not None and hasattr(ts, "layer") else None)
+            if layer is not None:
+                ids.add(layer.id())
+        except Exception:  # nosec B112  # 個別3D View破損を許容
+            continue
+    return ids
+
+
+def _is_registered_dem_terrain_layer(layer, title, root, active_ids):
+    """既存レイヤが terrain ソースとして登録済みかを返す。
+
+    単なる quantized-mesh レイヤの存在だけでは terrain 登録とみなさない。
+    ``DEM`` グループ配下・DEM preset/custom プロパティ・または開いている
+    3D View の terrain elevation に既に使われているものだけを既存 terrain
+    ソースとして扱う。
+    """
+    if title and _is_dem_group_title(title):
+        return True
+    try:
+        if layer.id() in (active_ids or set()):
+            return True
+    except Exception:  # nosec B110  # id無しレイヤの許容
+        pass
+    try:
+        if (layer.customProperty("kasc_dem_preset")
+                or layer.customProperty("kasc_dem_terrain") == "1"
+                or layer.customProperty("kasc_dem_custom") == "1"):
+            return True
+    except Exception:  # nosec B110  # customProperty未対応を許容
+        pass
+    try:
+        dem_group = _find_group(root, [(_DEM_GROUP_NAME, False)])
+        return layer in _tree_group_layers(dem_group)
+    except Exception:  # nosec B110  # グループ探索不能時は未登録扱い
+        return False
+
+
+def _find_registered_dem_terrain_by_url(url, imported, proj, root,
+                                        iface=None):
+    """登録済み terrain ソースの中から quantized-mesh をURL一致で探す。"""
+    wanted = _normalized_url_key(url)
+    if not wanted:
+        return None
+    active_ids = _active_terrain_layer_ids(iface)
+    candidates = []
+    for title, layer, _visible in imported:
+        candidates.append((title, layer))
+    try:
+        for layer in proj.mapLayers().values():
+            candidates.append(("", layer))
+    except Exception:  # nosec B110  # QGIS状態差異の許容
+        pass
+    seen = set()
+    for title, layer in candidates:
+        try:
+            ident = layer.id() or str(id(layer))
+            if ident in seen:
+                continue
+            seen.add(ident)
+            if ((layer.providerType() or "").lower() != "quantizedmesh"
+                    or not _is_registered_dem_terrain_layer(
+                        layer, title, root, active_ids)):
+                continue
+            if _normalized_url_key(_layer_dem_url(layer)) == wanted:
+                return layer
+        except Exception:  # nosec B112  # 個別レイヤ破損を許容
+            continue
+    return None
 
 
 def _apply_terrain_to_settings(ms, terrain, imported, proj, warnings,
@@ -2603,7 +2994,7 @@ def _apply_3d_scene(doc, proj, iface, imported, warnings, report, base=""):
 
 def _find_layer_node_by_title(root, title):
     """``.kasc`` の groups/leaf タイトルから QgsLayerTreeLayer を探す。"""
-    groups = _title_groups(title)
+    groups = _title_group_specs(title)
     leaf = _title_leaf(title)
     parent = _find_group(root, groups) if groups else root
     if parent is not None:

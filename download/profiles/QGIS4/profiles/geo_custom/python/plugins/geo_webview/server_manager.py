@@ -1719,7 +1719,10 @@ class GeoWebViewServerManager:
             want = norm(title)
             cand = [lyr for lyr, groups, _v, _tn in tree
                     if norm(kasugai_export._kasc_layer_title(
-                        groups, lyr.name())) == want]
+                        groups, lyr.name(),
+                        parent_exclusive=(
+                            kasugai_export._tree_node_parent_exclusive(
+                                _tn)))) == want]
             if not cand:
                 cand = [lyr for lyr in project.mapLayers().values()
                         if lyr.name() == leaf or lyr.name() == title]
@@ -1956,9 +1959,13 @@ class GeoWebViewServerManager:
         """layer.id() → kasc タイトルの写像を作る(重い tree 走査を1回で)。"""
         try:
             from . import kasugai_export
-            return {lyr.id(): kasugai_export._kasc_layer_title(
-                groups, lyr.name())
-                for lyr, groups, _v, _tn in kasugai_export._tree_layers()}
+            title_of = {}
+            for lyr, groups, _v, _tn in kasugai_export._tree_layers():
+                title_of[lyr.id()] = kasugai_export._kasc_layer_title(
+                    groups, lyr.name(),
+                    parent_exclusive=(
+                        kasugai_export._tree_node_parent_exclusive(_tn)))
+            return title_of
         except Exception:  # nosec B110  # 設計上の許容
             return {}
 

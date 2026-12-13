@@ -235,9 +235,18 @@ def build_live_kasc(iface, base_url, warnings=None):
                 skipped.append(
                     '{0} (Canvasへ引き継がない設定)'.format(layer.name()))
                 continue
+            if ex._is_dem_terrain_source(layer, groups):
+                # DEM グループは terrain ソース専用。 quantized-mesh を
+                # 通常の 3dtiles 行として出さず、terrain: 行の url=
+                # で Canvas 側の地形プロバイダへ引き渡す。
+                skipped.append(
+                    '{0} (DEM terrainソースのため terrain: 行へ集約)'.format(
+                        layer.name()))
+                continue
             bm_idx = ex._basemap_group_index(groups, basemap_names)
             title = ex._kasc_layer_title(
-                groups, layer.name(), exclusive_groups)
+                groups, layer.name(), exclusive_groups,
+                parent_exclusive=ex._tree_node_parent_exclusive(_tn))
             site_opt = ex._canvas_layer_opts_suffix(
                 layer, groups, bm_idx, None)
             vis_off_opt = str(layer.customProperty('kasugai_vis', '')
@@ -595,7 +604,13 @@ def build_live_kasc(iface, base_url, warnings=None):
     # (QGIS 3Dビューの「2Dキャンバスに追従」と同じ既定動作)
     header.append('live: {0} | follow'.format(ex._kasc_escape(base)))
     try:
-        header.extend(ex._threed_lines(project, warnings))
+        threed_lines = ex._threed_lines(project, warnings)
+        header.extend(threed_lines)
+        if not any(line.startswith('terrain:') for line in threed_lines):
+            dem_terrain = ex._dem_terrain_fallback_line(
+                tree, data_dir=None, warnings=warnings)
+            if dem_terrain:
+                header.append(dem_terrain)
     except Exception as e:
         warnings.append('3Dビュー設定の出力に失敗: {0}'.format(e))
     for gname, gstate in group_states.items():

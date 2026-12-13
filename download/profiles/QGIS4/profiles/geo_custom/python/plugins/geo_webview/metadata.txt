@@ -3,7 +3,7 @@ name = geo_webview
 qgisMinimumVersion = 4.0
 qgisMaximumVersion = 4.99
 description = Makes KASUGAI Canvas the persistent live viewer of the open QGIS project — on-demand /live/kasc (no export) served to an external "Open Canvas Live View" browser (Canvas is the fast main viewer for heavy content such as 3D Tiles; QGIS=editing, Canvas=viewing) — plus serverless web distribution via .kasc+canvas_data/ export playable on the Canvas multi-engines (Cesium/MapLibre/OpenLayers/Leaflet/GSI Maps/Navara); permalinks and an embedded HTTP server
-version = 4.40.1
+version = 4.42.0
 author = yamamoto-ryuzo
 email = ryu@yamakun.net
 about = geo_webview は KASUGAI Canvas を QGIS プロジェクトの常駐 live ビューアにするプラグインです（v4.30.0〜の主軸機能）。`GET /live/kasc` が現在プロジェクトの .kasc をオンデマンド生成（エクスポート不要）し、「Open Canvas Live View」アクション（または bridge `liveView`）から既定ブラウザへライブセッションを提供します（フル WebGL/Cesium。QGIS 4.x は仕様上、埋め込み WebView で WebGL が使えないため外部ブラウザに一本化）。編集差分・選択・カメラは双方向同期され、Canvas は QGIS の Web 配布プレーヤーに留まらず 3D Tiles 等の重いコンテンツを高速表示するメインビューアとして使えます（QGIS=編集・生成 / Canvas=表示の2画面運用。埋め込み WebGL は QGIS 4.x 仕様上不可のため3Dは外部ブラウザ経路）。従来機能として、プロジェクトを `.kasc`+`canvas_data/` パッケージに出力して Canvas マルチエンジンで静的再生するサーバレス Web 配信も担い、パネルの `Export`/`▶ Open`・`/kasugai`・bridge `kasugaiExport` から呼べます。内蔵 HTTP サーバーは `/export-data/` 配信・`/present`/`/screenshot` 画面共有・パーマリンク受領も提供します。詳細は `docs/`(日本語ドキュメントサイト) を参照してください。
@@ -18,7 +18,9 @@ icon = icon.png
 experimental = false
 deprecated = false
 hasProcessingProvider = false
-changelog = Bandit スキャン修正版 — 起動時 DEM 自動補完と Canvas Main View 向けナビゲーション改善を含む 4.40.1
+changelog = KASC Import の排他/通常グループ分離と DEM terrain 往復 — DEM/背景図グループ末尾固定順を含む 4.42.0
+	- 4.42.0: KASC Import で排他グループ(//)と同名の通常グループを別ノードとして復元。DEM グループの quantized-mesh を terrain: 行で往復し、terrain:url 既登録時は重複追加せず既存 terrain ソースを再利用
+	- 4.41.0: レイヤツリー末尾を末尾から DEM→背景図(上から見て 背景図→DEM)の固定順へ正規化し、DEM が上位で通常レイヤを隠す状態を防止
 	- 4.40.1: Open Canvas Main View 埋め込みホストの意図的 try/except/pass へ # nosec B110 を付記し plugins.qgis.org Bandit BLOCKED を解消(動作変更なし)
 	- 4.40.0: QGIS 起動直後・プロジェクト読込/新規作成後に DEM グループが無ければ、Re:Earth Terrain(quantizedmesh)と地理院 DEM XYZ 群を非表示レイヤとして DEM グループへ自動補完。kasugai_auto_dem=false で無効化可。bridge demPresets 追加。DEM プリセット登録を冪等化し重複を防止。Canvas 側 panel=collapsed でナビゲーションを完全折りたたみせず方位コンパス表示に留める
 	- 4.39.0: Open Canvas Main View を追加。別プロセス QtWebEngine を起動し native window を Windows SetParent で QGIS 2Dキャンバスへ埋め込み(WebGL 有効)。表示中は2Dキャンバス描画を停止し終了時に復帰。QGIS パネルは隠さず Canvas 本体パネルのみ panel=collapsed で最小化

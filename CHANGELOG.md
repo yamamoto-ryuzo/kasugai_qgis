@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.9.7] - 2026-12-13
+
+### Changed
+- 同梱 geo_custom プロファイルの geo_webview を 4.40.1 → 4.42.0 へ更新（KASC Import で同名の排他グループと通常グループを別ノードへ復元。QGIS の DEM グループを terrain ソース専用として `terrain:` 行で往復し、既登録 terrain endpoint は重複追加せず再利用。DEM/背景図グループの末尾固定順を含む）。プロファイル同梱物の変更のため本リリースは full update（update.json `full=true`）
+
 ## [2.9.6] - 2026-12-12
 
 ### Changed

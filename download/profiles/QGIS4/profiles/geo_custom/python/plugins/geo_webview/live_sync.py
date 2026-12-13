@@ -400,7 +400,9 @@ class LiveSyncController(QObject):
             title_of = {}
             for lyr, groups, _v, _tn in kasugai_export._tree_layers():
                 title_of[lyr.id()] = kasugai_export._kasc_layer_title(
-                    groups, lyr.name())
+                    groups, lyr.name(),
+                    parent_exclusive=(
+                        kasugai_export._tree_node_parent_exclusive(_tn)))
             for lyr in QgsProject.instance().mapLayers().values():
                 if not isinstance(lyr, QgsVectorLayer):
                     continue

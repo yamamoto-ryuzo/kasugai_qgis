@@ -52,7 +52,10 @@ Canvas アプリで再生する。出力物＋エンジンを静的ホストへ�
 自動補完します。追加内容は QGIS 3D View の terrain elevation に使える Re:Earth Terrain
 （楕円体高/標高、quantizedmesh）と、参考用の地理院 DEM5A/DEM5B/DEM5C/DEM10B/DEM1A XYZ 群です。
 自動補完は冪等で、QSettings <code>GeoWebView/geo_webview kasugai_auto_dem=false</code> で無効化できます。
-bridge <code>demPresets</code> は状態確認、<code>demPresets(force=True)</code> は明示補完です。</p>
+bridge <code>demPresets</code> は状態確認、<code>demPresets(force=True)</code> は明示補完です。
+<code>背景図</code>/<code>DEM</code> グループは、作成・再利用時にレイヤツリー末尾へ
+上から <code>背景図</code> → <code>DEM</code> の順（末尾から見て <code>DEM</code> → <code>背景図</code>）で正規化され、
+DEM が上位で通常レイヤを隠さないようにします。ルート <code>DEM</code> グループは terrain ソース専用で、内部の quantized-mesh は通常の表示用 <code>3dtiles:</code> 行ではなく <code>terrain:</code> 行として Canvas/Live KASC へ出力されます。逆取り込みでは <code>terrain:</code> が QGIS 3D View の terrain elevation へ適用され、同一 URL の登録済み terrain ソースは重複追加せず再利用されます。</p>
 <p>両柱の共通基盤として、プラグインは <strong>組み込み HTTP サーバー</strong>
 （既定ポート 8089-8099、<code>0.0.0.0</code> バインドの LAN 共有仕様）を持ち、
 エクスポート物の配信（<code>/export-data/</code>）・live API（<code>/live/*</code>）・
