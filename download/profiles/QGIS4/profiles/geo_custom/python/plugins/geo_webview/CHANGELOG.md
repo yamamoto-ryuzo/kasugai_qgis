@@ -1,5 +1,11 @@
 # 変更履歴(Changelog)
 
+## 4.42.1
+
+- **Open Canvas Main View の起動・終了を高速化** — 同一 engine/mode/URL で既に稼働中の open は再利用し、winId 公開・panel collapse・WebGL probe の固定待ち(600/350/1200ms)を除去。終了時は状態を持たない viewer を即時終了し、従来の graceful close timeout による 2〜3秒級の GUI ブロックを解消。report file は起動状態確立後 500ms 間隔へ下げ、ジオメトリ同期は実際にサイズ/位置が変わった時だけ Win32 `SetWindowPos`/`setGeometry` を実行し、status/report で WebGL renderer(ハードウェア加速の確認用)も取得できるようにする
+- **埋め込み Canvas ホストの孤児プロセス防止** — ホストへ親 QGIS PID を渡し、Win32 synchronization handle で親終了を監視する。QGIS クラッシュ/強制終了やアンロード漏れで不可視の `pythonw.exe`+`QtWebEngineProcess.exe` が残り、複数 Canvas が裏で動き続ける問題を防止。close コマンド用の常時ファイルポーリングは廃止
+- **Live sync の GUI フリーズ解消** — レイヤ/選択変更後の Canvas アプリ検出 `detect_kasugai()` を GUI スレッドで実行すると、Canvas アプリ未起動時に timeout(約1.5秒)だけ編集操作が止まっていた。push 通知は重複防止ロック付きの daemon worker へ移し、従来どおり `/live/live.json`・`/live/state` ポーリングを fallback として維持する
+
 ## 4.42.0
 
 - **KASC Import で排他グループと通常グループを同名でも別ノードとして復元** — `A/B/レイヤ`（通常）と `A/B//レイヤ`（排他）が同じ `B` グループへ合成され、排他設定やレイヤ所属が混ざる問題を修正。グループパスを名前だけでなく regular/exclusive 種別付きで辿り、排他側だけ `mutually exclusive` を設定する。`base:`/`DEM` の固定グループも同名のユーザーグループと混ざらないよう種別を区別し、従来どおり末尾固定順を維持する

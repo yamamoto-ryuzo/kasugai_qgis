@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.9.8] - 2026-12-13
+
+### Changed
+- 同梱 geo_custom プロファイルの geo_webview を 4.42.0 → 4.42.1 へ更新（Open Canvas Main View の起動・終了高速化、同一 engine/mode/URL の二重起動防止、親 QGIS 死亡時の埋め込み Canvas 孤児プロセス防止、Live sync の GUI フリーズ解消）。プロファイル同梱物の変更のため本リリースは full update（update.json `full=true`）
+
 ## [2.9.7] - 2026-12-13
 
 ### Changed

@@ -18,6 +18,7 @@ Canvas 側は rev 変化をポーリング(または ``liveSync`` push)で検出
 ``suppress()`` は書き戻し適用中の往復更新を抑止するために使う。
 """
 
+import threading
 import time
 from contextlib import contextmanager
 
@@ -26,6 +27,33 @@ from qgis.core import QgsProject, QgsMessageLog, Qgis
 
 DEBOUNCE_MS = 1200
 SEL_DEBOUNCE_MS = 400
+_PUSH_LOCK = threading.Lock()
+
+
+def _push_kasugai_async(payload):
+    try:
+        from . import kasugai_export
+        port = int(kasugai_export.get_kasugai_port())
+    except Exception:  # nosec B110  # 通知失敗はポーリングへ委ねる
+        return
+
+    def worker():
+        if not _PUSH_LOCK.acquire(blocking=False):
+            return
+        try:
+            from . import kasugai_export
+            if kasugai_export.detect_kasugai(port):
+                kasugai_export.kasugai_command(
+                    'liveSync', payload, port=port)
+        except Exception:  # nosec B110  # 通知失敗はポーリングへ委ねる
+            pass
+        finally:
+            _PUSH_LOCK.release()
+
+    try:
+        threading.Thread(target=worker, daemon=True).start()
+    except Exception:  # nosec B110  # 通知失敗はポーリングへ委ねる
+        pass
 
 
 def _settings_bool(s, key, default):
@@ -360,16 +388,11 @@ class LiveSyncController(QObject):
                     pass
             # 稼働中の Canvas アプリへ liveSync をプッシュ(即時反映)。
             # 未稼働でも /live/live.json ポーリングで追従するため失敗は無視
-            try:
-                from . import kasugai_export
-                if kasugai_export.detect_kasugai():
-                    kasugai_export.kasugai_command('liveSync', {
-                        'rev': rev or int(time.time() * 1000),
-                        'full': bool(structural),
-                        'changed': [c['title'] for c in changed_titles],
-                    })
-            except Exception:  # nosec B110  # 通知失敗は次回更新で追従
-                pass
+            _push_kasugai_async({
+                'rev': rev or int(time.time() * 1000),
+                'full': bool(structural),
+                'changed': [c['title'] for c in changed_titles],
+            })
             QgsMessageLog.logMessage(
                 'live view updated: {0}'.format(
                     'full' if structural else
@@ -427,13 +450,7 @@ class LiveSyncController(QObject):
             except Exception:  # nosec B110  # 設計上の許容
                 pass
         # 稼働中の Canvas アプリへ即時プッシュ(未稼働は /live/state で追従)
-        try:
-            from . import kasugai_export
-            if kasugai_export.detect_kasugai():
-                kasugai_export.kasugai_command(
-                    'liveSync', {'selection': payload})
-        except Exception:  # nosec B110  # 通知失敗は次回更新で追従
-            pass
+        _push_kasugai_async({'selection': payload})
 
     def flush(self):
         """即時同期を要求する(bridge の手動 flush 用)。"""

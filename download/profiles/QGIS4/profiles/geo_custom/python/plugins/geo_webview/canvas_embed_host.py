@@ -60,7 +60,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", required=True)
     parser.add_argument("--report-file", required=True)
-    parser.add_argument("--command-file", default="")
+    parser.add_argument("--parent-pid", default="")
     parser.add_argument("--title", default="KASUGAI Canvas Live")
     args = parser.parse_args()
 
@@ -129,6 +129,47 @@ def main():
     }
     publish_winid = {"enabled": False}
 
+    parent_handle = {"value": None}
+    kernel32 = None
+    if args.parent_pid and os.name == "nt":
+        try:
+            import ctypes
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel32.OpenProcess.argtypes = [
+                ctypes.c_uint32, ctypes.c_int, ctypes.c_uint32]
+            kernel32.OpenProcess.restype = ctypes.c_void_p
+            kernel32.WaitForSingleObject.argtypes = [
+                ctypes.c_void_p, ctypes.c_uint32]
+            kernel32.WaitForSingleObject.restype = ctypes.c_uint32
+            kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+            kernel32.CloseHandle.restype = ctypes.c_int
+            synchronize = 0x00100000
+            handle = kernel32.OpenProcess(
+                synchronize, False, int(args.parent_pid))
+            if handle:
+                parent_handle["value"] = handle
+        except Exception:  # nosec B110  # 監視失敗時は従来動作へ退く
+            parent_handle["value"] = None
+
+    def parent_alive():
+        handle = parent_handle["value"]
+        if not handle or kernel32 is None:
+            return True
+        wait_timeout = 258
+        try:
+            return kernel32.WaitForSingleObject(handle, 0) == wait_timeout
+        except Exception:
+            return True
+
+    def close_parent_handle():
+        handle = parent_handle["value"]
+        parent_handle["value"] = None
+        if handle and kernel32 is not None:
+            try:
+                kernel32.CloseHandle(handle)
+            except Exception:  # nosec B110  # 設計上の許容
+                pass
+
     def report(**extra):
         state.update(extra)
         if publish_winid["enabled"]:
@@ -140,17 +181,18 @@ def main():
             state.pop("winId", None)
         _write_json(args.report_file, state)
 
-    def publish_window_id():
-        publish_winid["enabled"] = True
-        report()
-
     def probe_webgl():
         script = (
             "(function(){var c=document.createElement('canvas');"
-            "return !!(c.getContext('webgl2')||c.getContext('webgl'));})()")
+            "var gl=c.getContext('webgl2')||c.getContext('webgl');"
+            "if(!gl)return '';"
+            "var d=gl.getExtension('WEBGL_debug_renderer_info');"
+            "return d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):"
+            "gl.getParameter(gl.RENDERER);})()")
 
         def done(result):
-            report(webgl=bool(result), state=state.get("state", "loaded"))
+            report(webgl=bool(result), webglRenderer=str(result or ""),
+                   state=state.get("state", "loaded"))
 
         try:
             win.view.page().runJavaScript(script, done)
@@ -193,12 +235,12 @@ def main():
     def load_finished(ok):
         report(state="loaded" if ok else "load-error", loadOk=bool(ok))
         if ok:
-            QTimer.singleShot(350, collapse_canvas_panel)
-            QTimer.singleShot(1200, probe_webgl)
+            QTimer.singleShot(0, collapse_canvas_panel)
+            QTimer.singleShot(0, probe_webgl)
 
     win.view.loadFinished.connect(load_finished)
 
-    def poll_command():
+    def poll_parent():
         try:
             if publish_winid["enabled"]:
                 current_id = int(win.winId())
@@ -206,30 +248,25 @@ def main():
                     report(winId=current_id)
         except Exception:  # nosec B110  # 設計上の許容
             pass
-        if not args.command_file:
-            return
-        try:
-            if os.path.isfile(args.command_file):
-                with open(args.command_file, "r", encoding="utf-8") as f:
-                    cmd = f.read().strip().lower()
-                if cmd == "close":
-                    win.close()
-                    app.quit()
-        except Exception:  # nosec B110  # 設計上の許容
-            pass
+        if not parent_alive():
+            report(state="parent-exited")
+            app.quit()
 
     timer = QTimer(win)
-    timer.setInterval(250)
-    timer.timeout.connect(poll_command)
-    timer.start()
+    timer.setInterval(1000)
+    timer.timeout.connect(poll_parent)
+    if parent_handle["value"] is not None:
+        timer.start()
 
     win.resize(960, 640)
     win.move(-32000, -32000)
     win.show()
+    publish_winid["enabled"] = True
     report(state="shown")
-    QTimer.singleShot(600, publish_window_id)
     win.view.load(QUrl(args.url))
-    return app.exec()
+    rc = app.exec()
+    close_parent_handle()
+    return rc
 
 
 if __name__ == "__main__":

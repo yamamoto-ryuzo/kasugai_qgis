@@ -69,13 +69,14 @@ class EmbeddedCanvasController(QObject):
         self.iface = plugin.iface
         self.process = None
         self.report_path = ""
-        self.command_path = ""
         self.work_dir = ""
         self.host_widget = None
         self.child_hwnd = None
         self._candidate_hwnd = None
         self._candidate_count = 0
         self._embed_attempts = 0
+        self._last_overlay_geometry = None
+        self._last_child_size = None
         self.overlay = None
         self.dock = None
         self._render_flag_before = None
@@ -84,6 +85,7 @@ class EmbeddedCanvasController(QObject):
         self.url = ""
         self.win_id = None
         self.webgl = None
+        self.webgl_renderer = ""
         self.panel_collapsed = None
         self.child_state = ""
         self.last_error = ""
@@ -102,10 +104,25 @@ class EmbeddedCanvasController(QObject):
 
     def open(self, engine="cesium", mode="overlay"):
         """Start/replace the embedded Canvas view."""
+        requested_engine = engine or "cesium"
+        requested_mode = "dock" if str(mode).lower() == "dock" else "overlay"
+        desired_url = None
+        if (self.state in ("starting", "active") and self.process is not None
+                and self.process.state() != QProcess.ProcessState.NotRunning
+                and self.engine == requested_engine
+                and self.mode == requested_mode):
+            try:
+                desired_url = self.plugin._live_url(requested_engine)
+                if desired_url:
+                    desired_url = _collapse_canvas_panel_url(desired_url)
+            except Exception:  # nosec B110  # URL再判定失敗時は再起動へ退く
+                desired_url = None
+            if desired_url and desired_url == self.url:
+                return True
         self.close()
         self._closing = False
-        self.engine = engine or "cesium"
-        self.mode = "dock" if str(mode).lower() == "dock" else "overlay"
+        self.engine = requested_engine
+        self.mode = requested_mode
         self.last_error = ""
 
         if os.name != "nt":
@@ -117,12 +134,13 @@ class EmbeddedCanvasController(QObject):
             self.plugin.server_manager.start_http_server()
         except Exception:  # nosec B110  # 設計上の許容
             pass
-        self.url = self.plugin._live_url(self.engine)
-        if not self.url:
+        if desired_url is None:
+            desired_url = self.plugin._live_url(self.engine)
+        if not desired_url:
             self.last_error = "HTTP server is not running"
             self.state = "error"
             return False
-        self.url = _collapse_canvas_panel_url(self.url)
+        self.url = _collapse_canvas_panel_url(desired_url)
 
         ctl = getattr(self.plugin, "_live_sync", None)
         if ctl is not None:
@@ -150,7 +168,6 @@ class EmbeddedCanvasController(QObject):
 
         self.work_dir = tempfile.mkdtemp(prefix="geo_webview_canvas_")
         self.report_path = os.path.join(self.work_dir, "report.json")
-        self.command_path = os.path.join(self.work_dir, "command.txt")
 
         self.process = QProcess(self)
         self.process.setProcessChannelMode(
@@ -162,7 +179,7 @@ class EmbeddedCanvasController(QObject):
             script,
             "--url", self.url,
             "--report-file", self.report_path,
-            "--command-file", self.command_path,
+            "--parent-pid", str(os.getpid()),
             "--title", "KASUGAI Canvas Live",
         ])
         if not self.process.waitForStarted(5000):
@@ -171,6 +188,7 @@ class EmbeddedCanvasController(QObject):
             self._restore_qgis_view_state()
             self._cleanup_process_files()
             return False
+        self.poll_timer.setInterval(120)
         self.poll_timer.start()
         return True
 
@@ -180,28 +198,39 @@ class EmbeddedCanvasController(QObject):
         self.poll_timer.stop()
         self.geometry_timer.stop()
 
-        if self.process is not None and self.process.state() != QProcess.ProcessState.NotRunning:
+        process = self.process
+        if process is not None:
             try:
-                with open(self.command_path, "w", encoding="utf-8") as f:
-                    f.write("close")
+                process.errorOccurred.disconnect(self._process_error)
             except Exception:  # nosec B110  # 設計上の許容
                 pass
-            if not self.process.waitForFinished(1200):
-                self.process.terminate()
-                if not self.process.waitForFinished(1000):
-                    self.process.kill()
-                    self.process.waitForFinished(500)
+            try:
+                process.finished.disconnect(self._process_finished)
+            except Exception:  # nosec B110  # 設計上の許容
+                pass
+
+        if process is not None and process.state() != QProcess.ProcessState.NotRunning:
+            process.kill()
+            process.waitForFinished(300)
 
         self._release_widgets()
         self._restore_qgis_view_state()
+        if process is not None:
+            try:
+                process.deleteLater()
+            except Exception:  # nosec B110  # 設計上の許容
+                pass
         self.process = None
         self.win_id = None
         self.webgl = None
+        self.webgl_renderer = ""
         self.panel_collapsed = None
         self.child_state = ""
         self._candidate_hwnd = None
         self._candidate_count = 0
         self._embed_attempts = 0
+        self._last_overlay_geometry = None
+        self._last_child_size = None
         self.state = "closed"
         self._closing = False
         self._cleanup_process_files()
@@ -215,6 +244,7 @@ class EmbeddedCanvasController(QObject):
             "pid": int(self.process.processId()) if self.process else None,
             "winId": self.win_id,
             "webgl": self.webgl,
+            "webglRenderer": self.webgl_renderer or None,
             "panelCollapsed": self.panel_collapsed,
             "childState": self.child_state,
             "panelsHidden": 0,
@@ -237,6 +267,8 @@ class EmbeddedCanvasController(QObject):
             self.last_error = str(data.get("error"))
         if "webgl" in data:
             self.webgl = bool(data.get("webgl"))
+        if "webglRenderer" in data:
+            self.webgl_renderer = str(data.get("webglRenderer") or "")
         if "panelCollapsed" in data:
             self.panel_collapsed = bool(data.get("panelCollapsed"))
         win_id = data.get("winId")
@@ -274,6 +306,9 @@ class EmbeddedCanvasController(QObject):
             self.state = "error"
         elif self.child_hwnd:
             self.state = "active"
+            if (self.webgl is not None and self.panel_collapsed is not None
+                    and self.poll_timer.interval() < 500):
+                self.poll_timer.setInterval(500)
 
     @staticmethod
     def _is_valid_hwnd(hwnd):
@@ -317,6 +352,7 @@ class EmbeddedCanvasController(QObject):
         # winId() forces creation of a native HWND for the host widget.
         host_hwnd = int(self.host_widget.winId())
         self._win32_reparent(self.child_hwnd, host_hwnd)
+        self._last_child_size = None
         self.geometry_timer.start()
         self._sync_frame()
         self.state = "active"
@@ -379,9 +415,13 @@ class EmbeddedCanvasController(QObject):
             swp_nozorder = 0x0004
             swp_noactivate = 0x0010
             swp_showwindow = 0x0040
+            size_key = (width, height)
+            if size_key == self._last_child_size:
+                return
             user32.SetWindowPos(
                 self.child_hwnd, 0, 0, 0, width, height,
                 swp_nozorder | swp_noactivate | swp_showwindow)
+            self._last_child_size = size_key
         except Exception:  # nosec B110  # 設計上の許容
             pass
 
@@ -395,8 +435,12 @@ class EmbeddedCanvasController(QObject):
                 return
             geom = canvas.geometry()
             if geom.isValid() and geom.width() > 0 and geom.height() > 0:
+                key = (geom.x(), geom.y(), geom.width(), geom.height())
+                if key == self._last_overlay_geometry:
+                    return
                 self.overlay.setGeometry(geom)
                 self.overlay.raise_()
+                self._last_overlay_geometry = key
         except RuntimeError:
             pass
         except Exception:  # nosec B110  # 設計上の許容
@@ -488,7 +532,6 @@ class EmbeddedCanvasController(QObject):
             pass
         self.work_dir = ""
         self.report_path = ""
-        self.command_path = ""
 
     @staticmethod
     def _find_pythonw():
