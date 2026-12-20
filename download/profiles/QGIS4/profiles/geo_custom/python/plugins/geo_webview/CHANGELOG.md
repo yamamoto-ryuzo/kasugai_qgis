@@ -1,5 +1,58 @@
 # 変更履歴(Changelog)
 
+## 5.2.11
+
+- **KASC Import の日本語ローカル相対パスを修正** — `.kasc` が UTF-8 percent-encode した相対パスをローカルファイル解決時に decode し、Canvas から取り込んだ日本語名の GeoPackage 等が見つからずスキップされる問題を修正。HTTP(S) 配信では URL エンコードを維持
+
+## 5.2.10
+
+- **KASC Import の Canvas専用オプション保持へ MapLibre/Navara 固有サブオプションを追加** — `maplibre/app.js`・`navara/app.js` が `item.opts`(小文字化)経由で受け付ける正規オプション名の残存未収載分を `_canvas_only_keys` へ追加し、import→再エクスポートで欠落しないようにした。対象: ラスタ系行(xyz:/wms:/wmts:/image:)の色調整 `brightness`/`brightness-min`(`bmin`)/`brightness-max`(`bmax`)/`contrast`/`hue-rotate`(`hue`)/`saturation`/`fade-duration`/`resampling`(rasterPaintOpts → raster-* paint)、ベクターの `mlfilter`(MapLibre expression JSON 配列)/`mlround`(fill 角丸距離[m])、fill-extrusion の `roofcolor`/`roofheight`/`aoground`/`aogroundradius`/`aowall`/`aowallradius`(extrude= 時の屋根と ambient occlusion)、navara/app.js ベクターの `fill_opacity`/`stroke_opacity`/`marker_color`。QGIS 表示属性へは未適用のまま `kasugai_opts` へ保持し、「Canvas専用(未適用)」警告の対象にもする。単体テストに保持回帰を追加
+
+## 5.2.9
+
+- **KASC Import の Canvas専用オプション保持へ Leaflet プラグイン系サブオプションを追加** — `leaflet/app.js` が `item.opts`(小文字化)経由で受け付ける正規オプション名の残存未収載分を `_canvas_only_keys` へ追加し、import→再エクスポートで欠落しないようにした。対象: markercluster サブオプション `clusterradius`/`clusterdisableat`/`clustercoverage`/`clusterzoomonclick`/`clusterspiderfy`/`clustersingle`/`clusterchunked`(L.MarkerClusterGroup へ受渡)、ヒートマップ サブオプション `heatradius`/`heatblur`/`heatminopacity`/`heatmaxzoom`/`heatmax`/`heatgradient`(L.heatLayer へ受渡)、マーカー `zindexoffset`/`riseonhover`/`markeropacity`、`image:` 行の `alt`/`erroroverlayurl`(L.imageOverlay options)、ベクター行の `rendertolerance`(renderer=canvas 時の L.canvas tolerance)。QGIS 表示属性へは未適用のまま `kasugai_opts` へ保持し、「Canvas専用(未適用)」警告の対象にもする。単体テストに保持回帰を追加
+
+## 5.2.8
+
+- **KASC Import で保持するメタ行を再エクスポート/live kasc で再送出** — import 時に `kasc/meta` へ保存していた `plugin:`/`info:`/`legend:`/`default_style:`/`live:`/`background:`/`searchtab:` 等の純メタ行が、再エクスポート(`kasugaiExport`)と `/live/kasc` のどちらでも欠落していた問題を修正。`parse_kasc` がレイヤ行/`base:` 以外の全メタ行の元文字列を `meta_lines` として `kasc/meta` へ保持し、`kasugai_export._preserved_kasc_meta_lines` が QGIS 状態から再導出される行(`terrain:`/`scene3d:`/`light:`/`cam:`/`theme:`/`group:`/`legendnode:`/`bookmark:`/`fly_geojson:`)と出力済み行(同一行・同名 `plugin:` 行)を除いて行単位で再送出する。`/live/kasc` は自前出力の `live:`/`title:` を追加除外。旧形式の `kasc/meta` は `live:`/`plugin:`/`unsupported` 項目の `line` でフォールバック復元する
+
+## 5.2.7
+
+- **Open Canvas Main View の初期表示を高速化** — 別プロセス Qt WebEngine の起動経路を実測し、(1) QGIS 側から継承した `QTWEBENGINE_REMOTE_DEBUGGING=9222` が子プロセスの DevTools ポート競合を起こしていたため子プロセス側で除去、(2) off-the-record 起動で毎回 CDN モジュールを全件再取得していた問題へ named `QWebEngineProfile` + Disk HTTP cache を導入(複数 viewer 同時起動時は Win32 mutex で base+numbered profile(最大4枠)を占有させて競合回避)、(3) 起動 status report の一時ファイル名衝突による更新欠落を一意化+retry で解消、(4) 初回埋め込みで稀に出る一過性 `SetParent error 87` を成功後に error 表示へ残さないよう修正。(5) `/live/file` の許可判定をリクエスト毎に GUI スレッドへ直列化していたボトルネックを、レイヤソース/シンボル資産パス規則の短 TTL(2秒)キャッシュ化で除去し、GPKG/Shapefile 原本の並行配信を可能にした。実 QGIS(geo_custom・Cesium・dock モード)では active+WebGL+panel collapsed まで約2.5〜2.9秒、close 約0.2秒を確認
+
+## 5.2.6
+
+- **KASC Import の Canvas専用オプション保持へ FlatGeobuf 属性索引 sidecar を追加** — Canvas `shared/vector-load.js` の FlatGeobuf 4.8 sidecar 対応で確定した `fgx=`/`sidecar=` を `_canvas_only_keys` 保持対象へ追加し、import→再エクスポートで欠落しないようにした。QGIS 表示属性へは未適用のまま `kasugai_opts` へ保持する。`fgx=` は `<データURL>.fgx` 既定規約の明示上書きまたは無効化(`off`)に使う Canvas 側オプション
+
+## 5.2.5
+
+- **KASC Import の `polyline:` 行仕様を Canvas 側エンコードポリライン監査(2026-12-19)へ同期** — Canvas `shared/kasc.js`/`shared/vector-load.js` で確定した2点を取り込み: (1) `encodedpolyline:` を `polyline:` の明示別名として受理し内部型を正規形 `polyline` へ揃える(行文字列は `line` に原文保持、Canvas と同一規則)、(2) エンコード桁数指定 `precision=`(0〜10の整数・`10**precision` が倍率。`factor=` 直接指定が優先)を `_canvas_only_keys` 保持対象へ追加し import→再エクスポートで欠落しないようにした。`geometrylayout=`/`layout=`(XY/XYZ/XYM/XYZM)・`factor=` は 5.2.3 で保持済み。単体テストに `encodedpolyline:` 別名パースと `precision=` 保持の回帰を追加
+
+
+## 5.2.4
+
+- **KASC Import で `wfs:` 行を QGIS WFS プロバイダURIで取り込み `wfs:` 行として往復可能に** — 従来 `wfs:` 行は OGR `WFS:`+URL 形式で `QgsVectorLayer` 化していたため providerType()=ogr となり、再エクスポート側 `kasugai_export._wfs_ref` が `uri.param('typename')` を取れず FlatGeobuf 変換へフォールバックしていた(typename= 自体は kasugai_opts 保持済みだったが行種別が失われた)。取り込みを `QgsDataSourceUri`(url=/typename=/version=/srsname=)へ変更し、`typename=`(`typenames=`/`layer=`/`name=` の別名も受理)・`version=`(先頭が数字のもの)・`srsname=` を URI へ適用。適用済みキーは `_wfs_ref` が URI から再送出するため `kasugai_opts` 保持対象から外し二重送出を防止(`srsname=` は `_wfs_ref` でも再送出するよう追加)。`typename=` 未指定の `wfs:` 行は従来通り OGR `WFS:` 経由へフォールバック(警告付き)
+
+## 5.2.3
+
+- **KASC Import の Canvas専用オプション保持を WFS/タイル系クエリオプションと条件付き保持へ拡張** — `cesium/app.js`・`shared/mvt.js`・`shared/vector-load.js`・`leaflet/app.js` のオプション定義を網羅する追加監査で、正規オプション名の未収載分を補完した。無条件追加: WFS GetFeature クエリ `typename`/`typenames`/`name`/`count`/`maxfeatures`/`paging`/`startindex`/`srsname`/`cql_filter`/`cqlfilter`/`propertyname`/`propertynames`/`props`/`outputformat`(shared/vector-load.js `loadWfs`)、polyline: の `factor`/`geometrylayout`/`layout`、gml: の `axisorder`、Leaflet 系タイル/ベクターのパススルー `tms`/`zoomreverse`/`detectretina`/`nowrap`/`updatewhenidle`/`updatewhenzooming`/`zoomoffset`/`updateinterval`/`keepbuffer`/`zindex`/`subdomains`/`errortileurl`/`referrerpolicy`/`classname`/`crossorigin`/`interactive`/`uppercase`/`crs`/`fillrule`/`smoothfactor`/`noclip`/`renderer`。条件付き保持(適用・再送出済みの型では二重送出防止のため対象外): `tilesize=`(wmts 以外。wmts は tileDimensions として適用・再送出)、`layer=`(wmts 以外。wmts は layers として適用、wfs: では typename= の別名)、`minzoom=`/`maxzoom=`(wms/wmts のみ。xyz/tile/base/mvt/pmtiles では zmin/zmax へ適用済み)、`version=`(wms 以外)、`table=`(gpkg/geopackage 以外。duckdb: でも受付)。また Cesium のタイル系オプションは `key === "maxZoom"` のように大小文字を区別してパースするため、保持時に `minzoom`/`maxzoom`/`minimumlevel`/`maximumlevel` を正規綴り `minZoom`/`maxZoom`/`minimumLevel`/`maximumLevel` で出すよう正規化(小文字化される opts マップ経由の他エンジンも読める)
+
+## 5.2.2
+
+- **KASC Import の Canvas専用オプション保持で正規オプション名を網羅** — エイリアス名(5.2.1)に続き、Canvas 側パーサが受け付ける正規オプション名自体の未収載分を `_canvas_only_keys` へ追加し、import→再エクスポートで欠落しないようにした。対象: 3dtiles の `ionkey`/`clippoly`/`clipinverse`/`customshader`/`colorblend`/`blendamount`/`debug`/`foveated`/`foveatedcone`/`foveatedmin`/`foveateddelay`/`pcshade`/`tiletime`、gpkg の `limit`/`columns`/`cols`/`gpkgstyle`、flatgeobuf/fgb の `proxy`/`nocache`/`key`、duckdb の `columns`/`covering`/`proxy`、ベクター/duckdb/sql 行の `render`、mvt/pmtiles スタイルの `fill`/`stroke`/`color`/`width`/`radius` と別名 `linewidth`/`pointradius`。あわせて同じパーサ走査で確認した geotiff/cog レンダラ系(`mode`/`maxsize`/`maxpixels`/`size`/`band`/`bands`/`resample`/`colormap`/`pseudocolor`/`ramp`/`colormap-invert`/`invert`/`hillshade`/`shade`/`stretch`/`min`/`vmin`/`max`/`vmax`/`nodata`/`corners`/`quad`)、image の `corners`/`quad`、model の `h`/`height`/`scale`/`minimumpixelsize`/`heading`/`hdeg`/`d`/`pitch`/`p`/`roll`/`r`/`modelopts`/`modeloptions`、fly_geojson の `speed`/`s`/`step`/`loop`/`l`/`view`/`v`、wms/wmts/tile 系の `transparent`/`matrixset`/`matrixprefix`/`maximumlevel`/`minimumlevel`/`bounds`/`extent`、duckdb 別名 `geometry`/`lng`/`qml`、汎用 `legend_order`/`filter_*`(プレフィックス走査)も保持対象に追加。`layers=`/`srclayers=`/`sourcelayers=` は wms/wmts/pmtiles で適用済みのため保持対象にすると二重送出になるが、QGIS 側で未適用の `mvt:` 行のみ保持・警告対象にした
+
+## 5.2.1
+
+- **KASC Import の Canvas専用オプション保持で Canvas 側エイリアス名をカバー** — Canvas 側パーサ(cesium/app.js・shared/mvt.js)が受け付けるエイリアス名 `vectorgj`/`vectorclassificationonly`/`vectorkeepdecodedpositions`/`featurelayershow`/`featurelayerhide`/`pointsize`/`heatmap`/`timeend`/`timespan`/mvt の `circle` を `_canvas_only_keys` へ追加し、別名で書かれた .kasc も import→再エクスポートでオプションが欠落しないようにした(書かれた綴りのまま `kasugai_opts` へ保持)。適用済みオプションの別名も正規名と同じく扱う: `attribution=` は `attr=`(attribution 適用)、`srclayers=`/`sourcelayers=` は pmtiles の `layers=`(source layer 選択)として適用。保持一覧と「Canvas専用(未適用)」警告一覧を `_canvas_only_keys` に一元化し、今後の乖離を防止
+
+## 5.2.0
+
+- **KASC Import の Canvas専用オプション保持を拡充** — Canvas 側で追加された `3dtiles:` 行オプション(`tileopts`/`vectorgeojson`/`vectorclassonly`/`vectorkeeppositions`/`vectorblend`/`featureshow`/`featurehide`/`operation`/`pointcolor`/`meshcolor`/`loader`/`deckopts`/`ground`/`zoffset`)を `_canvas_only_keys` に追加し、QGIS 表示属性へ未適用でも `kasugai_opts` カスタムプロパティへ保持して再エクスポート時に復元できるようにした。「Canvas専用(未適用)」警告の対象にも追加。Canvas 側 `shared/kasc.js` 系(cesium/app.js・shared/deck-drape.js・shared/deck-ground.js・shared/mvt.js)のオプション拡張との同期
+
+## 5.1.0
+
+- **エクスポート index.html にエンジン選択カードを追加** — プロジェクト概要と Cesium / MapLibre / OpenLayers / Leaflet / GSI Maps / Navara の特徴を表示し、各エンジンの起動ページへ直接移動できるようにした。ランチャーをレスポンシブなカードUIに整理
+
 ## 5.0.0
 
 - **メジャーバージョンアップ: Canvas タブ再編とドキュメント全面刷新の確定版** — 4.44.x〜4.45.0 で段階的に入れた以下の変更をまとめて 5.0.0 として確定: (1) 「連携」タブを「Canvas」タブへ再編し Live View / Main View の起動・表示モード(overlay/dock)・CDN 選択(stable/unstable/canvas/custom・参照ボタン付き)を1画面に集約、(2) パネルボタンをツールバーと同じアイコン+表記に統一、(3) ドキュメント全面刷新 — 実機スクリーンショット(ツールバー/Canvas タブ/Live View 別ウィンドウ/Main View 埋め込み)・ガイド画像・実演動画・必要なシステム節・実アイコン明示、(4) 画像クリック拡大ライトボックス(ホイールズーム・ドラッグパン)を全プラグイン docs に標準搭載

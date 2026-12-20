@@ -618,4 +618,14 @@ def build_live_kasc(iface, base_url, warnings=None):
         header.append('group: {0} | {1}'.format(
             ex._kasc_escape(gname),
             'expanded' if _exp else 'collapsed'))
+    # import で kasc/meta へ保持した純メタ行(plugin:/info:/legend:/
+    # default_style:/background:/searchtab: 等)を再送出する。
+    # live:/title: は本経路が自前出力するため除外、
+    # terrain/scene3d/light/cam/theme 等の再導出済み行も関数内で除かれる
+    try:
+        kasc_lines.extend(ex._preserved_kasc_meta_lines(
+            project, skip_types=('live', 'title'),
+            emitted=header + kasc_lines))
+    except Exception as e:
+        warnings.append('kasc メタ行の再送出失敗: {0}'.format(e))
     return '\n'.join(header + kasc_lines) + '\n'

@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.9.10] - 2026-12-20
+
+### Changed
+- 同梱 geo_custom プロファイルの `geo_webview` を 5.2.11 へ更新（Canvas との直接パス連携・日本語 percent-encoded 相対パスの逆取り込み修正、Live/QGIS 連携機能を反映）。`geo_driver` 1.0.9、QFieldSync v4.24.3 も同梱更新。プロファイル同梱物の更新のため full update（`update.json` `full=true`）
+
 ## [2.9.9] - 2026-12-15
 
 ### Changed

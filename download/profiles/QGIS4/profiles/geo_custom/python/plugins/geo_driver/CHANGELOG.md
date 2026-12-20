@@ -3,6 +3,34 @@
 このプラグインの変更履歴。Keep a Changelog 準拠。
 バージョンは `metadata.txt` の `version` と同期させる。
 
+## [1.0.9] - 2026-12-20
+
+### Fixed
+
+- QGIS 起動時の dirty 保存確認モーダル内でキューの pyeval を実行して
+  access violation する問題を修正。QgisApp コンストラクタは
+  `show()` → `fileNew()`(→saveDirty→QMessageBox::question) の順に進むため
+  `isVisible()` だけでは「初期化未完了」区間を検出できず、モーダルの
+  ネストしたイベントループ内でタイマーが dispatch していた。
+  ready 判定を `initializationCompleted` 受信必須に強化し
+  (生成時点で既に可視の遅生成ドライバ=初期化後生成経路のみ signal 待ちを
+  省略)、表示中モーダルのある間は `status`・`devin_*`/`copilot_*` 以外の
+  コマンドを遅延してモーダル終了後に滞留順で実行する。
+  意図的にモーダル内実行したい場合はコマンドに `allow_modal: true` を
+  付与すれば従来通り即時実行される。`status` コマンドは初期化未完了・
+  モーダル表示中も応答を維持し、応答に `ready`(初期化完了済みか)と
+  `modal`(表示中モーダルのクラス名)フィールドを追加したため、呼出側は
+  「QGISは生存するが初期化/モーダル待ち」の状態を識別できる
+
+## [1.0.8] - 2026-12-20
+
+### Fixed
+
+- pyeval からモーダルダイアログ等を開いた際、ネストした Qt イベントループで
+  LiveDriver の QTimer が再入し、実行中コマンドを重複 dispatch して
+  QGIS の access violation を招く可能性を修正。再入 tick は読み飛ばし、
+  外側のコマンド完了後に通常のポーリングでキューを処理する
+
 ## [1.0.7] - 2026-12-02
 
 ### Fixed

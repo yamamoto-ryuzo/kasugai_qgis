@@ -166,6 +166,22 @@ _PAGE_STRINGS = {
     '__T_INTRO__':
         'This export (<code>.kasc</code>+<code>canvas_data/</code>, launcher HTMLs) '
         'can be viewed in three ways.',
+    '__T_ENGINE_PICKER__':
+        'Choose a map engine',
+    '__T_ENGINE_INTRO__':
+        'Open this export in your browser with the renderer that best fits its content.',
+    '__T_ENGINE_DESC_CESIUM__':
+        '3D globe for 3D Tiles, terrain, and immersive scenes.',
+    '__T_ENGINE_DESC_MAPLIBRE__':
+        'Fast 2D vector maps with interactive layer styling.',
+    '__T_ENGINE_DESC_OPENLAYERS__':
+        'Flexible 2D GIS maps with broad CRS and format support.',
+    '__T_ENGINE_DESC_LEAFLET__':
+        'Lightweight 2D maps for a simple, fast view.',
+    '__T_ENGINE_DESC_GSIMAPS__':
+        'Japan-focused 2D maps with Geospatial Information Authority layers.',
+    '__T_ENGINE_DESC_NAVARA__':
+        '3D map view powered by the Navara engine.',
     '__T_ROUTE1__':
         'Open in KASUGAI Canvas (main integrated player)',
     '__T_ROUTE1_NOTE__':
@@ -388,21 +404,89 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>__T_TITLE__</title>
 <style>
-  body { font-family: system-ui,"Segoe UI","Yu Gothic",sans-serif; margin: 28px; line-height: 1.65; color: #1d2b35; max-width: 900px; }
-  code { background: #eef2f5; padding: 1px 5px; border-radius: 4px; }
-  section { border: 1px solid #d7dfe6; border-radius: 8px; padding: 10px 16px; margin: 14px 0; }
-  h2 { font-size: 1em; margin: 0 0 6px; }
+  :root { --ink:#1b2c38; --muted:#536a77; --line:#d6e1e5; --accent:#087e83; --paper:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,"Segoe UI","Yu Gothic",sans-serif; line-height:1.6; color:var(--ink);
+    background:radial-gradient(ellipse at 10% 0%,#d8eeeb 0,transparent 38%),#f2f6f5; }
+  main { width:min(1080px,100%); margin:0 auto; padding:clamp(18px,4vw,48px); }
+  code { background:#eef2f5; padding:1px 5px; border-radius:4px; }
+  section { border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:18px 0; background:var(--paper); }
+  h1,h2,p { margin-top:0; }
+  h2 { font-size:1.05em; margin-bottom:6px; }
   ul { margin: 6px 0; padding-left: 20px; }
   li { margin: 3px 0; }
-  a { color: #2c5ea8; }
-  .note { color: #52636d; font-size: 0.88em; }
-  .route-no { display: inline-block; background: #2c5ea8; color: #fff; border-radius: 50%;
+  a { color:#146c75; }
+  .hero { padding:10px 0 8px; }
+  .eyebrow,.engine-type { color:var(--accent); font-size:.72rem; font-weight:800; letter-spacing:.12em; }
+  .eyebrow { margin-bottom:8px; }
+  .hero h1 { max-width:800px; margin-bottom:10px; font-size:clamp(1.7rem,4vw,2.7rem); line-height:1.15; letter-spacing:-.035em; }
+  .lead { max-width:720px; color:var(--muted); font-size:1.05rem; }
+  .note { color:var(--muted); font-size:.9em; }
+  .engine-picker { border:0; padding:20px 0; background:transparent; }
+  .engine-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:12px; margin-top:16px; }
+  .engine-card { position:relative; display:flex; min-height:170px; flex-direction:column; gap:8px; padding:18px 48px 18px 18px;
+    border:1px solid var(--line); border-radius:12px; background:linear-gradient(145deg,#fff,#f7fbfa);
+    color:var(--ink); text-decoration:none; box-shadow:0 4px 16px #163b4410; transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease; }
+  .engine-card:hover,.engine-card:focus-visible { transform:translateY(-3px); border-color:#69aaa9; box-shadow:0 10px 24px #163b4420; outline:none; }
+  .engine-card.featured { border-color:#82bdb6; background:linear-gradient(145deg,#f0faf5,#fff); }
+  .engine-card strong { font-size:1.25rem; letter-spacing:-.02em; }
+  .engine-description { color:var(--muted); font-size:.9rem; }
+  .engine-arrow { position:absolute; top:16px; right:18px; color:var(--accent); font-size:1.3rem; font-weight:700; }
+  .route-no { display:inline-block; background:var(--accent); color:#fff; border-radius:50%;
     width: 1.5em; height: 1.5em; text-align: center; line-height: 1.5em; margin-right: 6px; font-size: 0.8em; }
+  @media (prefers-reduced-motion:reduce) { .engine-card { transition:none; } }
 </style>
 </head>
 <body>
-<h1 style="font-size:1.15em">__T_H1__</h1>
-<p>__T_INTRO__</p>
+<main>
+<header class="hero">
+  <p class="eyebrow">KASUGAI CANVAS / WEB PROJECT</p>
+  <h1>__T_H1__</h1>
+  <p class="lead">__T_INTRO__</p>
+</header>
+
+<section class="engine-picker" aria-labelledby="engine-picker-title">
+  <h2 id="engine-picker-title">__T_ENGINE_PICKER__</h2>
+  <p class="note">__T_ENGINE_INTRO__</p>
+  <div class="engine-grid">
+    <a class="engine-card featured" href="cesium.html">
+      <span class="engine-type">3D · DEFAULT</span>
+      <strong>Cesium</strong>
+      <span class="engine-description">__T_ENGINE_DESC_CESIUM__</span>
+      <span class="engine-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="engine-card" href="maplibre.html">
+      <span class="engine-type">2D · VECTOR</span>
+      <strong>MapLibre</strong>
+      <span class="engine-description">__T_ENGINE_DESC_MAPLIBRE__</span>
+      <span class="engine-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="engine-card" href="openlayers.html">
+      <span class="engine-type">2D · GIS</span>
+      <strong>OpenLayers</strong>
+      <span class="engine-description">__T_ENGINE_DESC_OPENLAYERS__</span>
+      <span class="engine-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="engine-card" href="leaflet.html">
+      <span class="engine-type">2D · LIGHTWEIGHT</span>
+      <strong>Leaflet</strong>
+      <span class="engine-description">__T_ENGINE_DESC_LEAFLET__</span>
+      <span class="engine-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="engine-card" href="gsimaps.html">
+      <span class="engine-type">2D · JAPAN</span>
+      <strong>GSI Maps</strong>
+      <span class="engine-description">__T_ENGINE_DESC_GSIMAPS__</span>
+      <span class="engine-arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="engine-card" href="navara.html">
+      <span class="engine-type">3D · NAVARA</span>
+      <strong>Navara</strong>
+      <span class="engine-description">__T_ENGINE_DESC_NAVARA__</span>
+      <span class="engine-arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+</section>
 
 <section>
   <h2><span class="route-no">1</span>__T_ROUTE1__</h2>
@@ -519,6 +603,7 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
   }
 })();
 </script>
+</main>
 </body>
 </html>
 '''
@@ -2453,7 +2538,8 @@ def _wfs_ref(layer):
     QgsWFS の source URI(url=/typename=/version=/srsname=)を分解して
     Canvas の GetFeature GET 行へ写像する。url/typename が取れない・
     地理座標系でない・subsetString(WFS Filter XML)がある場合は
-    None(変換へ回す)。
+    None(変換へ回す)。srsname= は URI に明示設定がある場合のみ
+    そのまま再送出する(未設定は Canvas 側既定 EPSG:4326)。
     """
     try:
         from qgis.core import QgsDataSourceUri
@@ -2461,6 +2547,7 @@ def _wfs_ref(layer):
         url = uri.param('url') or ''
         typename = uri.param('typename') or ''
         version = uri.param('version') or ''
+        srsname = uri.param('srsname') or ''
     except Exception:  # nosec B110  # URI パース失敗は変換へ
         return None
     if not url or not typename or not re.match(r'https?://', url):
@@ -2472,6 +2559,8 @@ def _wfs_ref(layer):
     opts = {'typename': typename}
     if version:
         opts['version'] = version
+    if srsname:
+        opts['srsname'] = srsname
     return {'type': 'wfs', 'ref': url, 'opts': opts}
 
 
@@ -4941,6 +5030,100 @@ def _ensure_engine_launchers(out_dir, kasc_name='kasugai_canvas.kasc'):
     return _write_engine_launchers(out_dir, kasc_name)
 
 
+# QGIS 状態(cam/theme/group/legendnode/bookmark/3Dビュー/アトラス)から
+# 再導出できるメタ行タイプ。kasc/meta 保持分の再送出では除外する
+_REDERIVED_META_TYPES = frozenset([
+    'cam', 'bookmark', 'theme', 'group', 'legendnode', 'terrain',
+    'scene3d', 'light', 'base', 'fly_geojson',
+])
+
+
+def _kasc_line_type(line):
+    """``type:`` 部分を小文字で返す(行種別の判定用)。"""
+    sep = str(line or '').find(':')
+    if sep < 0:
+        return ''
+    return str(line)[:sep].strip().lower()
+
+
+def _kasc_plugin_id(line):
+    """``plugin: <id> | ...`` 行のプラグインid(先頭トークン)を返す。"""
+    if _kasc_line_type(line) != 'plugin':
+        return None
+    tail = str(line).split(':', 1)[1]
+    return (tail.split('|')[0] or '').strip() or None
+
+
+def _preserved_kasc_meta_lines(project, skip_types=(), emitted=()):
+    """kasc/meta(customProperty)へ保持した純メタ行を再送出用に返す。
+
+    kasc_import._store_kasc_metadata は plugin:/info:/legend:/
+    default_style:/live:/background:/searchtab: 等の QGIS 属性へ対応
+    しない行の元文字列をプロジェクト ``kasc/meta`` へ JSON 保存する。
+    本関数はそれを読み戻し、terrain/scene3d/light/cam/theme/group/
+    legendnode/bookmark/fly_geojson 等の QGIS 状態から再導出済みの
+    行と、既に出力済みの行(同一行文字列・同名 plugin: 行)を除いた
+    分を出現順に返す。
+
+    skip_types: 呼出側が自前で出力するため追加で除外する行タイプ
+        (live kasc は 'live'/'title' を自前出力するため除外する)。
+    emitted: 既に .kasc へ出力済みの行の iterable。
+    """
+    raw = ''
+    try:
+        raw = str(project.readEntry('kasc', 'meta', '')[0] or '')
+    except Exception:  # nosec B110  # readEntry 未対応環境の許容
+        raw = ''
+    if not raw:
+        try:
+            raw = str(project.customProperty('kasc/meta') or '')
+        except Exception:  # nosec B110  # 設計上の許容
+            raw = ''
+    if not raw:
+        return []
+    try:
+        meta = json.loads(raw)
+    except Exception:
+        return []
+    if not isinstance(meta, dict):
+        return []
+    lines = [ln for ln in meta.get('meta_lines') or []
+             if isinstance(ln, str) and ln.strip()]
+    if not lines:
+        # 旧形式(meta_lines 未保持)のフォールバック: 元の行文字列を
+        # 持つ live:/plugin:/unsupported 項目だけ復元できる
+        live = meta.get('live')
+        if isinstance(live, dict) and live.get('line'):
+            lines.append(live['line'])
+        for it in meta.get('plugins') or []:
+            if isinstance(it, dict) and it.get('line'):
+                lines.append(it['line'])
+        for it in meta.get('unsupported') or []:
+            if isinstance(it, dict) and it.get('line'):
+                lines.append(it['line'])
+    if not lines:
+        return []
+    skip = _REDERIVED_META_TYPES | {str(t).lower() for t in skip_types}
+    emitted_set = {str(ln) for ln in emitted or ()}
+    emitted_plugins = {
+        pid for pid in (_kasc_plugin_id(ln) for ln in emitted or ())
+        if pid}
+    seen = set()
+    out = []
+    for line in lines:
+        lt = _kasc_line_type(line)
+        if lt in skip or line in emitted_set or line in seen:
+            continue
+        pid = _kasc_plugin_id(line)
+        if pid and pid in emitted_plugins:
+            # site= 連動の plugin: custom-layer 等はエクスポート側で
+            # 最新の filter_* 状態付きで出力済み。重複送出しない
+            continue
+        seen.add(line)
+        out.append(line)
+    return out
+
+
 class ExportCancelled(Exception):
     """progress_cb からの中断要求。
 
@@ -5556,9 +5739,9 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                 line += _export_any_style_opt(
                     layer, slug, data_dir, used_names, copied, warnings)
                 if vt_src['zmin'] is not None:
-                    line += ' | minzoom={0}'.format(vt_src['zmin'])
+                    line += ' | minZoom={0}'.format(vt_src['zmin'])
                 if vt_src['zmax'] is not None:
-                    line += ' | maxzoom={0}'.format(vt_src['zmax'])
+                    line += ' | maxZoom={0}'.format(vt_src['zmax'])
                 line += _scale_vis_opt(layer)
                 attr = _attribution(layer)
                 if attr:
@@ -5983,6 +6166,18 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
         except Exception as e:
             warnings.append('atlas 行出力失敗: {0}'.format(e))
 
+    # import で kasc/meta へ保持した純メタ行(plugin:/info:/legend:/
+    # default_style:/live:/background:/searchtab: 等)を再送出する。
+    # terrain/scene3d/light/cam/theme 等の再導出済み行と
+    # 出力済み行(同名 plugin: 含む)は関数内で除かれる
+    try:
+        preserved_meta = _preserved_kasc_meta_lines(
+            project, emitted=header + kasc_lines)
+        kasc_lines.extend(preserved_meta)
+    except Exception as e:
+        preserved_meta = []
+        warnings.append('kasc メタ行の再送出失敗: {0}'.format(e))
+
     kasc_path = os.path.join(out_dir, 'kasugai_canvas.kasc')
     with open(kasc_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(header + kasc_lines) + '\n')
@@ -6013,6 +6208,7 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
         'bookmarks': bookmark_count, 'launchers': launchers,
         'zip': zip_path, 'atlases': atlases,
         'vector_format': vector_format,
+        'preserved_meta': preserved_meta,
     }
 
 

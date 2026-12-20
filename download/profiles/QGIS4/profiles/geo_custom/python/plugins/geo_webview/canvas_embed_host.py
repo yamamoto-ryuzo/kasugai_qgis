@@ -9,6 +9,7 @@ window through QWindow.fromWinId().
 """
 
 import argparse
+import ctypes
 import json
 import os
 import sys
@@ -18,7 +19,8 @@ import urllib.parse
 
 
 def _sanitize_chromium_flags():
-    """Remove inherited flags that would disable GPU/WebGL in this process."""
+    """Remove inherited flags that are invalid for this child process."""
+    os.environ.pop("QTWEBENGINE_REMOTE_DEBUGGING", None)
     key = "QTWEBENGINE_CHROMIUM_FLAGS"
     raw = os.environ.get(key, "")
     blocked = {
@@ -33,16 +35,64 @@ def _sanitize_chromium_flags():
         os.environ.pop(key, None)
 
 
+_PROFILE_MUTEX_HANDLE = None
+
+
+def _profile_storage_name():
+    base = "geo_webview_embed"
+    if os.name != "nt":
+        return base
+    global _PROFILE_MUTEX_HANDLE
+    try:
+        from ctypes import wintypes
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.CreateMutexW.argtypes = [
+            wintypes.LPVOID, wintypes.BOOL, wintypes.LPCWSTR]
+        kernel32.CreateMutexW.restype = wintypes.HANDLE
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel32.CloseHandle.restype = wintypes.BOOL
+        for index in range(4):
+            name = base if index == 0 else "{0}_{1}".format(base, index + 1)
+            handle = kernel32.CreateMutexW(
+                None, True, "Local\\" + name)
+            err = ctypes.get_last_error()
+            if handle and err != 183:
+                _PROFILE_MUTEX_HANDLE = handle
+                return name
+            if handle:
+                kernel32.CloseHandle(handle)
+    except Exception:  # nosec B110  # 設計上の許容
+        pass
+    return "{0}_{1}".format(base, os.getpid())
+
+
 def _write_json(path, payload):
+    tmp = ""
     try:
         payload = dict(payload)
         payload["time"] = time.time()
-        tmp = path + ".tmp"
+        tmp = "{0}.{1}.{2}.tmp".format(path, os.getpid(), time.time_ns())
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False)
-        os.replace(tmp, path)
+        last_error = None
+        for attempt in range(8):
+            try:
+                os.replace(tmp, path)
+                tmp = ""
+                return
+            except OSError as e:
+                last_error = e
+                time.sleep(0.01 * (attempt + 1))
+        if last_error:
+            raise last_error
     except Exception:  # nosec B110  # 設計上の許容
         pass
+    finally:
+        if tmp:
+            try:
+                os.remove(tmp)
+            except OSError:  # nosec B110  # 設計上の許容
+                pass
 
 
 def _wants_collapsed_panel(url):
@@ -70,7 +120,8 @@ def main():
 
     try:
         from PyQt6.QtCore import QEvent, QObject, Qt, QTimer, QUrl
-        from PyQt6.QtWebEngineCore import QWebEngineSettings
+        from PyQt6.QtWebEngineCore import (
+            QWebEnginePage, QWebEngineProfile, QWebEngineSettings)
         from PyQt6.QtWebEngineWidgets import QWebEngineView
         from PyQt6.QtWidgets import QApplication, QVBoxLayout, QWidget
     except Exception as e:
@@ -116,11 +167,6 @@ def main():
 
     app = QApplication(sys.argv)
     win = CanvasWindow()
-    settings = win.view.settings()
-    settings.setAttribute(QWebEngineSettings.WebAttribute.WebGLEnabled, True)
-    settings.setAttribute(
-        QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True)
-
     state = {
         "ok": True,
         "state": "starting",
@@ -232,6 +278,35 @@ def main():
         except Exception:  # nosec B110  # 設計上の許容
             pass
 
+    def install_persistent_profile():
+        """disk cache 付き profile を差し替える(初期化後・load 前)。
+
+        Qt WebEngine の defaultProfile は off-the-record で MemoryHttpCache
+        のため、プロセスを落とすたびに CDN のエンジン本体/モジュール群を
+        全件落とし直していた。QGIS/PyQt6 では WebEngine 初期化前に named
+        profile を作ると落ちることがあるため、show() で初期化された後、
+        まだ URL を load していないここで差し替える。プロファイル作成に
+        失敗した場合は従来の off-the-record profile のまま使う。
+        """
+        try:
+            profile = QWebEngineProfile(
+                _profile_storage_name(), win)
+            if profile is None:
+                return None
+            page = QWebEnginePage(profile, win.view)
+            win.view.setPage(page)
+            win.web_profile = profile
+            win.web_page = page
+            return profile
+        except Exception:  # nosec B110  # cache 有効化失敗は起動失敗にしない
+            return None
+
+    def configure_web_settings():
+        settings = win.view.settings()
+        settings.setAttribute(QWebEngineSettings.WebAttribute.WebGLEnabled, True)
+        settings.setAttribute(
+            QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, True)
+
     def load_finished(ok):
         report(state="loaded" if ok else "load-error", loadOk=bool(ok))
         if ok:
@@ -261,6 +336,16 @@ def main():
     win.resize(960, 640)
     win.move(-32000, -32000)
     win.show()
+    profile = install_persistent_profile()
+    configure_web_settings()
+    if profile is not None:
+        try:
+            report(webProfile=profile.storageName(),
+                   webProfileOffRecord=bool(profile.isOffTheRecord()),
+                   webCacheType=str(profile.httpCacheType()),
+                   webCachePath=profile.cachePath())
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
     publish_winid["enabled"] = True
     report(state="shown")
     win.view.load(QUrl(args.url))

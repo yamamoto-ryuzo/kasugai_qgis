@@ -67,6 +67,14 @@ Win32 の reparent で QGIS キャンバス上のホスト widget へ埋め込�
 最小化し、ナビゲーションは <code>compass-only</code>（方位コンパス＋最小化ボタン）に留めます</li>
 <li><strong>二重起動の防止</strong> — 同一 engine/mode/URL で既に稼働中なら新規プロセスを起こさず
 再利用します（v4.42.1 で起動の固定待ちも除去され高速化）</li>
+<li><strong>初回表示の高速化（v5.2.7）</strong> — viewer プロセスには Disk HTTP cache 付きの
+専用 WebEngine profile を使い、CDN 配信の Canvas 本体・依存モジュールを次回起動へ再利用します。
+複数 viewer が同時に立ち上がった場合は共有キャッシュ競合を避けるため、Win32 mutex で
+base+numbered profile（最大4枠）を占有させます。QGIS から継承する remote debugging ポート指定は子プロセス側で外し、
+起動時のポート競合も防止します</li>
+<li><strong>データ配信の並列化（v5.2.7）</strong> — <code>/live/file</code> の許可判定を
+リクエスト毎に GUI スレッドへ直列化せず、レイヤソースとシンボル資産パスの規則を短時間キャッシュします。
+GPKG/Shapefile 原本など大きなファイルを Canvas 側から並行取得しても GUI を待ち合わせにくくしました</li>
 <li><strong>孤児プロセスの防止</strong> — ホストは親 QGIS の PID を監視し、QGIS のクラッシュ・
 強制終了時には残らず自動終了します</li>
 <li><strong>終了</strong> — 状態を持たない viewer は即時終了し、従来の graceful close timeout による

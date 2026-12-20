@@ -133,18 +133,21 @@ def parse_kasc(text):
 
     戻り値: ``{layers, bases, cams, bookmarks, themes, groups,
     title, background, info, legends, live, terrain, scene3d, lights,
-    default_styles, legendnodes, plugins, unsupported}``。
+    default_styles, legendnodes, plugins, unsupported, meta_lines}``。
 
     - ``layers``/``bases`` は出現順(order)を保持
     - レイヤ行は ``{type,title,url,visible,opts,attr,line}``
     - 未対応・メタ行は ``unsupported`` へ種別付きで記録
+    - ``meta_lines`` はレイヤ行/base: 以外の全行の元文字列を出現順に
+      保持(再エクスポート往復用。``_store_kasc_metadata`` が
+      kasc/meta へ保存する)
     """
     doc = {"layers": [], "bases": [], "cams": [], "bookmarks": [],
            "themes": [], "groups": [], "title": None,
            "background": None, "info": None, "legends": [],
            "live": None, "terrain": None, "scene3d": None,
            "lights": [], "default_styles": {}, "legendnodes": [],
-           "plugins": [], "unsupported": []}
+           "plugins": [], "unsupported": [], "meta_lines": []}
     order = 0
     for raw in str(text or "").splitlines():
         line = raw.strip()
@@ -154,6 +157,16 @@ def parse_kasc(text):
         if sep < 0:
             continue
         ltype = line[:sep].strip().lower()
+        # encodedpolyline: は polyline: の明示別名(shared/kasc.js と同一規則)。
+        # 内部型は正規形へ揃え、元の行文字列は item["line"] が保持する
+        if ltype == "encodedpolyline":
+            ltype = "polyline"
+        # レイヤ行/base: 以外は純メタ行として元行をそのまま保持する。
+        # import 時に kasc/meta へ保存し、再エクスポートで往復させる
+        # (plugin:/info:/legend:/default_style:/live:/background:/
+        #  searchtab: 等の QGIS 属性へ対応しない行)
+        if ltype != "base" and ltype not in _LAYER_TYPES:
+            doc["meta_lines"].append(line)
         parts = _split_kasc_tail(line[sep + 1:])
 
         if ltype == "cam":
@@ -320,6 +333,9 @@ def resolve_ref(ref, base):
         return r
     if base and re.match(r"^https?://", base):
         return urllib.parse.urljoin(base, r)
+    # Exported .kasc paths percent-encode UTF-8 characters; decode only local
+    # relative refs so remote URLs keep their URL-encoded path semantics.
+    r = urllib.parse.unquote(r)
     return os.path.normpath(os.path.join(base or "", r))
 
 
@@ -774,7 +790,7 @@ def _memory_layer_from_ogr(fields, feats, name):
 
 def _build_vector(item, base, warnings):
     """ベクター行 → (QgsVectorLayer, src_desc)。不可時 None。"""
-    from qgis.core import QgsVectorLayer
+    from qgis.core import QgsDataSourceUri, QgsVectorLayer
     t = item["type"]
     ref = resolve_ref(item["url"], base)
     o = item["opts"]
@@ -819,6 +835,28 @@ def _build_vector(item, base, warnings):
                     "{0}: リモートCSVはogr経由(列解釈は限定的)".format(
                         leaf))
     elif t == "wfs":
+        # QGIS WFS プロバイダURI(url=/typename=/version=/srsname=)で
+        # 取り込む。OGR "WFS:"+URL 形式は providerType()=ogr になる
+        # ため kasugai_export._wfs_ref が uri.param('typename') を
+        # 取れず、再エクスポート時は変換フォールバックへ落ちて
+        # wfs: 行として往復しない。typename= は必須
+        # (typenames=/layer=/name= は Canvas 側と同じ別名)
+        typename = (o.get("typename") or o.get("typenames")
+                    or o.get("layer") or o.get("name"))
+        if typename:
+            uri = QgsDataSourceUri()
+            uri.setParam("url", ref)
+            uri.setParam("typename", str(typename))
+            ver = str(o.get("version") or "")
+            if re.match(r"\d", ver):
+                uri.setParam("version", ver)
+            if o.get("srsname"):
+                uri.setParam("srsname", str(o["srsname"]))
+            src = uri.uri()
+            return QgsVectorLayer(src, leaf, "WFS"), src
+        warnings.append(
+            "{0}: typename= 未指定のため WFS プロバイダを使わず "
+            "OGR 経由(wfs: 行としては往復しない)".format(leaf))
         src = "WFS:" + ref
     else:
         # geojson/layer/geoparquet/parquet/flatgeobuf/fgb/shp/kml/kmz/
@@ -924,9 +962,11 @@ def _build_raster(item, base, warnings):
             # スタイルは近似であることを警告する。
             src = _ogr_source(ref)
             names = _ogr_vector_layer_names(src)
+            layers_opt = (o.get("layers") or o.get("srclayers")
+                          or o.get("sourcelayers") or "")
             requested = [
                 x.strip()
-                for x in str(o.get("layers") or "").split(",")
+                for x in str(layers_opt).split(",")
                 if x.strip()]
             chosen = requested[0] if requested else (names[0] if names else "")
             if len(requested) > 1:
@@ -1040,7 +1080,7 @@ def _apply_common(layer, item, base, warnings, tmp_files):
     """style=/minScale=/maxScale=/opacity=/where=/attr をレイヤへ適用。"""
     o = item["opts"]
     leaf = _title_leaf(item["title"])
-    attr = item.get("attr") or o.get("attr")
+    attr = item.get("attr") or o.get("attr") or o.get("attribution")
     if attr:
         try:
             layer.setAttribution(attr)
@@ -1126,31 +1166,171 @@ def _apply_common(layer, item, base, warnings, tmp_files):
         _apply_bbox_clip(layer, o["bbox"], leaf, warnings)
     # Canvas専用オプションは QGIS 描画属性へ直接対応が無いが、
     # kasugai_opts へ保持すると再エクスポート時にそのまま復元できる。
+    # 「Canvas専用(未適用)」警告も同じ一覧を使い、保持と警告でキーが
+    # 乖離しないようにする。
     _canvas_only_keys = (
         "extrude", "z", "time", "time_end", "time_span",
-        "heat", "cluster", "tilestyle", "tilecolor", "tileshow",
-        "tilepointsize", "sse", "edl", "scaledist", "transldist",
-        "pixoffdist", "splitdir", "strot", "subregion", "infoformat")
+        "heat", "cluster",
+        # Cesium 3D Tiles スタイル/描画 (3dtiles: 行)
+        "tilestyle", "tilecolor", "tileshow", "tilepointsize",
+        "sse", "edl", "tileopts", "vectorgeojson",
+        "vectorclassonly", "vectorkeeppositions", "vectorblend",
+        "featureshow", "featurehide",
+        # Cesium3DTileset 追加プロパティ/クリップ/フォビエイト (3dtiles: 行)
+        "ionkey", "clippoly", "clipinverse", "customshader",
+        "colorblend", "blendamount", "debug", "tiletime",
+        "foveated", "foveatedcone", "foveatedmin", "foveateddelay",
+        "pcshade",
+        # deck.gl Tile3DLayer/接地 (3dtiles: 行)
+        "operation", "pointcolor", "meshcolor", "loader", "deckopts",
+        "ground", "zoffset",
+        # Cesium entity グラフィックス (ベクター行)
+        "scaledist", "transldist", "pixoffdist", "splitdir",
+        "strot", "subregion",
+        # クエリ系の絞り込み/取得制御
+        # (gpkg:/geopackage:/duckdb:/flatgeobuf:/fgb: 行)
+        "limit", "columns", "cols", "covering", "gpkgstyle",
+        "proxy", "nocache", "key", "fgx", "sidecar",
+        # 描画方式 (ベクター/duckdb/sql/ogrsql 行の render=primitive|entity)
+        "render",
+        # mvt:/pmtiles: スタイル (shared/mvt.js mvtStyle)
+        "fill", "stroke", "color", "width", "radius",
+        # GeoTIFF/COG ラスタレンダラ (geotiff:/tiff:/cog: 行)
+        "mode", "maxsize", "maxpixels", "size", "band", "bands",
+        "resample", "colormap", "pseudocolor", "ramp",
+        "colormap-invert", "invert", "hillshade", "shade",
+        "stretch", "min", "vmin", "max", "vmax", "nodata",
+        # image:/geotiff: の4点配置
+        "corners", "quad",
+        # model: の配置/表示
+        "h", "height", "scale", "minimumpixelsize",
+        "heading", "hdeg", "d", "pitch", "p", "roll", "r",
+        "modelopts", "modeloptions",
+        # fly_geojson: の飛行パス設定
+        "speed", "s", "step", "loop", "l", "view", "v",
+        # WMS/WMTS/タイル系 (GetMap 透過・RESTfulテンプレート・
+        # minzoom/maxzoom・bbox の別綴り)
+        "infoformat", "transparent", "matrixset", "matrixprefix",
+        "maximumlevel", "minimumlevel", "bounds", "extent",
+        # プラグイン向け汎用オプション(sql:/ogrsql: 末尾等。
+        # filter_<名前>= は下記プレフィックス走査で別途保持)
+        "legend_order",
+        # Canvas 側パーサが受け付けるエイリアス名
+        # (cesium/app.js・shared/mvt.js)。別名で書かれた .kasc も
+        # import→再エクスポートで欠落しないよう書かれた綴りのまま保持する
+        "pointsize", "vectorgj", "vectorclassificationonly",
+        "vectorkeepdecodedpositions", "featurelayershow",
+        "featurelayerhide", "heatmap", "timeend", "timespan",
+        "circle", "linewidth", "pointradius",
+        "geometry", "lng", "qml",
+        # WFS GetFeature クエリ (wfs: 行。shared/vector-load.js loadWfs)
+        "typename", "typenames", "name", "count", "maxfeatures",
+        "paging", "startindex", "srsname", "cql_filter", "cqlfilter",
+        "propertyname", "propertynames", "props", "outputformat",
+        # polyline: のエンコード指定 / gml: の座標順入替
+        "factor", "precision", "geometrylayout", "layout", "axisorder",
+        # Leaflet 系タイル/ベクターのオプションパススルー
+        # (leaflet/app.js。xyz/wms/wmts/mvt 行とベクター行)
+        "tms", "zoomreverse", "detectretina", "nowrap",
+        "updatewhenidle", "updatewhenzooming", "zoomoffset",
+        "updateinterval", "keepbuffer", "zindex", "subdomains",
+        "errortileurl", "referrerpolicy", "classname", "crossorigin",
+        "interactive", "uppercase", "crs", "fillrule", "smoothfactor",
+        "noclip", "renderer",
+        # Leaflet markercluster サブオプション
+        # (leaflet/app.js →L.MarkerClusterGroup へ受渡)
+        "clusterradius", "clusterdisableat", "clustercoverage",
+        "clusterzoomonclick", "clusterspiderfy", "clustersingle",
+        "clusterchunked",
+        # Leaflet ヒートマップ サブオプション
+        # (leaflet/app.js →L.heatLayer へ受渡)
+        "heatradius", "heatblur", "heatminopacity", "heatmaxzoom",
+        "heatmax", "heatgradient",
+        # Leaflet マーカー/イメージオーバーレイ/キャンバスレンダラ
+        # (leaflet/app.js。zindexoffset/riseonhover/markeropacity は
+        # L.marker、alt/erroroverlayurl は L.imageOverlay、
+        # rendertolerance は renderer=canvas 時の L.canvas tolerance)
+        "zindexoffset", "riseonhover", "markeropacity",
+        "alt", "erroroverlayurl", "rendertolerance",
+        # MapLibre ラスタ色調整 (maplibre/app.js rasterPaintOpts。
+        # xyz:/wms:/wmts:/image: 行の raster-* paint へ写像。
+        # bmin/bmax は brightness-min/max の別名、hue は hue-rotate の別名)
+        "brightness", "brightness-min", "bmin",
+        "brightness-max", "bmax", "contrast", "hue-rotate", "hue",
+        "saturation", "fade-duration", "resampling",
+        # MapLibre ベクター (maplibre/app.js。mlfilter= は MapLibre
+        # expression の JSON 配列、mlround= は fill の角丸距離[m])
+        "mlfilter", "mlround",
+        # MapLibre fill-extrusion (maplibre/app.js。extrude= 時の
+        # 屋根色/高さと ambient occlusion 強度・半径)
+        "roofcolor", "roofheight",
+        "aoground", "aogroundradius", "aowall", "aowallradius",
+        # Navara ベクター (navara/app.js。fill/stroke/color 個別の
+        # 不透明度とマーカー色)
+        "fill_opacity", "stroke_opacity", "marker_color")
+    # タイプ別の条件付き保持キー。適用・再送出済みの型では二重送出に
+    # なるため対象外とし、未適用の型でのみ kasugai_opts へ保持する。
+    # - layers=/srclayers=/sourcelayers= は mvt のみ
+    #   (wms/wmts/pmtiles では適用済み)
+    # - tilesize= は wmts 以外(wmts では tileDimensions として適用・
+    #   再送出済み。xyz/base/mvt/pmtiles/wms では未適用)
+    # - layer= は wmts・wfs 以外(wmts では layers として、wfs では
+    #   typename= の別名として適用・再送出済み)
+    # - minzoom=/maxzoom= は wms/wmts のみ(xyz/tile/base/mvt/pmtiles
+    #   では zmin/zmax として適用済み)
+    # - version= は wms・wfs 以外(適用・再送出済み。wfs: では
+    #   GetFeature の version= として URI へ適用済み)
+    # - table= は gpkg/geopackage 以外(gpkg では layername として
+    #   適用・再送出済み。duckdb: でも受付)
+    _itype = item.get("type")
+    _conditional_keys = []
+    if _itype == "mvt":
+        _conditional_keys += ["layers", "srclayers", "sourcelayers"]
+    if _itype != "wmts":
+        _conditional_keys += ["tilesize"]
+    if _itype not in ("wmts", "wfs"):
+        _conditional_keys += ["layer"]
+    if _itype in ("wms", "wmts"):
+        _conditional_keys += ["minzoom", "maxzoom"]
+    if _itype not in ("wms", "wfs"):
+        _conditional_keys += ["version"]
+    if _itype not in ("gpkg", "geopackage"):
+        _conditional_keys += ["table"]
+    _keep_keys = _canvas_only_keys + tuple(_conditional_keys)
+    if _itype == "wfs":
+        # wfs: 行は typename= 系(typenames=/layer=/name= の別名含む)
+        # ・version=・srsname= を WFS プロバイダURIへ適用済みで、
+        # 再送出は kasugai_export._wfs_ref が URI から行う。
+        # 保持すると二重送出になるため対象外とする
+        _keep_keys = tuple(
+            k for k in _keep_keys
+            if k not in ("typename", "typenames", "name", "srsname"))
     try:
-        keep = ["{0}={1}".format(k, o[k]) for k in _canvas_only_keys
-                if o.get(k) is not None]
+        # Cesium のタイル系オプションは key === "maxZoom" のように
+        # 大文字小文字を区別してパースするため、正規綴り(camelCase)で
+        # 出さないと再適用されない。保持する際は正規綴りへ正規化する
+        # (小文字化される opts マップ経由の他エンジンも読める)
+        _canon = {"minzoom": "minZoom", "maxzoom": "maxZoom",
+                  "minimumlevel": "minimumLevel",
+                  "maximumlevel": "maximumLevel"}
+        keep = ["{0}={1}".format(_canon.get(k, k), o[k])
+                for k in _keep_keys if o.get(k) is not None]
+        # sql:/ogrsql: 等の filter_<名前>= 汎用オプションも保持
+        # (名前は可変なので固定一覧ではなくプレフィックスで拾う)
+        keep += ["{0}={1}".format(k, o[k]) for k in o
+                 if k.startswith("filter_")]
         if keep:
             layer.setCustomProperty("kasugai_opts", " ".join(keep))
     except Exception:  # nosec B110  # 設計上の許容
         pass
     # Canvas専用オプション(3D立上げ・時間・heat/cluster・
     # Cesium描画オプション等)は QGIS に直接対応が無い → 未適用として報告のみ
-    for k in ("extrude", "z", "time", "time_end", "time_span",
-              "heat", "cluster",
-              # Cesium 3D Tiles スタイル/描画 (3dtiles: 行)
-              "tilestyle", "tilecolor", "tileshow", "tilepointsize",
-              "sse", "edl",
-              # Cesium entity グラフィックス (ベクター行)
-              "scaledist", "transldist", "pixoffdist", "splitdir",
-              "strot", "subregion",
-              # WMS GetFeatureInfo 応答形式
-              "infoformat"):
+    for k in _keep_keys:
         if o.get(k) is not None:
+            warnings.append(
+                "{0}: {1}= はCanvas専用(未適用)".format(leaf, k))
+    for k in o:
+        if k.startswith("filter_"):
             warnings.append(
                 "{0}: {1}= はCanvas専用(未適用)".format(leaf, k))
 
@@ -2402,11 +2582,15 @@ def _store_kasc_metadata(doc, proj, report):
     UI・配布メタであり QGIS のレイヤ属性ではない。破棄すると再エクスポートや
     外部連携で情報が失われるため、JSON としてプロジェクト customProperty
     ``kasc/meta`` へ保存する。terrain/scene3d/light は適用済みでも参照用に
-    併せて保持する。
+    併せて保持する。``meta_lines`` はメタ行の元文字列を丸ごと保持し、
+    kasugai_export._preserved_kasc_meta_lines が再送出に使う。
     """
     keys = ("background", "info", "legends", "live", "terrain",
             "scene3d", "lights", "default_styles", "plugins")
     meta = {k: doc.get(k) for k in keys if doc.get(k)}
+    if doc.get("meta_lines"):
+        meta["meta_lines"] = [str(ln) for ln in doc["meta_lines"]
+                              if str(ln).strip()]
     if doc.get("unsupported"):
         meta["unsupported"] = [
             {"type": it.get("type"), "line": it.get("line"),

@@ -31,7 +31,7 @@ qgis_bridge_call plugin_id="geo_webview" method="kascImport"
 
 復元されるもの:
 
-- **レイヤ**: `xyz:`/`base:`→XYZ、`wms:`/`wmts:`→WMS、`geojson:`/`gpkg:`/`geoparquet:`/`flatgeobuf:`/`shp:`/`kml:`→ベクター、`duckdb:`/`csv:`/`tsv:`→delimitedtext(ローカル)、`sql:`/`ogrsql:`→クエリ結果ベクター(SELECT 実行結果を GeoJSON 化して読込)、`mvt:`→ベクタータイル、`pmtiles:`→MVT は OGR vector layer(タイル地物展開・`layers=` の先頭または metadata 先頭 source layer。複数 layer の1レイヤ化は未対応で警告)、raster PMTiles(PNG/JPEG/WebP)は GDAL 3.14+ でラスタ(AVIF/MLT/brotli圧縮は未対応として明示警告)、`3dtiles:`→TiledScene(通常は `cesiumtiles`、末尾 `layer.json`/`provider=quantizedmesh` は `quantizedmesh` + `QgsTiledSceneLayer3DRenderer`)、`geotiff:`/`image:`→ラスタ、`fly_geojson:`→ベクター
+- **レイヤ**: `xyz:`/`base:`→XYZ、`wms:`/`wmts:`→WMS、`geojson:`/`gpkg:`/`geoparquet:`/`flatgeobuf:`/`shp:`/`kml:`→ベクター、`duckdb:`/`csv:`/`tsv:`→delimitedtext(ローカル)、`sql:`/`ogrsql:`→クエリ結果ベクター(SELECT 実行結果を GeoJSON 化して読込)、`mvt:`→ベクタータイル、`wfs:`→QGIS WFS プロバイダ(`typename=`/`typenames=`/`layer=`/`name=` を typename へ、`version=`・`srsname=` を URI へ適用。typename 系が無い場合は OGR `WFS:` 経由へフォールバック)、`pmtiles:`→MVT は OGR vector layer(タイル地物展開・`layers=` の先頭または metadata 先頭 source layer。複数 layer の1レイヤ化は未対応で警告)、raster PMTiles(PNG/JPEG/WebP)は GDAL 3.14+ でラスタ(AVIF/MLT/brotli圧縮は未対応として明示警告)、`3dtiles:`→TiledScene(通常は `cesiumtiles`、末尾 `layer.json`/`provider=quantizedmesh` は `quantizedmesh` + `QgsTiledSceneLayer3DRenderer`)、`geotiff:`/`image:`→ラスタ、`fly_geojson:`→ベクター
 - **表示設定**: `style=`(.qml・リモートは一時DLで適用)・`minScale=`/`maxScale=`(縮尺表示)・`opacity=`・`where=`→subsetString・`attr=`/裸出典→attribution・`bbox=`→マップクリッピング領域・`| off`・タイトルの `/` → グループ(`//`=排他。同名の通常グループとは別ノード)・`group:` 折りたたみ・`theme:`→マップテーマ(タイトルはNFKC正規化+リーフ名照合)・`bookmark:`→ブックマーク・`cam:`→キャンバス中心/縮尺/回転。`base:` は正規グループ「背景図」へ集約し、サブグループを保ったまま排他選択として復元する
 - **QML**: `loadNamedStyle(..., AllStyleCategories)` で読み戻し、シンボロジだけでなくラベリング・3Dシンボロジ・フォーム/フィールド設定・属性テーブル設定・カスタムプロパティ・地図チップ・時間/標高設定・条件付きスタイルを可能な範囲で復元する。canvas_data/ 内の相対シンボル画像は実在ファイルへ解決する
 - **3Dシーン**: `cam:QGIS3D`→3Dカメラ、`terrain:`→flat/dem/online/mesh/quantizedmesh 地形・標高レイヤ・`layers=` ドレープ対象・垂直誇張/解像度/スカート/テクスチャ/地形誤差、`scene3d:`→背景・スカイボックス・EDL・影・SSAO、`light:`→平行光源、`legendnode:`→凡例ノード順/表示名/凡例タイトル。既存3D View が無く terrain/scene3d/light がある場合は3D Viewを作成する。3D Tiles は既存3D Viewへも登録し、後から開く3D Viewでは renderer3D 経由で描画される
@@ -39,7 +39,9 @@ qgis_bridge_call plugin_id="geo_webview" method="kascImport"
 
 補足: QGIS 4.4 で 2D レイヤーをドレープできるのは terrain surface のみ。`3dtiles:` が quantized-mesh 地形なら `terrain: ... generator=quantizedmesh ... layers=...` でその面へドレープできるが、建物・写真測量モデル等の通常の Cesium 3D Tiles メッシュへの直接ドレープ(CLAMP_TO_3D_TILE 相当)は QGIS API 未対応。`elevation=` 省略時は URL一致・プリセット以外の取込 quantizedmesh・Canvas 既定 Re:Earth Terrain(楕円体高)の順で自動選択する。
 
-- 応答の `skipped`/`warnings` を必ず確認 — Canvas専用オプション(extrude/time/heat/cluster・3dtiles の tilestyle/tilecolor/tileshow/tilepointsize/sse/edl・ベクターの scaledist/transldist/pixoffdist/splitdir/strot/subregion・wms の infoformat)は QGIS 表示属性へは未適用だが、再送出用に `kasugai_opts` カスタムプロパティへ保持される
+- 応答の `skipped`/`warnings` を必ず確認 — Canvas専用オプション(extrude/time/heat/cluster・3dtiles の tilestyle/tilecolor/tileshow/tilepointsize/sse/edl/tileopts/vectorgeojson/vectorclassonly/vectorkeeppositions/vectorblend/featureshow/featurehide/operation/pointcolor/meshcolor/loader/deckopts/ground/zoffset/ionkey/clippoly/clipinverse/customshader/colorblend/blendamount/debug/tiletime/foveated/foveatedcone/foveatedmin/foveateddelay/pcshade・ベクターの scaledist/transldist/pixoffdist/splitdir/strot/subregion/render・クエリ系の limit/columns/cols/covering/gpkgstyle/proxy/nocache/key/fgx/sidecar・mvt スタイルの fill/stroke/color/width/radius・geotiff の mode/maxsize/band(s)/resample/colormap/hillshade/stretch/min/max/nodata 等・image の corners/quad・model の h/scale/heading/pitch/roll/modelopts 等・fly_geojson の speed/step/loop/view 等・wms/wmts/tile 系の infoformat/transparent/matrixset/matrixprefix/maximumlevel/minimumlevel/bounds/extent・汎用の legend_order/filter_*)は QGIS 表示属性へは未適用だが、再送出用に `kasugai_opts` カスタムプロパティへ保持される。Canvas 側パーサのエイリアス名(vectorgj/vectorclassificationonly/vectorkeepdecodedpositions/featurelayershow/featurelayerhide/pointsize/heatmap/timeend/timespan/geometry/lng/qml・mvt の circle/linewidth/pointradius)も綴りのまま保持し、`attribution=` は `attr=`・`srclayers=`/`sourcelayers=` は `layers=` の別名として適用される。`layers=`/`srclayers=`/`sourcelayers=` は wms/wmts/pmtiles で適用済みのため保持しない(二重送出防止)が、QGIS 側で未適用の `mvt:` 行では保持対象にする。さらに WFS GetFeature クエリのうち count/maxfeatures/paging/startindex/cql_filter/cqlfilter/propertyname/propertynames/props/outputformat(typename/typenames/name/version/srsname は WFS プロバイダURIへ適用済みで `_wfs_ref` が再送出するため保持しない)、polyline: の factor/precision/geometrylayout/layout、gml: の axisorder、Leaflet 系タイル/ベクターのパススルー(tms/zoomreverse/detectretina/nowrap/updatewhenidle/updatewhenzooming/zoomoffset/updateinterval/keepbuffer/zindex/subdomains/errortileurl/referrerpolicy/classname/crossorigin/interactive/uppercase/crs/fillrule/smoothfactor/noclip/renderer)と Leaflet プラグイン系サブオプション(markercluster の clusterradius/clusterdisableat/clustercoverage/clusterzoomonclick/clusterspiderfy/clustersingle/clusterchunked、heatLayer の heatradius/heatblur/heatminopacity/heatmaxzoom/heatmax/heatgradient、marker の zindexoffset/riseonhover/markeropacity、imageOverlay の alt/erroroverlayurl、renderer=canvas 時の rendertolerance)と MapLibre 固有オプション(ラスタ色調整 brightness/brightness-min/bmin/brightness-max/bmax/contrast/hue-rotate/hue/saturation/fade-duration/resampling、ベクターの mlfilter/mlround、fill-extrusion の roofcolor/roofheight/aoground/aogroundradius/aowall/aowallradius)、Navara ベクターの fill_opacity/stroke_opacity/marker_color も保持対象。`tilesize=`(wmts 以外)、`layer=`(wmts・wfs 以外)、`minzoom=`/`maxzoom=`(wms/wmts のみ)、`version=`(wms・wfs 以外)、`table=`(gpkg/geopackage 以外)は適用済みの型で二重送出を避ける条件付き保持で、Cesium が大小文字を区別するタイル系キーは minZoom/maxZoom/minimumLevel/maximumLevel の正規綴りで保持する
+
+- **メタ行の往復**: `plugin:`/`info:`/`legend:`/`default_style:`/`live:`/`background:`/`searchtab:`/`view:`/`html:`/`portal:`/`link:`/`yahooappid:`/`cloud:` 等の QGIS 属性へ対応しないメタ行は、元の行文字列を `meta_lines` としてプロジェクト `kasc/meta` へ保持し、再エクスポート(`kasugaiExport`)と `/live/kasc` でそのまま再送出される。`terrain:`/`scene3d:`/`light:`/`cam:`/`theme:`/`group:`/`legendnode:`/`bookmark:`/`fly_geojson:` は QGIS 状態から再導出されるため保持分は除外し、出力済みの行(同一行・同名 `plugin:` 行)は重複送出しない。`/live/kasc` は自前出力の `live:`/`title:` を優先する
 
 ## .kasc 以外の Web ソース(qgis_pyeval レシピ)
 
@@ -60,8 +62,14 @@ QgsRasterLayer(
     "crs=EPSG:3857&format=image/png&layers=ortho&styles=&url=https://example.com/wms",
     "オルソ", "wms")
 
-# WFS(ogr経路)
-QgsVectorLayer("WFS:https://example.com/wfs", "地物", "ogr")
+# WFS(WFSプロバイダ。typename 必須。kasugai_export._wfs_ref が
+# wfs: 行として再送出できるのはこの URI 形式のみ。
+# OGR "WFS:"+URL 形式でも読めるが providerType()=ogr になり往復しない)
+from qgis.core import QgsDataSourceUri
+u = QgsDataSourceUri()
+u.setParam("url", "https://example.com/wfs")
+u.setParam("typename", "ns:layer")   # version=/srsname= も必要に応じて
+QgsVectorLayer(u.uri(), "地物", "WFS")
 
 # ArcGIS REST(FeatureServer/MapServer)
 QgsVectorLayer(

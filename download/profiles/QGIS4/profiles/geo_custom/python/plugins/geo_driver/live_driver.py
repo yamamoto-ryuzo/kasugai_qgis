@@ -494,6 +494,12 @@ class LiveDriver:
         # 実行中コマンドの追跡(ISSUE-3: 長時間コマンドで後続が飢餓した際の
         # 診断用。GUIスレッド上の実行はプリエンプトできないため可視化に留める)
         self._running = None
+        # pyevalがQMessageBox等のネストしたQtイベントループを開くと、
+        # その最中にQTimerが再発火してコマンドを再入実行し得る。
+        self._polling = False
+        # モーダル表示中に遅延したコマンドの保持(_poll_once 参照)。
+        # FIFOを維持してモーダル終了後に滞留順で実行する
+        self._deferred = []
         os.makedirs(live_dir, exist_ok=True)
         try:
             with open(os.path.join(live_dir, "token"), "w",
@@ -507,33 +513,90 @@ class LiveDriver:
         # 実行すると layerAdded 系シグナルが未生成のドック
         # (temporal controller 等)を触って access violation になる
         # (実測: QGIS 4.0.1 / QgisApp::QgisApp 直下でクラッシュ)。
-        # メインウィンドウが可視になるまではコマンド実行を遅延する。
-        # 起動完了後のホットリロードでは isVisible()=True なので即座に
-        # ready となり、既存動作を阻害しない。
+        # さらに QGIS 4.4 ではコンストラクタ内で show() → fileNew()
+        # の順に進み、fileNew 内の dirty 保存確認モーダル
+        # (QMessageBox::question)のネストイベントループ中に
+        # pyeval を実行してクラッシュした実績がある
+        # (QgisApp::fileNew→saveDirty→QMessageBox::question→QDialog::exec)。
+        # show() は fileNew より前に呼ばれるため isVisible() だけでは
+        # 「初期化未完了」の区間を検出できない。ready 判定には
+        # initializationCompleted の受信を必須とし、ドライバ生成時点で
+        # 既に可視だった場合のみ遅生成(=初期化後のホットリロード等)と
+        # みなして signal 待ちを省く(ドライバ生成経路は初期化中の
+        # loadPluginSupport か初期化後の reload のどちらかしかない)。
+        self._init_completed = False
+        self._late_created = self._win_visible()
         self._ready = self._app_ready()
         try:
             iface.initializationCompleted.connect(
                 self._on_initialization_completed)
-        except Exception:  # nosec B110  # 設計上の許容
-            pass
+        except Exception:  # nosec B110  # signal非対応環境は初期化済みとみなす
+            self._init_completed = True
+            self._ready = self._app_ready()
 
         self.timer = QTimer()
         self.timer.timeout.connect(self._poll)
         self.timer.start(POLL_MS)
 
     def _on_initialization_completed(self):
+        self._init_completed = True
         self._ready = True
 
-    def _app_ready(self):
-        """QgisApp の構築が完了しコマンド実行して安全な状態か。
-
-        メインウィンドウの可視化は QgisApp 構築完了後に行われるため
-        isVisible() が判定に使える。失敗時は従来通り実行する側に倒す。
-        """
+    def _win_visible(self):
+        """メインウィンドウが可視か(失敗時は従来通り可視とみなす)。"""
         try:
             return bool(self.iface.mainWindow().isVisible())
         except Exception:  # nosec B110  # 設計上の許容
             return True
+
+    def _app_ready(self):
+        """QgisApp の構築が完了しコマンド実行して安全な状態か。
+
+        show() はコンストラクタ内(fileNew より前)に呼ばれるため、
+        isVisible() だけでは構築中の不安定区間を検出できない。
+        initializationCompleted 受信済みか、生成時点で既に可視だった
+        遅生成ドライバ(=初期化完了後の生成経路)のどちらかを要求する。
+        """
+        return self._win_visible() and (
+            self._init_completed or self._late_created)
+
+    def _modal_active(self):
+        """modal(ネストしたイベントループを回す)表示中ウィジェットを返す。
+
+        QDialog::exec 中はタイマーがネストループ内で再発火するため、
+        その最中のコマンド実行は QGIS の遷移途中状態(fileNew/saveDirty
+        確認等)を触り得て危険。activeModalWidget() だけだと非アクティブ
+        なモーダルを見逃し得るため、topLevelWidgets を走査する。
+        戻り値はウィジェットのクラス名(無ければNone)。
+        """
+        try:
+            from qgis.PyQt.QtWidgets import QApplication
+            for w in QApplication.topLevelWidgets():
+                try:
+                    if w.isModal() and w.isVisible():
+                        return w.__class__.__name__
+                except Exception:  # nosec B112  # 個別widget判定失敗は飛ばす
+                    continue
+        except Exception:  # nosec B110  # QtWidgets非依存環境は非modal扱い
+            pass
+        return None
+
+    @staticmethod
+    def _modal_safe(cmd):
+        """モーダル表示中でも実行してよいコマンドか。
+
+        status=生存/状態診断、devin_*/copilot_*=エージェントタスク管理
+        (Popen/ログI/OのみでQGISオブジェクトを触らない)はGUI状態に
+        依存しないためモーダル中も応答を維持する。
+        それ以外は遅延するが、呼出側が意図的にモーダル内実行したい場合は
+        cmd["allow_modal"]=true で従来通り即時実行できる(危険性は
+        呼出側が引き受ける明示的なエスケープハッチ)。
+        """
+        if cmd.get("allow_modal"):
+            return True
+        t = cmd.get("type") or ""
+        return (t == "status"
+                or t.startswith("devin_") or t.startswith("copilot_"))
 
     def submit(self, cmd, timeout=180.0, origin=None):
         """別スレッドからコマンドを投入し、GUIスレッドでの実行結果を待って返す。
@@ -552,7 +615,8 @@ class LiveDriver:
             return {"id": cmd.get("id"),
                     "error": f"submit timeout ({timeout}s)",
                     "busy": self._running,
-                    "queued": self._queue.qsize()}
+                    "queued": self._queue.qsize()
+                    + len(getattr(self, "_deferred", ()))}
         return box.get("reply", {"id": cmd.get("id"), "error": "no reply"})
 
     def stop(self):
@@ -562,38 +626,37 @@ class LiveDriver:
         self.timer.deleteLater()
 
     def _poll(self):
-        # QgisApp 構築中(初期化未完了)は一切のコマンドを実行しない。
+        # Qtのモーダルダイアログはネストしたイベントループを回す。
+        # その間のタイマー再発火ではキューを処理せず、外側のdispatch完了後
+        # に次の通常tickで処理する(二重実行によるQGIS内部状態破壊を防ぐ)。
+        if self._polling:
+            return
+        self._polling = True
+        try:
+            self._poll_once()
+        finally:
+            self._polling = False
+
+    def _poll_once(self):
+        # QgisApp 構築中(初期化未完了)は status 系の安全なものだけ応答し、
+        # それ以外のコマンドは実行しない。status応答の ready:false/modal で
+        # 呼出側が「QGISは起動済みだが初期化/モーダル待ち」を識別できる。
         # キュー投入コマンドは ready 後のポーリングで順次実行される
         # (submit 側はタイムアウトまで待機するだけで喪失しない)。
         if not self._ready:
             self._ready = self._app_ready()
             if not self._ready:
+                self._drain_queue(safe_only=True)
                 return
-        # メモリキュー(HTTP等)の命令を先に処理
-        while True:
-            try:
-                cmd, box, done = self._queue.get_nowait()
-            except queue.Empty:
-                break
-            # replyが呼ばれた時点で完了。_handleが"async"を返した(eval転送等)は
-            # replyが非同期的に後で呼ばれるため、ここでdone.set()しない
-
-            def _reply_once(obj, _box=box, _done=done):
-                _box["reply"] = obj
-                _done.set()
-            self._running = {"id": cmd.get("id"),
-                             "type": cmd.get("type"),
-                             "since": time.time()}
-            try:
-                async_pending = self._handle(cmd, reply=_reply_once) == "async"
-            except Exception:
-                async_pending = False
-                box["reply"] = {"id": cmd.get("id"),
-                                "error": traceback.format_exc()}
-            finally:
-                self._running = None
-            if not async_pending and not done.is_set():
-                done.set()
+        # 外部由来のモーダル(saveDirty確認/オプション等)表示中も同様に、
+        # ネストしたイベントループ内でのdispatchになり得るため
+        # 安全系だけ応答を維持し他はモーダルが閉じるまで遅延する
+        modal = self._modal_active() is not None
+        self._drain_queue(safe_only=modal)
+        if modal:
+            # モーダル中はファイル経由コマンドも読み進めず、
+            # 閉じた後のtickでまとめて処理する(行を消費しない)
+            return
 
         if not os.path.exists(self.cmd_path):
             return
@@ -637,6 +700,45 @@ class LiveDriver:
                 self._reply({"id": None, "error": repr(e)})
             finally:
                 self._running = None
+
+    def _drain_queue(self, safe_only=False):
+        """メモリキュー(HTTP等のsubmit分)の命令を処理する。
+
+        safe_only=True の時は _modal_safe のコマンドだけ dispatch し、
+        他は self._deferred へ退避する(モーダル/初期化待ち中の遅延)。
+        前tickの遅延分をキュー新規分より先に処理してFIFOを保つ。
+        """
+        pending, self._deferred = self._deferred, []
+        while True:
+            if pending:
+                cmd, box, done = pending.pop(0)
+            else:
+                try:
+                    cmd, box, done = self._queue.get_nowait()
+                except queue.Empty:
+                    break
+            if safe_only and not self._modal_safe(cmd):
+                self._deferred.append((cmd, box, done))
+                continue
+            # replyが呼ばれた時点で完了。_handleが"async"を返した(eval転送等)は
+            # replyが非同期的に後で呼ばれるため、ここでdone.set()しない
+
+            def _reply_once(obj, _box=box, _done=done):
+                _box["reply"] = obj
+                _done.set()
+            self._running = {"id": cmd.get("id"),
+                             "type": cmd.get("type"),
+                             "since": time.time()}
+            try:
+                async_pending = self._handle(cmd, reply=_reply_once) == "async"
+            except Exception:
+                async_pending = False
+                box["reply"] = {"id": cmd.get("id"),
+                                "error": traceback.format_exc()}
+            finally:
+                self._running = None
+            if not async_pending and not done.is_set():
+                done.set()
 
     def _handle(self, cmd, reply=None):
         """コマンドの入口。監査ログを記録してから _dispatch へ渡す。
@@ -843,7 +945,13 @@ class LiveDriver:
             "http_port": self.http_port,
             "view": self.view is not None,
             "busy": self._running,
-            "queued": self._queue.qsize(),
+            "queued": self._queue.qsize() + len(self._deferred),
+            # 初期化未完了・モーダル表示中もstatusは応答するため、
+            # 呼出側は ready:false と modal(表示中ウィジェットの
+            # クラス名)で「QGISは生存するが初期化/モーダル待ち」を
+            # 識別できる
+            "ready": self._ready,
+            "modal": self._modal_active(),
             "plugins": plugs,
         }
 

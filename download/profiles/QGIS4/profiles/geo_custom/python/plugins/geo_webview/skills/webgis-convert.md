@@ -36,8 +36,8 @@ bridge `kasugaiExport(vector_format=...)` の4経路で切替。
 
 | ソース/目的 | 推奨出力 | .kasc 行 | 理由 |
 |---|---|---|---|
-| 小〜中規模ベクター(数千地物) | FlatGeobuf(.fgb) — **既定フォールバック** | `flatgeobuf:` | エクスポート既定の変換先。空間インデックス付きバイナリで GeoJSON より小さく速い。ドライバ非搭載時は Parquet→GeoJSON の順にフォールバック。**`bbox=auto` が既定 ON**で表示範囲のみをインデックス+HTTP Range で読むクエリ系。全件描画したい場合は `bbox=off` を付ける |
-| 中〜大規模ベクター(数万地物〜) | **GeoParquet(.parquet)** or FlatGeobuf(.fgb) | `geoparquet:`/`flatgeobuf:` | ブラウザ内バイナリデコードで速い・変換不要で置くだけ。GeoJSON 化は避ける。`flatgeobuf:` は `bbox=auto` 既定 ON で空間インデックス+Range の範囲読み(索引なし・Range 非対応サーバーは全件へフォールバック)、`geoparquet:` は全件読み込み(範囲読みは `duckdb:` 経路) |
+| 小〜中規模ベクター(数千地物) | FlatGeobuf(.fgb) — **既定フォールバック** | `flatgeobuf:` | エクスポート既定の変換先。空間インデックス付きバイナリで GeoJSON より小さく速い。ドライバ非搭載時は Parquet→GeoJSON の順にフォールバック。**`bbox=auto` が既定 ON**で表示範囲のみをインデックス+HTTP Range で読むクエリ系。`where=` の数値 eq/範囲・BETWEEN・bool・LIKE/ILIKE の3文字以上の固定片は `<データURL>.fgx` 属性索引 sidecar で候補だけ事前絞込みできる(`fgx=`/`sidecar=` で明示、`fgx=off` で無効。厳密評価はクライアント)。全件描画したい場合は `bbox=off` を付ける |
+| 中〜大規模ベクター(数万地物〜) | **GeoParquet(.parquet)** or FlatGeobuf(.fgb) | `geoparquet:`/`flatgeobuf:` | ブラウザ内バイナリデコードで速い・変換不要で置くだけ。GeoJSON 化は避ける。`flatgeobuf:` は `bbox=auto` 既定 ON で空間インデックス+Range の範囲読み(索引なし・Range 非対応サーバーは全件へフォールバック)。属性索引 sidecar `<データURL>.fgx` があれば `where=` の安全な数値/bool/LIKE 条件を事前絞込みに使い、`fgx=`/`sidecar=` で明示・`fgx=off` で無効化できる。`geoparquet:` は全件読み込み(範囲読みは `duckdb:` 経路) |
 | 大規模+条件絞込み/範囲連動 | GeoParquet + `duckdb:` | `duckdb:`(where=/bbox=auto) | 「見ている範囲だけ読む」。DuckDB-WASM 初回ロード約60MBは SW キャッシュで緩和 |
 | 正データ管理・複数テーブル共有 | GeoPackage(.gpkg) | `gpkg:`+`table=` | sql.js Worker が直接読む。**地理座標系(EPSG:4326等)必須** |
 | CSV/TSV(緯度経度/WKT列) | そのまま or .csv複製 | `duckdb:`+`lon=`/`lat=`/`geom=` | delimitedtext の xField/yField/wktField を継承 |

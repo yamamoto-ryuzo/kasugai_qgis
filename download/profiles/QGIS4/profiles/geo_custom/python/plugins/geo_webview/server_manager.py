@@ -236,6 +236,8 @@ class GeoWebViewServerManager:
         # 独立レンダラ(QgsMapRendererParallelJob)の同時実行はQGISクラッシュを
         # 引き起こすため直列化する(/screenshot の複製描画で使用)
         self._render_lock = threading.Lock()
+        self._live_file_rules_lock = threading.Lock()
+        self._live_file_rules_cache = None
         # キャンバス上のマウス最終位置(/present のカーソル誇張表示用)
         self._cursor = None
         try:
@@ -970,6 +972,7 @@ class GeoWebViewServerManager:
                     from . import live_kasc
                     port = self.get_server_port() or self.server_port
                     base = 'http://127.0.0.1:{0}'.format(port)
+                    self._invalidate_live_file_rules()
                     text = self._main_invoker.call(
                         lambda: live_kasc.build_live_kasc(
                             self.iface, base),
@@ -2921,22 +2924,54 @@ html,body{margin:0;padding:0;height:100%;background:#111;color:#eee;font-family:
         '.shp', '.dbf', '.shx', '.prj', '.cpg', '.qix', '.sbn', '.sbx',
         '.fix', '.aih', '.ain', '.qpj', '.lyr', '.avl',
     }
+    _LIVE_FILE_RULES_TTL = 2.0
 
-    def _live_file_allowed(self, path):
-        """``path`` が現在プロジェクトのレイヤソース(またはその sidecar
-        /SQLite -wal/-shm)かを返す。GUIスレッドで呼ぶこと。"""
+    def _live_file_rules(self):
+        """``/live/file`` 許可判定用のレイヤソース/資産dir一覧を返す。
+
+        GUIスレッドで呼ぶこと。戻り値はワーカスレッドでも安全に読める
+        immutable なタプル。"""
+        from . import kasugai_export as ex
+        allowed = set()
+        for layer in QgsProject.instance().mapLayers().values():
+            try:
+                path = ex._source_path(layer)
+            except Exception:  # nosec B110  # 判定不能は許可しない
+                path = None
+            if path:
+                allowed.add(os.path.normcase(os.path.abspath(path)))
         try:
-            from . import kasugai_export as ex
-            allowed = set()
-            for layer in QgsProject.instance().mapLayers().values():
-                try:
-                    p = ex._source_path(layer)
-                except Exception:  # nosec B110  # 判定不能は許可しない
-                    p = None
-                if p:
-                    allowed.add(os.path.normcase(os.path.abspath(p)))
-        except Exception:
-            return False
+            asset_dirs = [
+                os.path.normcase(os.path.abspath(d))
+                for d in ex._qgis_svg_search_paths()]
+            proj_dir = QgsProject.instance().absolutePath()
+            if proj_dir:
+                asset_dirs.append(os.path.normcase(os.path.abspath(proj_dir)))
+        except Exception:  # nosec B110  # 判定不能は許可しない
+            asset_dirs = []
+        return (frozenset(allowed), tuple(asset_dirs))
+
+    def _invalidate_live_file_rules(self):
+        with self._live_file_rules_lock:
+            self._live_file_rules_cache = None
+
+    def _live_file_rules_cached(self):
+        now = time.monotonic()
+        with self._live_file_rules_lock:
+            cached = self._live_file_rules_cache
+            if cached and now - cached[0] < self._LIVE_FILE_RULES_TTL:
+                return cached[1]
+        with self._live_file_rules_lock:
+            cached = self._live_file_rules_cache
+            now = time.monotonic()
+            if cached and now - cached[0] < self._LIVE_FILE_RULES_TTL:
+                return cached[1]
+            rules = self._main_invoker.call(self._live_file_rules, timeout=15)
+            self._live_file_rules_cache = (time.monotonic(), rules)
+            return rules
+
+    def _live_file_allowed_with_rules(self, path, rules):
+        allowed, asset_dirs = rules
         norm = os.path.normcase(os.path.abspath(path))
         if norm in allowed:
             return True
@@ -2944,31 +2979,27 @@ html,body{margin:0;padding:0;height:100%;background:#111;color:#eee;font-family:
             # SQLite ジャーナル(GPKG の WAL モード等)
             if norm in (base_p + '-wal', base_p + '-shm'):
                 return True
-            # Shapefile sidecar: 要求のステム+.shp が許可済みか
-            stem, ext = os.path.splitext(norm)
-            if ext in self._SHP_SIDECAR_EXTS \
-                    and (stem + '.shp') in allowed:
+        stem, ext = os.path.splitext(norm)
+        # Shapefile sidecar: 要求のステム+.shp が許可済みか
+        if (ext in self._SHP_SIDECAR_EXTS
+                and (stem + '.shp') in allowed):
+            return True
+        # foo.shp.xml 形式(ステム自体が許可ファイル)
+        if ext == '.xml' and stem in allowed:
+            return True
+        for d in asset_dirs:
+            if norm == d or norm.startswith(d + os.sep):
                 return True
-            # foo.shp.xml 形式(ステム自体が許可ファイル)
-            if ext == '.xml' and stem in allowed:
-                return True
-        # .qml のシンボル画像参照(/live/style が /live/file/ へ書き換えた
-        # もの)の配信を許可: QGIS SVG 検索パスかプロジェクト dir 配下の
-        # 実ファイルのみ
-        try:
-            asset_dirs = [
-                os.path.normcase(os.path.abspath(d))
-                for d in ex._qgis_svg_search_paths()]
-            proj_dir = QgsProject.instance().absolutePath()
-            if proj_dir:
-                asset_dirs.append(
-                    os.path.normcase(os.path.abspath(proj_dir)))
-            for d in asset_dirs:
-                if norm == d or norm.startswith(d + os.sep):
-                    return True
-        except Exception:  # nosec B110  # 判定不能は許可しない
-            pass
         return False
+
+    def _live_file_allowed(self, path):
+        """``path`` が現在プロジェクトのレイヤソース(またはその sidecar
+        /SQLite -wal/-shm)かを返す。GUIスレッドで呼ぶこと。"""
+        try:
+            return self._live_file_allowed_with_rules(
+                path, self._live_file_rules())
+        except Exception:
+            return False
 
     def _handle_live_file(self, conn, enc_path, range_header=None):
         """プロジェクトレイヤのソースファイルをそのまま配信する。
@@ -2987,8 +3018,8 @@ html,body{margin:0;padding:0;height:100%;background:#111;color:#eee;font-family:
                 'text/plain; charset=utf-8')
             return
         try:
-            allowed = self._main_invoker.call(
-                lambda: self._live_file_allowed(path), timeout=15)
+            rules = self._live_file_rules_cached()
+            allowed = self._live_file_allowed_with_rules(path, rules)
         except Exception:
             allowed = False
         if not allowed:

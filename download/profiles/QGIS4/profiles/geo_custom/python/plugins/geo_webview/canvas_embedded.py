@@ -320,9 +320,6 @@ class EmbeddedCanvasController(QObject):
 
     def _embed_window(self, win_id):
         """Reparent the helper process HWND into a native Qt host widget."""
-        self.win_id = win_id
-        self.child_hwnd = int(win_id)
-
         if self.host_widget is None:
             if self.mode == "dock":
                 self.host_widget = QWidget()
@@ -351,7 +348,10 @@ class EmbeddedCanvasController(QObject):
 
         # winId() forces creation of a native HWND for the host widget.
         host_hwnd = int(self.host_widget.winId())
-        self._win32_reparent(self.child_hwnd, host_hwnd)
+        self._win32_reparent(int(win_id), host_hwnd)
+        self.win_id = win_id
+        self.child_hwnd = int(win_id)
+        self.last_error = ""
         self._last_child_size = None
         self.geometry_timer.start()
         self._sync_frame()
