@@ -176,12 +176,26 @@ _PAGE_STRINGS = {
     '__T_H1__':
         'KASUGAI Canvas project \u2014 <code>__KASC__</code>',
     '__T_INTRO__':
-        'This export (<code>.kasc</code>+<code>canvas_data/</code>, launcher HTMLs) '
-        'can be viewed in three ways.',
+        'This folder is your QGIS project exported for viewing in a web '
+        'browser. It contains the map data (<code>canvas_data/</code>), the '
+        'map definition (<code>.kasc</code>), and launcher pages like this '
+        'one — everything needed to view the map. You can copy, share, or '
+        'upload this folder as-is.',
+    '__T_QUICK_FILE__':
+        '<strong>First step:</strong> double-click '
+        '<code>canvas-server.exe</code> in this folder. A small local server '
+        'starts and re-opens this page in a WebView2 window — then the '
+        'engine cards below will open the map. (Opening this page directly '
+        'as a file cannot load the map data.)',
+    '__T_QUICK_HTTP__':
+        '<strong>You are ready.</strong> Pick an engine below to open the '
+        'map. Not sure which? Start with <b>Cesium</b> (3D) or '
+        '<b>Leaflet</b> (light 2D) — you can switch engines anytime.',
     '__T_ENGINE_PICKER__':
         'Choose a map engine',
     '__T_ENGINE_INTRO__':
-        'Open this export in your browser with the renderer that best fits its content.',
+        'Click an engine to open the map. If unsure, choose '
+        '<b>Cesium</b> (3D, default) or <b>Leaflet</b> (lightweight 2D).',
     '__T_ENGINE_DESC_CESIUM__':
         '3D globe for 3D Tiles, terrain, and immersive scenes.',
     '__T_ENGINE_DESC_MAPLIBRE__':
@@ -195,39 +209,44 @@ _PAGE_STRINGS = {
     '__T_ENGINE_DESC_NAVARA__':
         '3D map view powered by the Navara engine.',
     '__T_ROUTE1__':
-        'Open in KASUGAI Canvas (main integrated player)',
+        'View on this PC right now (easiest)',
     '__T_ROUTE1_NOTE__':
-        'Registers the project with a running Canvas app (127.0.0.1:8510) '
-        'and opens it. If the app is not running, start it and reload '
-        'this page.',
+        'Double-click <code>canvas-server.exe</code> in this folder: it '
+        'serves this folder with <b>byte Range support</b> and opens this '
+        'page in a WebView2 window. Closing the window stops the server and '
+        'releases the port. Once the page is served this way, the engine '
+        'cards above simply work — the engine itself is loaded from the '
+        'hosted CDN when not found locally. (If KASUGAI Canvas is installed '
+        'and the QGIS plugin server on port 8089 is running, opening this '
+        'page via <code>http://localhost:8089/export-data/</code> works the '
+        'same way.)',
     '__T_CONNECTING__':
         'Connecting to Canvas\u2026',
     '__T_ROUTE2__':
-        'Instant view in the browser via local HTTP delivery',
+        'Manage and link with the KASUGAI Canvas app',
     '__T_ROUTE2_NOTE__':
-        "The QGIS plugin's HTTP server serves the installed Canvas "
-        '<code>web/</code> and <code>canvas_data/</code> (requires Canvas '
-        'installed + server running).<br />'
-        'Or double-click the attached <code>canvas-server.exe</code> in '
-        'this folder: a minimal static server with <b>byte Range support</b> '
-        'that serves this folder and opens this page (the engine is '
-        'loaded from the hosted CDN when not found locally).',
+        'If the KASUGAI Canvas desktop app is installed and running '
+        '(127.0.0.1:8510), the project is registered in its project list '
+        'and opened there — best for QGIS-linked work such as Live View. '
+        'If the app is not running, start it and reload this page. This is '
+        'optional: route 1 alone is enough just to view the map.',
     '__T_LOCALNOTE__':
         'Open this page via <code>http://localhost:8089/export-data/</code> '
         'to enable the links.',
     '__T_ROUTE3__':
-        'Serverless web delivery',
+        'Publish on the web or share with others',
     '__T_ROUTE3_NOTE__':
-        'Opens in the hosted engine (GitHub Pages). Data is available only '
-        'while the plugin server is running.<br />'
-        'For permanent hosting, <b>upload this whole folder plus the '
+        'To publish permanently, <b>upload this whole folder plus the '
         'engine (contents of web/) to the same static host</b> and use the '
         'launcher HTMLs below (the engine is auto-detected).<br />'
         'The host <b>must support HTTP byte Range requests</b> '
         '(<code>206 Partial Content</code>) for FlatGeobuf / GeoParquet / '
         'PMTiles / COG data. Most production servers and CDNs (nginx, '
         'Apache, GitHub Pages, Cloudflare) support it; simple dev servers '
-        'often do not.',
+        'often do not.<br />'
+        'For quick sharing with someone on the same network, copying this '
+        'folder with <code>canvas-server.exe</code> is enough — they just '
+        'double-click it.',
     '__T_LAUNCHER_LIST__':
         'Launcher pages after deployment:',
     '__T_CANVASBASE2__':
@@ -256,6 +275,36 @@ _PAGE_STRINGS = {
     '__T_HOSTEDUNSET__':
         '<li>(hosted URL not set) Upload this folder and the engine to a '
         'static host</li>',
+    '__T_NF_HOSTED_TITLE__':
+        'Open in the hosted engine (works right now, needs internet)',
+    '__T_NF_HOSTED_NOTE__':
+        'The engine runs from the hosted CDN and reads the data from this '
+        'folder. Pick an engine — Cesium is the 3D default, Leaflet is the '
+        'light 2D option.',
+    '__T_NF_SETUP_TITLE__':
+        'Build your own engine environment',
+    '__T_NF_SETUP_NOTE__':
+        'With the engine placed in this folder, the map works even without '
+        'internet, and you can replace it with a customized engine.',
+    '__T_NF_SETUP_BTN__':
+        'Download and install the engine here',
+    '__T_NF_SETUP_RUNNING__':
+        'Downloading and extracting the engine (about 5 MB)...',
+    '__T_NF_SETUP_DONE__':
+        'Engine installed. Reloading this page...',
+    '__T_NF_SETUP_ERROR__':
+        'Engine setup failed:',
+    '__T_NF_SETUP_NOAPI__':
+        'One-click setup is available only when this page is served by '
+        'canvas-server.exe. The engine ZIP download has started instead — '
+        'extract its contents into this folder and reload.',
+    '__T_NF_SETUP_MANUAL__':
+        'Manual setup: extract the contents of ',
+    '__T_NF_SETUP_MANUAL2__':
+        ' (folders like <code>cesium/</code> and <code>shared/</code>) '
+        'into this folder, then reload this page.',
+    '__T_NF_DETAIL__':
+        'Technical details / other engine locations',
 }
 
 
@@ -279,16 +328,53 @@ _ENGINE_LAUNCHER_HTML = '''<!DOCTYPE html>
   code { background: #eef2f5; padding: 1px 5px; border-radius: 4px; }
   #tried a { color: #2c5ea8; }
   .note { color: #52636d; font-size: 0.9em; }
+  .box { border: 1px solid #d7dfe6; border-radius: 10px; padding: 12px 18px; margin: 14px 0; max-width: 760px; }
+  .box h2 { font-size: 1em; margin: 0 0 6px; }
+  .engine-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; margin-top: 10px; }
+  .engine-card { position: relative; display: flex; flex-direction: column; gap: 5px; padding: 13px 34px 13px 13px;
+    border: 1px solid #d7dfe6; border-radius: 10px; background: linear-gradient(145deg, #fff, #f7fbfa);
+    color: #1d2b35; text-decoration: none; box-shadow: 0 3px 10px #163b440e;
+    transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease; }
+  .engine-card:hover, .engine-card:focus-visible { transform: translateY(-2px); border-color: #69aaa9;
+    box-shadow: 0 8px 18px #163b441e; outline: none; }
+  .engine-card.featured { border-color: #82bdb6; background: linear-gradient(145deg, #f0faf5, #fff); }
+  .engine-card .engine-type { color: #52636d; font-size: .68rem; letter-spacing: .06em; }
+  .engine-card strong { font-size: 1.08rem; letter-spacing: -.01em; }
+  .engine-card .engine-description { color: #52636d; font-size: .82rem; line-height: 1.45; }
+  .engine-card .engine-arrow { position: absolute; top: 12px; right: 13px; color: #087e83; font-size: 1.1rem; font-weight: 700; }
+  @media (prefers-reduced-motion: reduce) { .engine-card { transition: none; } }
+  #setup-engine-btn { padding: 8px 16px; border: 1px solid #087e83; background: #087e83; color: #fff;
+    border-radius: 8px; cursor: pointer; font-size: 0.95em; }
+  #setup-engine-btn:disabled { opacity: .55; cursor: default; }
+  details summary { cursor: pointer; }
 </style>
 </head>
 <body>
 <h1 style="font-size:1.15em">KASUGAI Canvas — __ENGINE__</h1>
 <p id="status">__T_SEARCHING__</p>
 <div id="notfound" hidden>
-  <p>__T_NOTFOUND__<br />
-  __T_UPLOAD__</p>
-  <ul id="tried"></ul>
-  <p class="note">__T_CANVAS_BASE__</p>
+  <p>__T_NOTFOUND__</p>
+
+  <section class="box">
+    <h2>__T_NF_HOSTED_TITLE__</h2>
+    <p class="note">__T_NF_HOSTED_NOTE__</p>
+    <div id="hosted-engines" class="engine-links"></div>
+  </section>
+
+  <section class="box">
+    <h2>__T_NF_SETUP_TITLE__</h2>
+    <p class="note">__T_NF_SETUP_NOTE__</p>
+    <p>
+      <button id="setup-engine-btn" type="button">__T_NF_SETUP_BTN__</button>
+      <span id="setup-engine-status" class="note"></span>
+    </p>
+    <p class="note">__T_NF_SETUP_MANUAL__<a id="engine-zip-link" href="https://yamamoto-ryuzo.github.io/kasugai-canvas-web/stable/download/canvas-engine.zip">canvas-engine.zip</a>__T_NF_SETUP_MANUAL2__</p>
+    <details class="note"><summary>__T_NF_DETAIL__</summary>
+      __T_UPLOAD__
+      <ul id="tried"></ul>
+      <p class="note">__T_CANVAS_BASE__</p>
+    </details>
+  </section>
 </div>
 <noscript><p>__T_NOSCRIPT__</p></noscript>
 <script>
@@ -383,25 +469,89 @@ _ENGINE_LAUNCHER_HTML = '''<!DOCTYPE html>
   }
   var bases = ["./", "../", "../../", "/"];
   var i = 0;
+  var probed = {};
   function next() {
     if (i >= bases.length) {
       document.getElementById("status").hidden = true;
       document.getElementById("notfound").hidden = false;
-      // On http(s) delivery (e.g. geo_webview :8089) the .kasc already
-      // lives on this server, so an absolute URL can forward straight
-      // to the hosted engine
+      // ホスト版エンジンへのリンクを全エンジン分並べる(現在のエンジンを強調)。
+      // http(s) 配信では .kasc がこのサーバー上にあるため絶対URLで渡せる
+      var box = document.getElementById("hosted-engines");
       if (HOSTED_BASE && location.protocol.indexOf("http") === 0) {
-        var hp = document.createElement("p");
-        var ha = document.createElement("a");
-        ha.href = target(HOSTED_BASE);
-        ha.textContent = "__T_OPEN_HOSTED__";
-        hp.appendChild(ha);
-        document.getElementById("notfound").appendChild(hp);
+        var ENGINE_META = {
+          cesium: { name: "Cesium", type: "3D · DEFAULT", desc: "__T_ENGINE_DESC_CESIUM__" },
+          maplibre: { name: "MapLibre", type: "2D · VECTOR", desc: "__T_ENGINE_DESC_MAPLIBRE__" },
+          openlayers: { name: "OpenLayers", type: "2D · GIS", desc: "__T_ENGINE_DESC_OPENLAYERS__" },
+          leaflet: { name: "Leaflet", type: "2D · LIGHTWEIGHT", desc: "__T_ENGINE_DESC_LEAFLET__" },
+          gsimaps: { name: "GSI Maps", type: "2D · JAPAN", desc: "__T_ENGINE_DESC_GSIMAPS__" },
+          navara: { name: "Navara", type: "3D · NAVARA", desc: "__T_ENGINE_DESC_NAVARA__" }
+        };
+        box.className = "engine-grid";
+        ENGINES.forEach(function (en) {
+          var meta = ENGINE_META[en] || { name: en, type: "", desc: "" };
+          var a = document.createElement("a");
+          a.className = "engine-card" + (en === ENGINE ? " featured" : "");
+          a.href = HOSTED_BASE + en + "/?kasc=" + encodeURIComponent(kascUrl);
+          a.target = "_blank";
+          var type = document.createElement("span");
+          type.className = "engine-type";
+          type.textContent = meta.type;
+          var name = document.createElement("strong");
+          name.textContent = meta.name;
+          var desc = document.createElement("span");
+          desc.className = "engine-description";
+          desc.textContent = meta.desc;
+          var arrow = document.createElement("span");
+          arrow.className = "engine-arrow";
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "↗";
+          a.appendChild(type); a.appendChild(name);
+          a.appendChild(desc); a.appendChild(arrow);
+          box.appendChild(a);
+        });
+      } else {
+        box.innerHTML = "__T_HOSTEDUNSET__";
       }
+      // ワンクリックでエンジンを配置: canvas-server の /api/setup-engine を呼ぶ。
+      // API が無い配信(プラグインサーバー・公開ホスト)では手動案内へ誘導する
+      var btn = document.getElementById("setup-engine-btn");
+      var st = document.getElementById("setup-engine-status");
+      btn.onclick = function () {
+        btn.disabled = true;
+        st.textContent = "__T_NF_SETUP_RUNNING__";
+        fetch("/api/setup-engine", { method: "POST" })
+          .then(function (r) {
+            if (!r.ok && r.status !== 202) throw new Error("no api");
+            var timer = setInterval(function () {
+              fetch("/api/setup-engine/status").then(function (r2) { return r2.json(); })
+                .then(function (j) {
+                  var v = String(j.status || "");
+                  if (v.indexOf("done:") === 0) {
+                    clearInterval(timer);
+                    st.textContent = "__T_NF_SETUP_DONE__";
+                    setTimeout(function () { location.reload(); }, 1200);
+                  } else if (v.indexOf("error:") === 0) {
+                    clearInterval(timer);
+                    st.textContent = "__T_NF_SETUP_ERROR__ " + v.slice(6);
+                    btn.disabled = false;
+                  }
+                }).catch(function () {});
+            }, 1200);
+          })
+          .catch(function () {
+            // API なし: ZIP の手動ダウンロードへフォールバック
+            st.innerHTML = "__T_NF_SETUP_NOAPI__";
+            var zl = document.getElementById("engine-zip-link");
+            if (zl) zl.click();
+            btn.disabled = false;
+          });
+      };
       return;
     }
     var base = new URL(bases[i], location.href); i += 1;
     var probe = new URL(ENGINE + "/index.html", base).href;
+    if (probed[probe]) { next(); return; }
+    probed[probe] = true;
     var li = document.createElement("li");
     var a = document.createElement("a");
     a.href = target(base); a.textContent = probe;
@@ -453,6 +603,9 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
   .engine-card strong { font-size:1.25rem; letter-spacing:-.02em; }
   .engine-description { color:var(--muted); font-size:.9rem; }
   .engine-arrow { position:absolute; top:16px; right:18px; color:var(--accent); font-size:1.3rem; font-weight:700; }
+  .quickstart { border:2px solid var(--accent); border-radius:12px; padding:14px 18px; margin:4px 0 10px;
+    background:linear-gradient(145deg,#eafaf6,#fff); font-size:1.02rem; }
+  .quickstart strong { color:var(--accent); }
   .route-no { display:inline-block; background:var(--accent); color:#fff; border-radius:50%;
     width: 1.5em; height: 1.5em; text-align: center; line-height: 1.5em; margin-right: 6px; font-size: 0.8em; }
   @media (prefers-reduced-motion:reduce) { .engine-card { transition:none; } }
@@ -465,6 +618,8 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
   <h1>__T_H1__</h1>
   <p class="lead">__T_INTRO__</p>
 </header>
+
+<div id="quickstart" class="quickstart" hidden></div>
 
 <section class="engine-picker" aria-labelledby="engine-picker-title">
   <h2 id="engine-picker-title">__T_ENGINE_PICKER__</h2>
@@ -512,20 +667,17 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
 <section>
   <h2><span class="route-no">1</span>__T_ROUTE1__</h2>
   <p class="note">__T_ROUTE1_NOTE__</p>
-  <ul id="canvas-links"><li>__T_CONNECTING__</li></ul>
 </section>
 
 <section>
   <h2><span class="route-no">2</span>__T_ROUTE2__</h2>
   <p class="note">__T_ROUTE2_NOTE__</p>
-  <ul id="local-links"></ul>
-  <p id="local-note" class="note" hidden>__T_LOCALNOTE__</p>
+  <ul id="canvas-links"><li>__T_CONNECTING__</li></ul>
 </section>
 
 <section>
   <h2><span class="route-no">3</span>__T_ROUTE3__</h2>
   <p class="note">__T_ROUTE3_NOTE__</p>
-  <ul id="hosted-links"></ul>
   <p class="note">__T_LAUNCHER_LIST__
     <a href="cesium.html">cesium.html</a> / <a href="maplibre.html">maplibre.html</a> /
     <a href="openlayers.html">openlayers.html</a> / <a href="leaflet.html">leaflet.html</a> /
@@ -594,34 +746,11 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
     .catch(function () {
       cl.innerHTML = "__T_NOCONN__";
     });
-  // (2) Local HTTP delivery: only when this page is served over http(s)
-  //     (e.g. opened via geo_webview :8089)
-  if (isHttp) {
-    links("local-links", function (e) {
-      return location.origin + "/" + e + "/?kasc=" + encodeURIComponent(kascUrl);
-    });
-  } else {
-    document.getElementById("local-links").innerHTML = "__T_LOCALDISABLED__";
-    document.getElementById("local-note").hidden = false;
-  }
-  // (3) Serverless web delivery: absolute .kasc URL on http(s), or
-  //     ?kasc=local (folder-pick mode of the hosted engine) on file://
-  if (HOSTED_BASE) {
-    links("hosted-links", function (e) {
-      if (isHttp) {
-        return HOSTED_BASE + e + "/?kasc=" + encodeURIComponent(kascUrl);
-      }
-      var dirName = "";
-      try {
-        dirName = decodeURIComponent(location.pathname.replace(/[/][^/]*$/, "")
-          .split("/").filter(Boolean).pop() || "");
-      } catch (e2) {}
-      return HOSTED_BASE + e + "/?kasc=local" +
-        (dirName ? "&dirhint=" + encodeURIComponent(dirName) : "");
-    });
-  } else {
-    document.getElementById("hosted-links").innerHTML = "__T_HOSTEDUNSET__";
-  }
+  // Context-aware quick start banner: file:// needs canvas-server.exe,
+  // http(s) means the page is already served and the engine cards work.
+  var qs = document.getElementById("quickstart");
+  qs.innerHTML = isHttp ? "__T_QUICK_HTTP__" : "__T_QUICK_FILE__";
+  qs.hidden = false;
 })();
 </script>
 </main>

@@ -1,10 +1,10 @@
 {
-  "version": "2.9.11",
+  "version": "2.9.12",
   "url": "https://yamamoto-ryuzo.github.io/kasugai_qgis/public/kasugai_qgis-update.exe",
   "full_url": "https://yamamoto-ryuzo.github.io/kasugai_qgis/public/kasugai_qgis-setup.exe",
   "full": true,
   "signature": null,
-  "sha256": "8D6542C1F799019A3150F6494B77463DF17C790F1E24A2683B1D0F165C77913E",
-  "notes": "Kasugai QGIS Launcher 2.9.11",
-  "full_sha256": "E548BEF8334CACAFB9CBB8188D49ACDC41ED9369198EC4AB4708A22FB618110D"
+  "sha256": "CB4F60FAA866C48B450B564E89237FC224C87BDB523365F56E8E0706EEB04A5D",
+  "notes": "Kasugai QGIS Launcher 2.9.12",
+  "full_sha256": "B9A7EE0D30DBA672BFC43E867A4C8F5BFFD68278D4CAEFF779279AA853AB6C87"
 }
