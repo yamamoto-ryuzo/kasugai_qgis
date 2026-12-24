@@ -494,6 +494,15 @@
     "One-click setup is available only when this page is served by canvas-server.exe. The engine ZIP download has started instead — extract its contents into this folder and reload.": "A instalação com um clique só está disponível quando esta página é servida pelo canvas-server.exe. Em alternativa, iniciou-se a transferência do ZIP do motor — extraia o conteúdo para esta pasta e recarregue.",
     "Manual setup: extract the contents of ": "Instalação manual: extraia o conteúdo de ",
     " (folders like <code>cesium/</code> and <code>shared/</code>) into this folder, then reload this page.": " (pastas como <code>cesium/</code> e <code>shared/</code>) para esta pasta e recarregue esta página.",
-    "Technical details / other engine locations": "Detalhes técnicos / motor noutra localização"
+    "Technical details / other engine locations": "Detalhes técnicos / motor noutra localização",
+    "Open with the engine in this folder": "Abrir com o motor nesta pasta",
+    "Open with hosted CDN": "Abrir com CDN hospedado",
+    "Available when this page is served over http (e.g. via canvas-server.exe). The hosted engine reads the data from this folder through the local server.": "Disponível quando esta página é servida por http (por ex. via canvas-server.exe). O motor hospedado lê os dados desta pasta através do servidor local.",
+    "engine in this folder": "motor nesta pasta",
+    "CDN only (no local engine)": "Apenas CDN (sem motor local)",
+    "Customize the interface": "Personalizar a interface",
+    "You can hide tabs and tools, or change default values such as the initial terrain settings. Rename <code>ui.config.sample.json</code> in this folder to <code>ui.config.json</code> and edit it — it applies to every engine, whether bundled locally or loaded from the hosted CDN (the page must be served over http, e.g. via canvas-server.exe). No coding required.": "Você pode ocultar abas e ferramentas, ou alterar valores padrão como as configurações iniciais de terreno. Renomeie <code>ui.config.sample.json</code> nesta pasta para <code>ui.config.json</code> e edite-o — aplica-se a todos os motores, sejam incluídos localmente ou carregados do CDN hospedado (a página deve ser servida por http, por ex. via canvas-server.exe). Não requer programação.",
+    "For the administrator who distributes this folder (publishing, sharing, interface customization) — viewers can ignore this.": "Para o administrador que distribui esta pasta (publicação, compartilhamento, personalização da interface) — os visualizadores podem ignorar.",
+    "This page is a guide for the administrator who distributes this folder. When publishing to general viewers, you can simply omit or delete this index.html — the engine launcher pages (cesium.html etc.) keep working.": "Esta página é um guia para o administrador que distribui esta pasta. Ao publicar para visualizadores gerais, você pode simplesmente omitir ou excluir este index.html — as páginas de inicialização dos motores (cesium.html etc.) continuam funcionando."
   }
 }

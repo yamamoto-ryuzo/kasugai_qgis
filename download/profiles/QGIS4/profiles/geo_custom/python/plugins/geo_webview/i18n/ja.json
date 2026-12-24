@@ -494,6 +494,15 @@
     "One-click setup is available only when this page is served by canvas-server.exe. The engine ZIP download has started instead — extract its contents into this folder and reload.": "ワンクリック配置は canvas-server.exe 経由で開いた場合のみ使えます。代わりにエンジン ZIP のダウンロードを開始しました — 中身をこのフォルダに展開して再読み込みしてください。",
     "Manual setup: extract the contents of ": "手動で配置する場合: ",
     " (folders like <code>cesium/</code> and <code>shared/</code>) into this folder, then reload this page.": " の中身(<code>cesium/</code>・<code>shared/</code> 等のフォルダ)をこのフォルダに展開し、このページを再読み込みしてください。",
-    "Technical details / other engine locations": "技術詳細 / 別の場所にエンジンを置く場合"
+    "Technical details / other engine locations": "技術詳細 / 別の場所にエンジンを置く場合",
+    "Open with the engine in this folder": "このフォルダのエンジンで開く",
+    "Open with hosted CDN": "ホスト版CDNで開く",
+    "Available when this page is served over http (e.g. via canvas-server.exe). The hosted engine reads the data from this folder through the local server.": "このページがhttp配信されている場合に利用できます(canvas-server.exe経由など)。ホスト版エンジンはローカルサーバー経由でこのフォルダのデータを読み込みます。",
+    "engine in this folder": "このフォルダにエンジンあり",
+    "CDN only (no local engine)": "CDNのみ(ローカルエンジンなし)",
+    "Customize the interface": "画面のカスタマイズ",
+    "You can hide tabs and tools, or change default values such as the initial terrain settings. Rename <code>ui.config.sample.json</code> in this folder to <code>ui.config.json</code> and edit it — it applies to every engine, whether bundled locally or loaded from the hosted CDN (the page must be served over http, e.g. via canvas-server.exe). No coding required.": "タブやツールの表示/非表示や、地形表示など初期値を変更できます。このフォルダの <code>ui.config.sample.json</code> を <code>ui.config.json</code> にリネームして編集するだけで、内包エンジンでも CDN ホスト版でも全エンジンに適用されます(canvas-server.exe 等で http 配信されていることが前提)。コーディングは不要です。",
+    "For the administrator who distributes this folder (publishing, sharing, interface customization) — viewers can ignore this.": "このフォルダを配布する管理者向け(公開・共有・画面カスタマイズ)— 閲覧者はこの項目を無視してかまいません。",
+    "This page is a guide for the administrator who distributes this folder. When publishing to general viewers, you can simply omit or delete this index.html — the engine launcher pages (cesium.html etc.) keep working.": "このページは、このフォルダを配布する管理者向けの案内です。一般の閲覧者へ公開するときは、この index.html を外すか削除するだけで構いません — エンジンのランチャーページ(cesium.html 等)はそのまま動作します。"
   }
 }

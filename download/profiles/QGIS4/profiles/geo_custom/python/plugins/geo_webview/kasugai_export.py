@@ -265,6 +265,35 @@ _PAGE_STRINGS = {
     '__T_ZIPDISABLED__':
         '(ZIP download is disabled on file:// \u2014 open via the HTTP '
         'server)',
+    '__T_ADMIN_SECTION__':
+        'For the administrator who distributes this folder (publishing, '
+        'sharing, interface customization) — viewers can ignore this.',
+    '__T_ADMIN_NOTICE__':
+        'This page is a guide for the administrator who distributes this '
+        'folder. When publishing to general viewers, you can simply omit '
+        'or delete this index.html — the engine launcher pages '
+        '(cesium.html etc.) keep working.',
+    '__T_UICONF_TITLE__':
+        'Customize the interface',
+    '__T_UICONF_NOTE__':
+        'You can hide tabs and tools, or change default values such as '
+        'the initial terrain settings. Rename <code>ui.config.sample.json</code> '
+        'in this folder to <code>ui.config.json</code> and edit it — it '
+        'applies to every engine, whether bundled locally or loaded from '
+        'the hosted CDN (the page must be served over http, e.g. via '
+        'canvas-server.exe). No coding required.',
+    '__T_OPEN_LOCAL__':
+        'Open with the engine in this folder',
+    '__T_OPEN_CDN__':
+        'Open with hosted CDN',
+    '__T_CDN_NEEDS_HTTP__':
+        'Available when this page is served over http (e.g. via '
+        'canvas-server.exe). The hosted engine reads the data from this '
+        'folder through the local server.',
+    '__T_BADGE_LOCAL__':
+        'engine in this folder',
+    '__T_BADGE_CDN_ONLY__':
+        'CDN only (no local engine)',
     '__T_LABEL_CESIUM__':
         'Cesium (3D, default)',
     '__T_NOCONN__':
@@ -568,6 +597,110 @@ _ENGINE_LAUNCHER_HTML = '''<!DOCTYPE html>
 </html>
 '''
 
+_UI_CONFIG_SAMPLE_JSON = r'''{
+  // ================================================================
+  // KASUGAI Canvas — UI カスタマイズ設定 (サンプル)
+  //
+  // このファイルを `ui.config.json` にリネームしてこのフォルダ
+  // (.kasc と同じ場所)に置くと、内包エンジンでも CDN ホスト版でも
+  // 全エンジンへまとめて適用されます(エンジンを起動するこのフォルダの
+  // http 配信が前提。file:// 直開きでは読み込めません)。
+  // // ・/* */ コメント記法が使えます。
+  // なお管理画面の「ブラウザに保存」による localStorage 設定は
+  // このファイルより優先して適用されます(CDN でも修正可)。
+  // ================================================================
+
+  // ---- hide: 機能の非表示 ----
+  // 機能名または CSS セレクタで指定。タブを隠すと対応パネルも隠れ、
+  // 非表示タブがアクティブだった場合は先頭の表示タブへ繰り上がる。
+  //
+  // パネルタブ(名前のみ):  layers legend search attr camera display info
+  // ツールドック:          tools:measure tools:spatial tools:draw
+  //                        tools:profile tools:los tools:export
+  //                        tools:print tools:time
+  // 表示タブ内サブタブ:     display:terrain display:drape display:tiles
+  //                        display:effects display:general
+  // 管理ウィンドウ:         manage:project manage:ai manage:gmaps
+  //                        manage:app manage:other
+  // 管理内サブタブ:         managesub:gemini managesub:datasource
+  //                        managesub:plugin managesub:ai-install 等
+  // 固定名:                chat(AIチャット) portal(ポータル) engines(エンジン切替)
+  // エンジン切替個別:       engine:navara 等(engine:<名> でバー内のそのリンクだけ隠す)
+  // 要素id/CSSセレクタ:    time-bar tools-dock share-copy screenshot-button
+  //                        manage-open help-open project-select
+  //                        "#search-provider" ".control-panel" 等
+  //
+  "hide": [
+    // "attr",
+    // "tools:los",
+    // "manage:gmaps",
+    // "chat",
+    // "#help-open"
+  ],
+
+  // ---- defaults: コントロールの初期値 ----
+  // 要素 id → 値。checkbox は true/false、select・テキスト・数値・
+  // スライダーはその値。設定した値はユーザー操作と同じイベントで
+  // 適用される(内部状態・再描画へ反映される)。
+  //
+  "defaults": {
+    // "terrain-toggle": false,          // 地形(DEM表示)の初期ON/OFF
+    // "dem-source": "gsi5m",            // DEM ソース
+    // "terrain-exaggeration": 1,        // 地形の誇張
+    // "effect-fog": false,              // 霧
+    // "effect-sky-atmosphere": true,    // 大気
+    // "effect-shadows": true,           // 影
+    // "effect-depth-test": true,        // 地形深度テスト
+    // "effect-terrain-lighting": true,  // 地形照明
+    // "effect-translucency": false,     // 地下透過
+    // "underground-dive-toggle": true,  // 地下移動
+    // "effect-ground-atmosphere": true, // 地表大気
+    // "effect-fxaa": true,              // FXAA(エイリアス除去)
+    // "effect-ao": true,                // 環境光遮蔽(AO)
+    // "effect-bloom": true,             // ブルーム
+    // "effect-bw": false,               // モノクロ
+    // "effect-edge": false,             // エッジ検出
+    // "effect-nightvision": false,      // 暗視
+    // "effect-lensflare": false,        // レンズフレア
+    // "effect-dof": false,              // 被写界深度
+    // "effect-tonemap": "ACES",         // トーンマップ(PBR_NEUTRAL/ACES/FILMIC/REINHARD/MODIFIED_REINHARD)
+    // "effect-globe-material": "ElevationContour", // 地表マテリアル(Water/ElevationContour/...)
+    // "cesium-sse": 16,                 // Maximum Screen Space Error
+    // "cesium-max-memory": 2048,        // Maximum Memory Usage (MB)
+    // "cesium-dynamic-sse": true,
+    // "cesium-cull-children": true,
+    // "cesium-prefer-leaves": false,
+    // "cesium-skip-lod": true,
+    // "vector-entity-limit": 20000,     // ベクター描画件数の上限
+    // "basemap-drape-dem": true,        // ドレープ: ベースマップ→DEM
+    // "basemap-drape-3dtiles": true,    // ドレープ: ベースマップ→3D Tiles
+    // "drape-xyz-dem": true,
+    // "drape-xyz-tiles3d": true,
+    // "drape-geojson-dem": true,
+    // "drape-geojson-tiles3d": true,
+    // "drape-geojson-primitive-dem": false,
+    // "drape-geojson-primitive-tiles3d": false,
+    // "display-basemap-opacity": 1,     // ベースマップ透過度 (0-1)
+    // "display-layer-opacity": 1,       // レイヤー透過度 (0-1)
+    // "display-scalebar": true,         // スケールバー
+    // "display-coords": true,           // カーソル座標
+    // "coords-format": "deg",           // 座標形式 deg/dms/utm/jpx/local
+    // "coords-datum": "jgd2024",        // 測地系
+    // "display-graticule": false,       // 緯度経度グリッド
+    // "display-minimap": false,         // ミニマップ
+    // "search-provider": "gsi",         // 住所検索プロバイダ gsi/google/yahoo
+    // "streetview-coverage": false      // Street View 候補ライン
+  },
+
+  // ---- open: 起動時に開くタブ(省略時は従来の既定タブ) ----
+  // "open": "layers",
+
+  // ---- helpUrl: ?(ヘルプ)ボタンのリンク先(省略時は公式ヘルプ) ----
+  // "helpUrl": "https://example.com/help/"
+}
+'''
+
+
 _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
 <html lang="__LANG__">
 <head>
@@ -602,10 +735,23 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
   .engine-card.featured { border-color:#82bdb6; background:linear-gradient(145deg,#f0faf5,#fff); }
   .engine-card strong { font-size:1.25rem; letter-spacing:-.02em; }
   .engine-description { color:var(--muted); font-size:.9rem; }
-  .engine-arrow { position:absolute; top:16px; right:18px; color:var(--accent); font-size:1.3rem; font-weight:700; }
+  .engine-badge { display:inline-block; width:fit-content; padding:1px 8px; border-radius:999px; font-size:.7rem; font-weight:700; }
+  .engine-badge.local { background:#e3f4ec; color:#136c47; border:1px solid #9fd6bc; }
+  .engine-badge.cdn-only { background:#f2f4f6; color:#536a77; border:1px solid var(--line); }
+  .engine-open { display:flex; flex-wrap:wrap; gap:7px; margin-top:auto; padding-top:6px; }
+  .engine-open a { display:inline-block; padding:5px 10px; border-radius:7px; font-size:.82rem; font-weight:600; text-decoration:none; border:1px solid var(--accent); }
+  .engine-open a.open-local { background:var(--accent); color:#fff; }
+  .engine-open a.open-cdn { background:#fff; color:var(--accent); }
+  .engine-open a.open-cdn.disabled { opacity:.45; pointer-events:none; }
+  .engine-open a:hover { filter:brightness(1.08); }
   .quickstart { border:2px solid var(--accent); border-radius:12px; padding:14px 18px; margin:4px 0 10px;
     background:linear-gradient(145deg,#eafaf6,#fff); font-size:1.02rem; }
   .quickstart strong { color:var(--accent); }
+  details.admin-block { margin:18px 0; border:1px dashed var(--line); border-radius:12px; background:#fafcfc; padding:4px 10px; }
+  details.admin-block > summary { cursor:pointer; padding:8px 6px; color:var(--muted); font-weight:700; font-size:.95rem; }
+  details.admin-block > summary:hover { color:var(--accent); }
+  .admin-note { display:inline-block; margin:2px 0 0; padding:4px 12px; border-radius:999px;
+    background:#fff7e6; border:1px solid #ecc97f; color:#7a5b16; font-size:.85rem; font-weight:600; }
   .route-no { display:inline-block; background:var(--accent); color:#fff; border-radius:50%;
     width: 1.5em; height: 1.5em; text-align: center; line-height: 1.5em; margin-right: 6px; font-size: 0.8em; }
   @media (prefers-reduced-motion:reduce) { .engine-card { transition:none; } }
@@ -619,49 +765,14 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
   <p class="lead">__T_INTRO__</p>
 </header>
 
+<p class="admin-note">__T_ADMIN_NOTICE__</p>
+
 <div id="quickstart" class="quickstart" hidden></div>
 
 <section class="engine-picker" aria-labelledby="engine-picker-title">
   <h2 id="engine-picker-title">__T_ENGINE_PICKER__</h2>
   <p class="note">__T_ENGINE_INTRO__</p>
-  <div class="engine-grid">
-    <a class="engine-card featured" href="cesium.html">
-      <span class="engine-type">3D · DEFAULT</span>
-      <strong>Cesium</strong>
-      <span class="engine-description">__T_ENGINE_DESC_CESIUM__</span>
-      <span class="engine-arrow" aria-hidden="true">↗</span>
-    </a>
-    <a class="engine-card" href="maplibre.html">
-      <span class="engine-type">2D · VECTOR</span>
-      <strong>MapLibre</strong>
-      <span class="engine-description">__T_ENGINE_DESC_MAPLIBRE__</span>
-      <span class="engine-arrow" aria-hidden="true">↗</span>
-    </a>
-    <a class="engine-card" href="openlayers.html">
-      <span class="engine-type">2D · GIS</span>
-      <strong>OpenLayers</strong>
-      <span class="engine-description">__T_ENGINE_DESC_OPENLAYERS__</span>
-      <span class="engine-arrow" aria-hidden="true">↗</span>
-    </a>
-    <a class="engine-card" href="leaflet.html">
-      <span class="engine-type">2D · LIGHTWEIGHT</span>
-      <strong>Leaflet</strong>
-      <span class="engine-description">__T_ENGINE_DESC_LEAFLET__</span>
-      <span class="engine-arrow" aria-hidden="true">↗</span>
-    </a>
-    <a class="engine-card" href="gsimaps.html">
-      <span class="engine-type">2D · JAPAN</span>
-      <strong>GSI Maps</strong>
-      <span class="engine-description">__T_ENGINE_DESC_GSIMAPS__</span>
-      <span class="engine-arrow" aria-hidden="true">↗</span>
-    </a>
-    <a class="engine-card" href="navara.html">
-      <span class="engine-type">3D · NAVARA</span>
-      <strong>Navara</strong>
-      <span class="engine-description">__T_ENGINE_DESC_NAVARA__</span>
-      <span class="engine-arrow" aria-hidden="true">↗</span>
-    </a>
-  </div>
+  <div class="engine-grid" id="engine-grid"></div>
 </section>
 
 <section>
@@ -675,6 +786,8 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
   <ul id="canvas-links"><li>__T_CONNECTING__</li></ul>
 </section>
 
+<details class="admin-block">
+  <summary>__T_ADMIN_SECTION__</summary>
 <section>
   <h2><span class="route-no">3</span>__T_ROUTE3__</h2>
   <p class="note">__T_ROUTE3_NOTE__</p>
@@ -686,11 +799,19 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
 </section>
 
 <section>
+  <h2>__T_UICONF_TITLE__</h2>
+  <p class="note">__T_UICONF_NOTE__</p>
+  <p><a href="ui.config.sample.json" target="_blank" rel="noopener">ui.config.sample.json</a></p>
+</section>
+
+<section>
   <h2>__T_PACKAGEZIP__</h2>
   <p class="note">__T_ZIPDESC__
   <span id="zip-note"></span></p>
   <p><a href="__ZIP_NAME__" download>__T_ZIPDL__</a></p>
 </section>
+</details>
+
 
 <script>
 (function () {
@@ -701,6 +822,64 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
   var LABELS = { cesium: "__T_LABEL_CESIUM__", maplibre: "MapLibre GL", openlayers: "OpenLayers", leaflet: "Leaflet", gsimaps: "GSI Maps", navara: "Navara" };
   var kascUrl = new URL(KASC, location.href).href;
   var isHttp = /^https?:$/.test(location.protocol);
+  // Engine cards: separate "local engine" and "hosted CDN" entry points.
+  // The local link goes to the <engine>.html redirector (auto-detects a
+  // locally placed engine, otherwise shows the setup page). The CDN link
+  // points straight at the hosted engine with ?kasc= of this folder.
+  var ENGINE_META = [
+    { id: "cesium", type: "3D · DEFAULT", name: "Cesium", desc: "__T_ENGINE_DESC_CESIUM__", featured: true },
+    { id: "maplibre", type: "2D · VECTOR", name: "MapLibre", desc: "__T_ENGINE_DESC_MAPLIBRE__" },
+    { id: "openlayers", type: "2D · GIS", name: "OpenLayers", desc: "__T_ENGINE_DESC_OPENLAYERS__" },
+    { id: "leaflet", type: "2D · LIGHTWEIGHT", name: "Leaflet", desc: "__T_ENGINE_DESC_LEAFLET__" },
+    { id: "gsimaps", type: "2D · JAPAN", name: "GSI Maps", desc: "__T_ENGINE_DESC_GSIMAPS__" },
+    { id: "navara", type: "3D · NAVARA", name: "Navara", desc: "__T_ENGINE_DESC_NAVARA__" }
+  ];
+  var grid = document.getElementById("engine-grid");
+  ENGINE_META.forEach(function (m) {
+    var card = document.createElement("div");
+    card.className = "engine-card" + (m.featured ? " featured" : "");
+    card.setAttribute("data-engine", m.id);
+    var type = document.createElement("span");
+    type.className = "engine-type"; type.textContent = m.type;
+    var name = document.createElement("strong"); name.textContent = m.name;
+    var desc = document.createElement("span");
+    desc.className = "engine-description"; desc.textContent = m.desc;
+    var badge = document.createElement("span");
+    badge.className = "engine-badge"; badge.hidden = true;
+    var open = document.createElement("span");
+    open.className = "engine-open";
+    var local = document.createElement("a");
+    local.className = "open-local"; local.href = m.id + ".html";
+    local.textContent = "__T_OPEN_LOCAL__";
+    var cdn = document.createElement("a");
+    cdn.className = "open-cdn";
+    cdn.target = "_blank"; cdn.rel = "noopener";
+    cdn.textContent = "__T_OPEN_CDN__";
+    if (isHttp && HOSTED_BASE) {
+      cdn.href = HOSTED_BASE + m.id + "/?kasc=" + encodeURIComponent(kascUrl);
+    } else {
+      cdn.classList.add("disabled");
+      cdn.title = "__T_CDN_NEEDS_HTTP__";
+    }
+    open.appendChild(local); open.appendChild(cdn);
+    card.appendChild(type); card.appendChild(name); card.appendChild(desc);
+    card.appendChild(badge); card.appendChild(open);
+    grid.appendChild(card);
+    // Probe whether the engine exists next to this page (http only) and
+    // show a small badge so users can tell local/CDN apart at a glance.
+    if (isHttp) {
+      fetch(m.id + "/index.html", { method: "HEAD", cache: "no-store" })
+        .then(function (r) {
+          badge.hidden = false;
+          if (r.ok) { badge.classList.add("local"); badge.textContent = "__T_BADGE_LOCAL__"; }
+          else { badge.classList.add("cdn-only"); badge.textContent = "__T_BADGE_CDN_ONLY__"; }
+        })
+        .catch(function () {
+          badge.hidden = false;
+          badge.classList.add("cdn-only"); badge.textContent = "__T_BADGE_CDN_ONLY__";
+        });
+    }
+  });
   if (!isHttp) {
     document.getElementById("zip-note").textContent = "__T_ZIPDISABLED__";
   }
@@ -5228,6 +5407,13 @@ def _write_engine_launchers(out_dir, kasc_name):
                 .replace('__ZIP_NAME__', export_zip_name())
                 .replace('__HOSTED_BASE__', hosted_engine_base()))
     written.append(idx_path)
+    # UI カスタマイズの雛形。ui.config.json にリネームしてこのフォルダに
+    # 置くと、内包/CDN どちらのエンジンにも効く(エンジン側 ui-config.js が
+    # ?kasc= のベース dir を追加探索する)
+    uic_path = os.path.join(out_dir, 'ui.config.sample.json')
+    with open(uic_path, 'w', encoding='utf-8') as f:
+        f.write(_UI_CONFIG_SAMPLE_JSON)
+    written.append(uic_path)
     return written
 
 

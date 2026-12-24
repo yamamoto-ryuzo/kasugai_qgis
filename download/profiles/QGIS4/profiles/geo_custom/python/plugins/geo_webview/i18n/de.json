@@ -494,6 +494,15 @@
     "One-click setup is available only when this page is served by canvas-server.exe. The engine ZIP download has started instead — extract its contents into this folder and reload.": "Die Ein-Klick-Einrichtung ist nur verfügbar, wenn diese Seite über canvas-server.exe ausgeliefert wird. Stattdessen wurde der Download des Engine-ZIP gestartet — entpacken Sie den Inhalt in diesen Ordner und laden Sie neu.",
     "Manual setup: extract the contents of ": "Manuelle Einrichtung: entpacken Sie den Inhalt von ",
     " (folders like <code>cesium/</code> and <code>shared/</code>) into this folder, then reload this page.": " (Ordner wie <code>cesium/</code> und <code>shared/</code>) in diesen Ordner und laden Sie die Seite neu.",
-    "Technical details / other engine locations": "Technische Details / Engine an einem anderen Ort"
+    "Technical details / other engine locations": "Technische Details / Engine an einem anderen Ort",
+    "Open with the engine in this folder": "Mit der Engine in diesem Ordner öffnen",
+    "Open with hosted CDN": "Mit gehostetem CDN öffnen",
+    "Available when this page is served over http (e.g. via canvas-server.exe). The hosted engine reads the data from this folder through the local server.": "Verfügbar, wenn diese Seite über http bereitgestellt wird (z. B. über canvas-server.exe). Die gehostete Engine liest die Daten dieses Ordners über den lokalen Server.",
+    "engine in this folder": "Engine in diesem Ordner",
+    "CDN only (no local engine)": "Nur CDN (keine lokale Engine)",
+    "Customize the interface": "Oberfläche anpassen",
+    "You can hide tabs and tools, or change default values such as the initial terrain settings. Rename <code>ui.config.sample.json</code> in this folder to <code>ui.config.json</code> and edit it — it applies to every engine, whether bundled locally or loaded from the hosted CDN (the page must be served over http, e.g. via canvas-server.exe). No coding required.": "Sie können Tabs und Werkzeuge ausblenden oder Standardwerte wie die anfänglichen Terrain-Einstellungen ändern. Benennen Sie <code>ui.config.sample.json</code> in diesem Ordner in <code>ui.config.json</code> um und bearbeiten Sie es — es gilt für jede Engine, ob lokal mitgeliefert oder vom gehosteten CDN geladen (die Seite muss über http bereitgestellt werden, z. B. via canvas-server.exe). Keine Programmierung erforderlich.",
+    "For the administrator who distributes this folder (publishing, sharing, interface customization) — viewers can ignore this.": "Für die Administratorin bzw. den Administrator, die/der diesen Ordner verteilt (Veröffentlichung, Freigabe, Anpassung der Oberfläche) — Betrachter können dies ignorieren.",
+    "This page is a guide for the administrator who distributes this folder. When publishing to general viewers, you can simply omit or delete this index.html — the engine launcher pages (cesium.html etc.) keep working.": "Diese Seite ist eine Anleitung für die Administratorin bzw. den Administrator, die/der diesen Ordner verteilt. Bei der Veröffentlichung für allgemeine Betrachter können Sie diese index.html einfach weglassen oder löschen — die Engine-Launcher-Seiten (cesium.html usw.) funktionieren weiterhin."
   }
 }

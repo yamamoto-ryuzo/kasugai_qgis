@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.9.13] - 2026-12-25
+
+- 同梱プラグイン geo_webview を 5.4.2 へ更新(フルアップデート) — エクスポートランチャーの管理者向け明確化(details 折りたたみ+冒頭注記)、ui.config.json による UI カスタマイズ案内と sample 同梱。添付 canvas-server.exe は Canvas 7.4.5 版(フレームレス+カスタムタイトルバー: 戻る/進む/リロード・最小化/最大化/閉じる・ドラッグ移動・端リサイズ、Cesium WebGL 緑画面修正)へ更新。KASUGAI Canvas 7.4.5 の凡例ピン背景修正・プラグインタブ位置統一・ui.config kasc 隣接読み込みを含む
+
 ## [2.9.12] - 2026-12-25
 
 - 同梱プラグイン geo_webview を 5.4.1 へ更新(フルアップデート) — エクスポートランチャー index.html の目的別再設計(エクスポートの説明+3系統誘導+エンジンカード)、エンジン未検出ページの刷新(ホスト版エンジンカード+紹介文・canvas-engine.zip ワンクリック配置ボタン)、9言語 i18n 22キー追加。添付 canvas-server.exe は Canvas 7.4.4 版(WebView2 ナビゲーションボタン+`/api/setup-engine` エンジンセットアップ API)へ更新

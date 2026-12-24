@@ -494,6 +494,15 @@
     "One-click setup is available only when this page is served by canvas-server.exe. The engine ZIP download has started instead — extract its contents into this folder and reload.": "一键安装仅在本页面由 canvas-server.exe 提供时可用。已改为开始下载引擎 ZIP——请将其内容解压到此文件夹后重新加载。",
     "Manual setup: extract the contents of ": "手动安装:解压 ",
     " (folders like <code>cesium/</code> and <code>shared/</code>) into this folder, then reload this page.": " 的内容(<code>cesium/</code>、<code>shared/</code> 等文件夹)到此文件夹,然后重新加载本页面。",
-    "Technical details / other engine locations": "技术详情 / 将引擎放在其他位置"
+    "Technical details / other engine locations": "技术详情 / 将引擎放在其他位置",
+    "Open with the engine in this folder": "用此文件夹中的引擎打开",
+    "Open with hosted CDN": "用托管CDN打开",
+    "Available when this page is served over http (e.g. via canvas-server.exe). The hosted engine reads the data from this folder through the local server.": "当此页面通过http提供服务时可用(例如经由canvas-server.exe)。托管引擎通过本地服务器读取此文件夹的数据。",
+    "engine in this folder": "此文件夹中有引擎",
+    "CDN only (no local engine)": "仅CDN(无本地引擎)",
+    "Customize the interface": "自定义界面",
+    "You can hide tabs and tools, or change default values such as the initial terrain settings. Rename <code>ui.config.sample.json</code> in this folder to <code>ui.config.json</code> and edit it — it applies to every engine, whether bundled locally or loaded from the hosted CDN (the page must be served over http, e.g. via canvas-server.exe). No coding required.": "您可以隐藏选项卡和工具,或更改初始地形设置等默认值。将此文件夹中的 <code>ui.config.sample.json</code> 重命名为 <code>ui.config.json</code> 并编辑即可——无论引擎是本地内置还是从托管CDN加载,都会应用于所有引擎(页面须通过http提供服务,例如经由canvas-server.exe)。无需编程。",
+    "For the administrator who distributes this folder (publishing, sharing, interface customization) — viewers can ignore this.": "面向分发此文件夹的管理员(发布、共享、界面自定义)——查看者可以忽略此项。",
+    "This page is a guide for the administrator who distributes this folder. When publishing to general viewers, you can simply omit or delete this index.html — the engine launcher pages (cesium.html etc.) keep working.": "本页面是面向分发此文件夹的管理员的指南。向公众发布时,您可以直接省略或删除此 index.html——引擎启动页面(cesium.html 等)仍可正常工作。"
   }
 }

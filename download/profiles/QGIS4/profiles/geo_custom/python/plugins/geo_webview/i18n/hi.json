@@ -494,6 +494,15 @@
     "One-click setup is available only when this page is served by canvas-server.exe. The engine ZIP download has started instead — extract its contents into this folder and reload.": "एक-क्लिक सेटअप केवल तभी उपलब्ध है जब यह पेज canvas-server.exe से परोसा जाए। इसके बजाय इंजन ZIP का डाउनलोड शुरू कर दिया गया है — इसकी सामग्री इस फ़ोल्डर में निकालें और फिर से लोड करें।",
     "Manual setup: extract the contents of ": "मैनुअल सेटअप: इसकी सामग्री निकालें: ",
     " (folders like <code>cesium/</code> and <code>shared/</code>) into this folder, then reload this page.": " (<code>cesium/</code> और <code>shared/</code> जैसे फ़ोल्डर) इस फ़ोल्डर में, फिर यह पेज फिर से लोड करें।",
-    "Technical details / other engine locations": "तकनीकी विवरण / इंजन किसी अन्य स्थान पर"
+    "Technical details / other engine locations": "तकनीकी विवरण / इंजन किसी अन्य स्थान पर",
+    "Open with the engine in this folder": "इस फ़ोल्डर के इंजन से खोलें",
+    "Open with hosted CDN": "होस्टेड CDN से खोलें",
+    "Available when this page is served over http (e.g. via canvas-server.exe). The hosted engine reads the data from this folder through the local server.": "जब यह पृष्ठ http पर परोसा जाता है तब उपलब्ध (जैसे canvas-server.exe के माध्यम से)। होस्टेड इंजन स्थानीय सर्वर के माध्यम से इस फ़ोल्डर का डेटा पढ़ता है।",
+    "engine in this folder": "इस फ़ोल्डर में इंजन",
+    "CDN only (no local engine)": "केवल CDN (कोई स्थानीय इंजन नहीं)",
+    "Customize the interface": "इंटरफ़ेस अनुकूलित करें",
+    "You can hide tabs and tools, or change default values such as the initial terrain settings. Rename <code>ui.config.sample.json</code> in this folder to <code>ui.config.json</code> and edit it — it applies to every engine, whether bundled locally or loaded from the hosted CDN (the page must be served over http, e.g. via canvas-server.exe). No coding required.": "आप टैब और टूल छिपा सकते हैं, या प्रारंभिक terrain सेटिंग जैसे डिफ़ॉल्ट मान बदल सकते हैं। इस फ़ोल्डर में <code>ui.config.sample.json</code> का नाम बदलकर <code>ui.config.json</code> करें और संपादित करें — यह हर इंजन पर लागू होता है, चाहे स्थानीय रूप से बंडल हो या होस्टेड CDN से लोड हो (पृष्ठ http पर परोसा जाना चाहिए, जैसे canvas-server.exe द्वारा)। कोडिंग आवश्यक नहीं।",
+    "For the administrator who distributes this folder (publishing, sharing, interface customization) — viewers can ignore this.": "इस फ़ोल्डर को वितरित करने वाले प्रशासक के लिए (प्रकाशन, साझाकरण, इंटरफ़ेस अनुकूलन) — दर्शक इसे अनदेखा कर सकते हैं।",
+    "This page is a guide for the administrator who distributes this folder. When publishing to general viewers, you can simply omit or delete this index.html — the engine launcher pages (cesium.html etc.) keep working.": "यह पृष्ठ इस फ़ोल्डर को वितरित करने वाले प्रशासक के लिए मार्गदर्शिका है। सामान्य दर्शकों के लिए प्रकाशित करते समय, आप इस index.html को हटा या छोड़ सकते हैं — इंजन लॉन्चर पृष्ठ (cesium.html आदि) काम करते रहते हैं।"
   }
 }

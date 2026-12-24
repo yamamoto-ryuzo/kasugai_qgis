@@ -490,6 +490,15 @@
     "One-click setup is available only when this page is served by canvas-server.exe. The engine ZIP download has started instead — extract its contents into this folder and reload.": "Установка в один клик доступна только когда страницу раздаёт canvas-server.exe. Вместо этого началась загрузка ZIP движка — распакуйте его содержимое в эту папку и перезагрузите страницу.",
     "Manual setup: extract the contents of ": "Ручная установка: распакуйте содержимое ",
     " (folders like <code>cesium/</code> and <code>shared/</code>) into this folder, then reload this page.": " (папки вроде <code>cesium/</code> и <code>shared/</code>) в эту папку и перезагрузите страницу.",
-    "Technical details / other engine locations": "Технические детали / движок в другом месте"
+    "Technical details / other engine locations": "Технические детали / движок в другом месте",
+    "Open with the engine in this folder": "Открыть движком из этой папки",
+    "Open with hosted CDN": "Открыть через размещённый CDN",
+    "Available when this page is served over http (e.g. via canvas-server.exe). The hosted engine reads the data from this folder through the local server.": "Доступно, когда страница отдаётся по http (например, через canvas-server.exe). Размещённый движок читает данные этой папки через локальный сервер.",
+    "engine in this folder": "движок в этой папке",
+    "CDN only (no local engine)": "только CDN (нет локального движка)",
+    "Customize the interface": "Настройка интерфейса",
+    "You can hide tabs and tools, or change default values such as the initial terrain settings. Rename <code>ui.config.sample.json</code> in this folder to <code>ui.config.json</code> and edit it — it applies to every engine, whether bundled locally or loaded from the hosted CDN (the page must be served over http, e.g. via canvas-server.exe). No coding required.": "Вы можете скрыть вкладки и инструменты или изменить значения по умолчанию, например начальные настройки рельефа. Переименуйте <code>ui.config.sample.json</code> в этой папке в <code>ui.config.json</code> и отредактируйте — это применяется ко всем движкам, как локальным, так и загруженным с размещённого CDN (страница должна отдаваться по http, например через canvas-server.exe). Программирование не требуется.",
+    "For the administrator who distributes this folder (publishing, sharing, interface customization) — viewers can ignore this.": "Для администратора, который распространяет эту папку (публикация, совместный доступ, настройка интерфейса) — просматривающие могут это игнорировать.",
+    "This page is a guide for the administrator who distributes this folder. When publishing to general viewers, you can simply omit or delete this index.html — the engine launcher pages (cesium.html etc.) keep working.": "Эта страница — руководство для администратора, который распространяет эту папку. При публикации для общих зрителей вы можете просто опустить или удалить этот index.html — страницы запуска движков (cesium.html и т. д.) продолжают работать."
   }
 }
