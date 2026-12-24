@@ -44,6 +44,12 @@ Launch routes: panel (`Export` = files only / `▶ WebView` = export→resolve C
 
 - Embedded HTTP server (supporting): provides `/kasugai` `/export-data/` `/present` `/present/state` `/screenshot` `/received` `/layouts` `/layout-pdf` `/live/state` `GET /live/mcp-discover` `POST /live/mcp` `POST /live/camera` `POST /live/selection` `POST /live/writeback` `POST /live/features` `POST /live/controls` `GET /live/file/<path>` (OGC services removed in v3.29.0).
 
+### 1.x Hosting requirements (byte Range) and the bundled canvas-server.exe
+
+Any server that hosts the export (public web server or local) **must support HTTP byte Range requests (`206 Partial Content`)**. FlatGeobuf / GeoParquet / PMTiles / COG read only the needed byte ranges; on a non-Range server they fall back to full-file downloads, which is slow for large data and strains browser memory. Production servers/CDNs (nginx, Apache, IIS, GitHub Pages, Cloudflare Pages) support it; simple dev servers such as `python -m http.server` often do not. Check with `curl -r 0-99 -D - -o /dev/null <URL>` — `206` + `Content-Range` means supported, `200` full-body means not.
+
+Every export automatically bundles **`canvas-server.exe`** (~2.9 MB, standalone) in the output folder — a minimal static server with byte Range / HEAD / OPTIONS / CORS / Private Network Access support. Double-clicking it serves its own folder with `index.html` as the default document and opens that page in a **WebView2 window**; closing the window exits the process and releases the port, so it works like a small local app (when the engine is not present in the folder, launchers redirect to the hosted CDN engine while data is served locally). Default port 8090 (auto-increments when busy); options `--port N` / `--root <dir>` / `--headless` (server only, no window). It is independent of the full KASUGAI Canvas app and can be redistributed with the export package. The binary is located from the plugin bundle, an installed Canvas, or a download cache in that order; if none is available the export still succeeds with a warning.
+
 ## 2. Integration tab — Canvas Live View and KASC reverse import
 
 The Integration tab (`panel.py: _build_live_tab` + `_build_kasc_import_group`, inserted after Web) combines two groups in one place. The **Canvas Live** group holds the engine combo + `Open Live View`, `Follow QGIS canvas` / `Show QGIS selection` / `Follow Canvas view` checkboxes (`live.controls`, source of truth = QSettings), a layer combo + `Add to Canvas`, and a status label. The **KASC Import (.kasc → QGIS)** group (`groupBox_kasc_import`) holds the `.kasc` path/URL input + `…` browse, `Inspect` (dry-run analysis), `Import` (rebuild layers/styles/scale visibility/groups/themes/camera into the current QGIS project), `Replace previous import` (default on), `Visible rows only`, `Apply camera` (default on), and a status label.
@@ -210,6 +216,7 @@ Import では既定で、Canvas の地形設定にある公開 DEM プリセッ�
 
 ```
 <out_dir>/                    # 既定: <ドキュメント>/kasugai_canvas_qgis
+                              # qgis-native/link 参照時は保存済み .qgs の隣が既定
 ├─ kasugai_canvas.kasc        # インスペクタ設定(外部プロジェクト登録対象)
 ├─ project.json               # {"title": ...}
 ├─ index.html + <engine>.html # 起動ランチャ(emit_launchers 時)
@@ -232,6 +239,11 @@ Import では既定で、Canvas の地形設定にある公開 DEM プリセッ�
    ├─ *.svg / *.png 等        # .qml が参照するシンボル画像(QGIS 内蔵SVG・ローカル画像の複製)
    └─ custom-layer.js         # site= 出力時の custom-layer プラグイン JS(§3)
 ```
+
+qgis-native（内部値 `qgis`）では上記のうち原本参照できるローカルデータは
+canvas_data/ へ複製せず、`.kasc` から見た `../…` を含む相対パスで参照する。
+このため出力フォルダは「配布パッケージ」ではなく「QGIS プロジェクトのビュー定義」
+として振る舞い、フォルダ単体の移動・配布では原本参照が解決できない。
 
 起動 HTML（`index.html`・`<engine>.html`）は `?kasc=<.kasc URL>` 付きで対応
 エンジンへ転送し、エンジン本体を `./ ../ ../../ /` の順に自動探索
@@ -279,7 +291,7 @@ SVGFill/RasterFill 等の `name`/`imageFile`/`svgFile`/`file`)を実ファイル
 `sql:` 行は QGIS 側に対応する任意クエリソースが無いため出力しない
 （クエリ系は `duckdb:` の宣言的オプションで網羅する）。
 
-### ベクター出力形式（native / recommended / geojson）
+### ベクター出力形式（qgis-native / native / recommended / geojson）
 
 ベクターレイヤの出力方針を切り替える「推奨形式スイッチ」
 （QSettings `kasugai_vector_format`、既定 `native`）。
@@ -287,15 +299,18 @@ SVGFill/RasterFill 等の `name`/`imageFile`/`svgFile`/`file`)を実ファイル
 URL/bridge は当該エクスポートだけの一時上書き（いずれも相互に同期）:
 
 - パネルの **Format:** コンボ
-  （`native (reference as-is)` / `recommended (FlatGeobuf → canvas_data/)` / `geojson (WEB interop → GeoJSON)`）— 永続
+  （`qgis-native (relative refs, no copy)` / `native (copy files as-is)` / `recommended (convert to FlatGeobuf)` / `geojson (convert for WebGIS interop)`）— 永続
 - 設定ダイアログの **Vector Export Format** コンボ — 永続
-- `GET /kasugai?fmt=recommended|native|geojson` — そのリクエストのみ上書き
+- `GET /kasugai?fmt=recommended|native|qgis|geojson` — そのリクエストのみ上書き
   （応答 JSON に `vector_format` を含む）
-- bridge `kasugaiExport(vector_format='recommended'|'native'|'geojson')` — 呼出しのみ上書き
+- bridge `kasugaiExport(vector_format='recommended'|'native'|'qgis'|'geojson')` — 呼出しのみ上書き
+
+既定出力先は `output_dir` / QSettings `kasugai_output_path` の明示指定が常に優先される。未指定時は **qgis-native のみ**保存済みプロジェクトファイルの隣を既定とし、`native` / `recommended` / `geojson` は Canvas インストール先の `QGIS_projects/<project>`（Canvas 未検出なら `<Documents>/kasugai_canvas_qgis`）を既定とする。`link_files=True` は後方互換用の明示 API オプションであり、指定した場合のみ従来どおりプロジェクトファイルの隣を既定化する。
 
 | モード | ベクターの扱い |
 |---|---|
-| `native`（既定） | 読めるソースはそのまま参照（`gpkg:`/`geojson:`/`shp:`/`wfs:`/`duckdb:`/`flatgeobuf:`/`geoparquet:` 行）。非ネイティブ形式のみ変換（上表のフォールバック） |
+| `qgis-native`（内部値 `qgis`） | 完全ネイティブ参照。保存済み `.qgs` プロジェクトがある場合は出力先既定をプロジェクトファイルと同じ階層に切替え、参照可能なローカルベクター/GeoTIFF/3D Tiles/ローカル XYZ タイルを複写せず、`.kasc` からの深さ制限なし相対パスで参照する。別ドライブや UNC 等で相対化できない場合のみ `file:` URL へフォールバック。元データと同じ場所にある `.qml` 側車スタイルも直接参照できる場合は canvas_data/ へ複写しない。ローカル Canvas アプリ（`dir` メタ付き外部プロジェクト + `/api/local-file` 解決）での再生を前提とし、静的ホスティングや ZIP 配布では原本参照は再生できない。変換が必要な形式・メモリ/DB/WFS・ラスタ焼き付け PNG・シンボル画像等は従来どおり canvas_data/ へ置く |
+| `native`（既定） | 読めるソースはそのまま参照（`gpkg:`/`geojson:`/`shp:`/`wfs:`/`duckdb:`/`flatgeobuf:`/`geoparquet:` 行）。ローカル原本は canvas_data/ へ複製し、非ネイティブ形式のみ変換（上表のフォールバック） |
 | `recommended` | FlatGeobuf/GeoParquet 以外の全ソースを FlatGeobuf（EPSG:4326・空間インデックス付き）へ変換し canvas_data/ へ `flatgeobuf:` 行で配置。既に FlatGeobuf/GeoParquet のソースは参照を維持（`flatgeobuf:`/`geoparquet:`/`duckdb:+format=parquet` 行）。subsetString・fields/where/limit は変換データへ焼き込み。Canvas 側では `bbox=auto` の範囲読みが効く（`flatgeobuf:` は空間インデックス+Range、`geoparquet:` は covering.bbox 列または行グループ geospatial statistics による部分読み。いずれも無いファイルは全件へフォールバック） |
 | `geojson`（WEB連携） | 全ベクター（FlatGeobuf/GeoParquet ソース含む・WFS/メモリ等も）を GeoJSON（EPSG:4326）へ変換し canvas_data/ へ `geojson:` 行で配置。canvas_data/ がオープン標準の GeoJSON のみになるため、KASUGAI Canvas 以外の WebGIS・GIS ツールでもそのまま読み込める相互運用向けモード |
 

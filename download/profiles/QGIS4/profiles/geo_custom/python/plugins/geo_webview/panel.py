@@ -548,8 +548,10 @@ class GeoWebViewPanel(QDockWidget):
         if hasattr(self.ui, 'comboBox_vector_format'):
             self.ui.comboBox_vector_format.setToolTip(QCoreApplication.translate(
                 'geo_webview',
-                "Vector export format — 'native' references readable sources as-is; 'recommended' converts all vectors to FlatGeobuf and places them in canvas_data/ (flatgeobuf: lines, bbox=auto range reads in Canvas); 'geojson' converts ALL vectors to GeoJSON for other WebGIS interop"))
-            # 項目を itemData 付きで再構成(.ui 側の項目は上書き)
+                "Vector export format — 'qgis-native' references original files in place without copying; 'native' copies readable files as-is into canvas_data/; 'recommended' converts vectors to FlatGeobuf; 'geojson' converts all vectors to GeoJSON for WebGIS interoperability"))
+            # 項目を itemData 付きで再構成(.ui 側の項目は上書き)。
+            # 参照の忠実度順: qgis-native(原本参照) → native(複製) →
+            # recommended(FlatGeobuf変換) → geojson(相互運用変換)
             try:
                 current = self.ui.comboBox_vector_format.currentData()
             except Exception:  # nosec B110  # 設計上の許容
@@ -557,11 +559,13 @@ class GeoWebViewPanel(QDockWidget):
             self.ui.comboBox_vector_format.blockSignals(True)
             self.ui.comboBox_vector_format.clear()
             self.ui.comboBox_vector_format.addItem(
-                QCoreApplication.translate('geo_webview', "native (reference as-is)"), 'native')
+                QCoreApplication.translate('geo_webview', "qgis-native (relative refs, no copy)"), 'qgis')
             self.ui.comboBox_vector_format.addItem(
-                QCoreApplication.translate('geo_webview', "recommended (FlatGeobuf → canvas_data/)"), 'recommended')
+                QCoreApplication.translate('geo_webview', "native (copy files as-is)"), 'native')
             self.ui.comboBox_vector_format.addItem(
-                QCoreApplication.translate('geo_webview', "geojson (WEB interop → GeoJSON)"), 'geojson')
+                QCoreApplication.translate('geo_webview', "recommended (convert to FlatGeobuf)"), 'recommended')
+            self.ui.comboBox_vector_format.addItem(
+                QCoreApplication.translate('geo_webview', "geojson (convert for WebGIS interop)"), 'geojson')
             if current:
                 idx = self.ui.comboBox_vector_format.findData(current)
                 if idx >= 0:

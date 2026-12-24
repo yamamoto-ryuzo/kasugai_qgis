@@ -211,8 +211,13 @@
             <item>
              <widget class="QComboBox" name="comboBox_vector_format">
               <property name="toolTip">
-               <string>Vector export format — 'native' references readable sources as-is; 'recommended' converts all vectors to FlatGeobuf and places them in canvas_data/ (flatgeobuf: lines, bbox=auto range reads in Canvas); 'geojson' converts ALL vectors to GeoJSON for other WebGIS interop</string>
+               <string>Vector export format — 'qgis-native' references original files in place without copying; 'native' copies readable files as-is into canvas_data/; 'recommended' converts vectors to FlatGeobuf; 'geojson' converts all vectors to GeoJSON for WebGIS interoperability</string>
               </property>
+              <item>
+               <property name="text">
+                <string notr="true">qgis-native</string>
+               </property>
+              </item>
               <item>
                <property name="text">
                 <string notr="true">native</string>

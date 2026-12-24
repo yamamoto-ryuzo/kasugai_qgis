@@ -69,6 +69,15 @@ KASUGAI_EXE_NAME = 'kasugai_canvas.exe'
 _KASUGAI_UNINSTALL_KEY = (
     r'Software\Microsoft\Windows\CurrentVersion\Uninstall\KASUGAI Canvas')
 
+# サーバレス export に添付する byte Range 対応ミニ静的サーバー。
+# 製造元は kasugai_canvas リポジトリ(server/src/bin/canvas-server.rs)で、
+# プラグイン同梱 bin/ → インストール済み Canvas → GitHub raw 取得キャッシュ
+# の順に探索して export フォルダへコピーする
+CANVAS_SERVER_EXE_NAME = 'canvas-server.exe'
+CANVAS_SERVER_DOWNLOAD_URL = (
+    'https://raw.githubusercontent.com/yamamoto-ryuzo/kasugai_canvas'
+    '/main/download/canvas-server.exe')
+
 # ベースマップ候補群を表すレイヤツリーのグループ名(大小文字不問)。
 # この名前のグループに入っている XYZ レイヤは base: 行として
 # ベースマップ一覧へ登録する(グループ名自体はタイトルに含めず、
@@ -81,13 +90,16 @@ BASEMAP_GROUP_NAMES = frozenset(
 SETTINGS_KEY_BASEMAP_GROUPS = 'kasugai_basemap_groups'
 
 # ベクターの .kasc 出力モード。'native'(既定)=gpkg/geojson 等をそのまま
-# 参照、'recommended'=推奨形式(FlatGeobuf/GeoParquet)以外のベクターを
-# FlatGeobuf へ変換して canvas_data/ へ配置、'geojson'=全ベクターを
-# GeoJSON へ変換して canvas_data/ へ配置(WEB連携・他WebGISとの相互運用用)
+# 参照(ローカルファイルは link_files の判定に従い原本参照または
+# canvas_data/ へ複写)、'qgis'=複写せず原本を .kasc からの相対パスで
+# 参照する完全ネイティブモード、'recommended'=推奨形式(FlatGeobuf/
+# GeoParquet)以外のベクターを FlatGeobuf へ変換して canvas_data/ へ配置、
+# 'geojson'=全ベクターを GeoJSON へ変換して canvas_data/ へ配置
+# (WEB連携・他WebGISとの相互運用用)
 # (設定ダイアログの Vector Export Format・/kasugai?fmt=・
 # bridge vector_format=)
 SETTINGS_KEY_VECTOR_FORMAT = 'kasugai_vector_format'
-VECTOR_EXPORT_MODES = ('native', 'recommended', 'geojson')
+VECTOR_EXPORT_MODES = ('native', 'qgis', 'recommended', 'geojson')
 SETTINGS_KEY_VISIBLE_DATA_ONLY = 'kasugai_visible_data_only'
 # カスタムレイヤタブ(custom-layer)の有効化設定。
 # ON のとき、レイヤツリーのグループをグループ名として ``site=<グループ>``
@@ -195,7 +207,11 @@ _PAGE_STRINGS = {
     '__T_ROUTE2_NOTE__':
         "The QGIS plugin's HTTP server serves the installed Canvas "
         '<code>web/</code> and <code>canvas_data/</code> (requires Canvas '
-        'installed + server running).',
+        'installed + server running).<br />'
+        'Or double-click the attached <code>canvas-server.exe</code> in '
+        'this folder: a minimal static server with <b>byte Range support</b> '
+        'that serves this folder and opens this page (the engine is '
+        'loaded from the hosted CDN when not found locally).',
     '__T_LOCALNOTE__':
         'Open this page via <code>http://localhost:8089/export-data/</code> '
         'to enable the links.',
@@ -206,7 +222,12 @@ _PAGE_STRINGS = {
         'while the plugin server is running.<br />'
         'For permanent hosting, <b>upload this whole folder plus the '
         'engine (contents of web/) to the same static host</b> and use the '
-        'launcher HTMLs below (the engine is auto-detected).',
+        'launcher HTMLs below (the engine is auto-detected).<br />'
+        'The host <b>must support HTTP byte Range requests</b> '
+        '(<code>206 Partial Content</code>) for FlatGeobuf / GeoParquet / '
+        'PMTiles / COG data. Most production servers and CDNs (nginx, '
+        'Apache, GitHub Pages, Cloudflare) support it; simple dev servers '
+        'often do not.',
     '__T_LAUNCHER_LIST__':
         'Launcher pages after deployment:',
     '__T_CANVASBASE2__':
@@ -770,6 +791,48 @@ def preferred_output_dir(project_name=None):
     return default_output_dir()
 
 
+def _qgis_project_file_dir():
+    """現在の QGIS プロジェクトファイル(.qgs/.qgz)の親フォルダを返す。
+
+    未保存プロジェクト・PyQGIS 外(単体テスト)では None。
+    """
+    try:
+        from qgis.core import QgsProject
+        name = QgsProject.instance().fileName() or ''
+        if name:
+            return os.path.dirname(os.path.abspath(name))
+    except Exception:  # nosec B110  # 未保存/非QGIS環境は既定出力先へ
+        pass
+    return None
+
+
+def effective_output_dir(out_dir=None, link_files=False, vector_format=None):
+    """実際の .kasc 出力先を解決する(表示用・bridge の既定解決用)。
+
+    優先順位は 明示 out_dir > QSettings ``kasugai_output_path`` >
+    qgis-native/明示 link_files 時のプロジェクトファイルdir > 既定出力先。
+    ``vector_format='qgis'`` は link_files=False 指定でも完全ネイティブ
+    参照モードとして扱い、保存済みプロジェクトの隣へ出力する。
+    native/recommended/geojson では、レガシーな link_files=True を明示
+    しない限り Canvas 連携の既定出力先(``preferred_output_dir()``)を使う。
+    """
+    if out_dir:
+        return os.path.abspath(out_dir)
+    try:
+        saved = str(
+            _qsettings().value(SETTINGS_KEY_OUTPUT, '') or '').strip()
+        if saved and saved != '__default__':
+            return os.path.abspath(saved)
+    except Exception:  # nosec B110  # 設定読込失敗は既定解決へ
+        pass
+    fmt = str(vector_format or get_vector_export_mode() or '').strip().lower()
+    if (bool(link_files) or fmt == 'qgis'):
+        project_dir = _qgis_project_file_dir()
+        if project_dir:
+            return project_dir
+    return preferred_output_dir()
+
+
 _last_export_dir = None
 
 
@@ -829,13 +892,16 @@ def get_kasugai_port():
     return DEFAULT_KASUGAI_PORT
 
 
-# ---- ベクター出力モード(native / recommended / geojson) ----
+# ---- ベクター出力モード(native / qgis / recommended / geojson) ----
 
 def get_vector_export_mode():
     """QSettings の kasugai_vector_format を返す。
 
     'native'(既定): gpkg/geojson/shp/csv/kml/wfs 等のソースを
     そのまま行タイプとして参照する。
+    'qgis': 完全ネイティブ参照。保存済みプロジェクト隣へ .kasc を置き、
+    参照可能なローカルデータを複写せず深さ制限なしの相対パスで指す
+    (別ドライブのみ file: URL)。ローカル Canvas アプリでの再生向け。
     'recommended': 推奨形式(FlatGeobuf/GeoParquet 系)以外のベクターを
     すべて FlatGeobuf へ変換して canvas_data/ へ配置する。
     'geojson': 全ベクター(推奨形式ソース含む)を GeoJSON へ変換して
@@ -1599,34 +1665,50 @@ def _same_data_copy(src_abs, dest_abs):
 # 設定する。変換物の置き場 data_dir はモードによらず 'canvas_data'
 _LINK_FILES = False
 _LINK_ROOT = None  # .kasc の出力先(プロジェクトdir)の絶対パス
+# vector_format='qgis' の完全ネイティブ参照では深さ制限なく相対化する
+# (別ドライブだけ相対表現が不能なため file: URL へフォールバック)
+_LINK_FULL = False
+
+
+def _file_url_ref(path):
+    """ローカルファイルの file: URL を返す(相対化不能時の最終手段)。"""
+    try:
+        from pathlib import Path
+        return Path(os.path.abspath(path)).as_uri()
+    except Exception:
+        return None
 
 
 def _link_ref(path):
     """link_files 時、原本 ``path`` を .kasc からの相対参照で返す。
 
-    プロジェクト dir 配下または1階層上(ワークスペース相当。Canvas
-    サーバの外部プロジェクト許可 depth)までのファイルは複写せず
-    相対パスで参照する。それより外(深い親・別ドライブ)は None →
-    呼び出し側が canvas_data/ へ複写する。スペース等は percent 化。
+    通常の link_files ではプロジェクト dir 配下または1階層上
+    (ワークスペース相当。Canvas サーバの外部プロジェクト許可 depth)までを
+    相対参照し、それより外は None → 呼び出し側が canvas_data/ へ複写する。
+    vector_format='qgis' の完全ネイティブ参照(_LINK_FULL)では、同一
+    ドライブなら深さ制限なく .kasc からの相対パスを返す。別ドライブ等
+    相対化できない場合のみ file: URL を返し、データ複写は行わない。
+    スペース等は percent 化。
     """
     if not _LINK_FILES or _LINK_ROOT is None:
         return None
     try:
         rel = os.path.relpath(os.path.abspath(path), _LINK_ROOT)
-    except ValueError:  # 別ドライブは相対化不能 → 複写へ
-        return None
+    except ValueError:  # 別ドライブは相対化不能
+        return _file_url_ref(path) if _LINK_FULL else None
     parts = rel.split(os.sep)
-    ups = 0
-    for p in parts:
-        if p == '..':
-            ups += 1
-        elif ups:
-            # '..' の後に通常セグメント以外が来る形はあり得ない
-            break
-    if ups > 1:
-        return None
-    if any(p == '..' for p in parts[ups:]):
-        return None
+    if not _LINK_FULL:
+        ups = 0
+        for p in parts:
+            if p == '..':
+                ups += 1
+            elif ups:
+                # '..' の後に通常セグメント以外が来る形はあり得ない
+                break
+        if ups > 1:
+            return None
+        if any(p == '..' for p in parts[ups:]):
+            return None
     return urllib.parse.quote('/'.join(parts), safe='/')
 
 
@@ -5020,6 +5102,92 @@ def _write_engine_launchers(out_dir, kasc_name):
     return written
 
 
+def _canvas_server_plugin_bin():
+    """プラグイン同梱/キャッシュ用の bin/ ディレリを返す。"""
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bin')
+
+
+def find_canvas_server_exe():
+    """添付用 canvas-server.exe の実パスを返す(見つからなければ None)。
+
+    探索順: プラグイン bin/ → インストール済み Canvas の web/download/
+    → インストール先 download/。ダウンロードキャッシュは行わず、
+    取得が必要な場合は ensure_canvas_server_exe() を使う。
+    """
+    cands = [os.path.join(_canvas_server_plugin_bin(), CANVAS_SERVER_EXE_NAME)]
+    try:
+        web = find_kasugai_web_dir()
+    except Exception:  # nosec B110  # 探索失敗時は次候補へ
+        web = None
+    if web:
+        cands.append(os.path.join(web, 'download', CANVAS_SERVER_EXE_NAME))
+    try:
+        install = detect_kasugai_install_dir()
+    except Exception:  # nosec B110  # 探索失敗時は次候補へ
+        install = None
+    if install:
+        cands.append(os.path.join(install, 'download', CANVAS_SERVER_EXE_NAME))
+    for cand in cands:
+        if os.path.isfile(cand):
+            return cand
+    return None
+
+
+def ensure_canvas_server_exe():
+    """canvas-server.exe を確保してパスを返す。取得できなければ None。
+
+    ローカルに無い場合は GitHub raw(kasugai_canvas リポジトリ download/)
+    からプラグイン bin/ へダウンロードしてキャッシュする。bin/ が
+    書き込めない場合は QGIS プロファイル内のプラグインディレクトリ
+    (=bin の親。通常ユーザー書き込み可)ではなく temp へ退避する。
+    """
+    found = find_canvas_server_exe()
+    if found:
+        return found
+    bin_dir = _canvas_server_plugin_bin()
+    try:
+        os.makedirs(bin_dir, exist_ok=True)
+        cache = os.path.join(bin_dir, CANVAS_SERVER_EXE_NAME)
+    except OSError:
+        import tempfile
+        cache = os.path.join(tempfile.gettempdir(), CANVAS_SERVER_EXE_NAME)
+    if os.path.isfile(cache):
+        return cache
+    try:
+        req = urllib.request.Request(
+            CANVAS_SERVER_DOWNLOAD_URL,
+            headers={'User-Agent': 'geo_webview'})
+        with urllib.request.urlopen(req, timeout=60) as res:  # nosec B310  # 固定のhttps URL
+            data = res.read()
+        # 取得失敗時の半端ファイルを残さないよう一時名で書いて差し替える
+        tmp = cache + '.part'
+        with open(tmp, 'wb') as f:
+            f.write(data)
+        os.replace(tmp, cache)
+        return cache
+    except Exception:  # nosec B110  # オフライン等では添付なしで継続
+        return None
+
+
+def copy_canvas_server_exe(out_dir):
+    """export フォルダへ canvas-server.exe をコピーする。
+
+    戻り値はコピー先パス。ソース無し/失敗時は None(呼び出し側で
+    warning 化する)。既に同内容があればスキップせず上書きする
+    (サーバー更新の反映を優先)。
+    """
+    src = ensure_canvas_server_exe()
+    if not src:
+        return None
+    dst = os.path.join(out_dir, CANVAS_SERVER_EXE_NAME)
+    try:
+        if os.path.abspath(src) != os.path.abspath(dst):
+            shutil.copyfile(src, dst)
+        return dst
+    except OSError:
+        return None
+
+
 def _ensure_engine_launchers(out_dir, kasc_name='kasugai_canvas.kasc'):
     """ZIP化前にルートのランチャーHTML群が揃っていることを確認する。"""
     expected = ['{0}.html'.format(e) for e in _LAUNCHER_ENGINES]
@@ -5141,7 +5309,7 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                            emit_atlas=True,
                            changed=None,
                            fields=None, where=None, limit=None,
-                           link_files=True, vector_format=None,
+                           link_files=False, vector_format=None,
                            visible_data_only=None, progress_cb=None,
                            site_control=None):
     """レイヤツリーを KASUGAI Canvas プロジェクトとして出力する。
@@ -5254,17 +5422,21 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
             で変換し canvas_data/ へ ``geojson:`` 行として配置する
             (KASUGAI Canvas 以外の WebGIS・GIS ツールでも canvas_data/
             をそのまま読める相互運用向け。推奨形式ソースも含め全て変換)。
+            'qgis' は完全ネイティブ参照モード: 保存済みプロジェクト隣へ
+            .kasc を置き、参照可能なローカルデータを複写せず深さ制限なしの
+            相対パスで参照する(別ドライブのみ file: URL。ローカル Canvas
+            アプリがパスを解決する。静的配布・ZIP 配布には向かない)。
             変換でフィルタ(subsetString)・fields/where/limit も
             そのまま焼き込まれる。
-        link_files: True(既定)なら `.kasc` を QGIS プロジェクトファイル
-            (.qgs/.qgz)と同じ場所へ出力し、参照可能なデータは**原本の
-            相対パスのまま**複写せずに参照する「複写なし Web化」モード。
-            プロジェクトdir配下または1階層上(ワークスペース)までの
-            ファイルは相対パス参照、それより外(深い親・別ドライブ)と
-            変換が必要なデータのみ ``canvas_data/`` サブフォルダへ出力。
-            プロジェクト未保存の場合は ``get_output_dir()`` へフォール
-            バック。False なら従来通り ``out_dir/canvas_data/`` へ全データ複写
-            (サーバレス配布・ホスティング用)。
+        link_files: True なら従来互換のファイル参照モードとして、
+            保存済み QGIS プロジェクトファイル(.qgs/.qgz)と同じ場所を
+            既定出力先にし、プロジェクトdir配下または1階層上までの
+            ファイルを原本相対参照する(それより外と変換が必要なデータは
+            ``canvas_data/`` へ出力)。False(既定)なら Canvas 連携既定
+            (``<install>/QGIS_projects/<project>``)または指定 out_dir の
+            ``canvas_data/`` へデータを複写・変換する。``vector_format='qgis'``
+            は link_files の値に関わらず完全ネイティブ参照となり、
+            保存済みプロジェクトの隣を既定出力先・深さ制限なしの相対参照にする。
 
     戻り値: {"dir","kasc","data_dir","layers":[{name,file,features}],
              "tiles":[...],"skipped":[...],"errors":[...],"warnings":[...],
@@ -5273,28 +5445,30 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
     """
     from qgis.core import QgsVectorLayer, QgsProject
     project = QgsProject.instance()
-    # link_files: .kasc をプロジェクトファイルと同じ場所へ置き、原本を
-    # 相対参照する。出力先の優先順位は 明示 out_dir > QSettings の
-    # kasugai_output_path > (link時)プロジェクトdir > 既定出力先。
-    if out_dir is None:
-        saved = str(
-            _qsettings().value(SETTINGS_KEY_OUTPUT, '') or '').strip()
-        configured = bool(saved and saved != '__default__')
-        if link_files and project.fileName() and not configured:
-            out_dir = os.path.dirname(os.path.abspath(project.fileName()))
-        else:
-            out_dir = preferred_output_dir()
-    out_dir = os.path.abspath(out_dir)
+    # ベクター出力モードは出力先・起動HTML生成・link動作の判定に使うため、
+    # それらより先に正規化する。None は QSettings kasugai_vector_format
+    # (既定 'native')を解決する
+    if vector_format is None:
+        vector_format = get_vector_export_mode()
+    _fmt = str(vector_format or '').strip().lower()
+    vector_format = _fmt if _fmt in VECTOR_EXPORT_MODES else 'native'
+    qgis_fmt = vector_format == 'qgis'
+    # vector_format='qgis' または明示 link_files=True の場合だけ、
+    # .kasc の既定出力先をプロジェクトファイルと同じ場所へ切り替える。
+    # それ以外(native/recommended/geojson)は Canvas 連携既定の出力先。
+    # 明示 out_dir と QSettings kasugai_output_path は常に優先する
+    out_dir = effective_output_dir(out_dir, link_files, vector_format)
     data_dir = os.path.join(out_dir, 'canvas_data')
     os.makedirs(data_dir, exist_ok=True)
-    global _last_export_dir, _LINK_FILES, _LINK_ROOT
+    global _last_export_dir, _LINK_FILES, _LINK_ROOT, _LINK_FULL
     _last_export_dir = out_dir
-    _LINK_FILES = bool(link_files)
     _LINK_ROOT = out_dir
-    # link モードでは .kasc しかプロジェクト dir に置かないため、
+    _LINK_FILES = bool(link_files)
+    _LINK_FULL = False
+    # link/qgis-native モードはローカルアプリでの原本参照再生が主用途のため、
     # 起動HTML群(サーバレス配布用)は明示指定時のみ生成する
     if emit_launchers is None:
-        emit_launchers = not link_files
+        emit_launchers = not (link_files or qgis_fmt)
     # 旧世代の kasugai_canvas*.zip が残っていると /export-data/ で
     # 陳腐化したZIPが配信されるため除去する(emit_zip 時は後段で再生成)
     try:
@@ -5317,17 +5491,19 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
     # (前回エクスポートでタイル化されたレイヤの名残で minScale が
     # 付かないようにする)
     _vector_xyz_split.clear()
-    # ベクター出力モード: None は QSettings kasugai_vector_format(既定
-    # 'native')を解決。'recommended' は推奨形式スイッチで、推奨形式
-    # (flatgeobuf/geoparquet 系)以外のネイティブ参照を FlatGeobuf 変換
-    # (canvas_data/ 配置)へ回す。'geojson' は WEB連携モードで全ベクターを
-    # GeoJSON 変換へ回す(ネイティブ参照を一切使わない)
-    if vector_format is None:
-        vector_format = get_vector_export_mode()
-    _fmt = str(vector_format or '').strip().lower()
-    vector_format = _fmt if _fmt in VECTOR_EXPORT_MODES else 'native'
+    # ベクター出力モードの派生フラグ。'recommended' は推奨形式スイッチで、
+    # 推奨形式(flatgeobuf/geoparquet 系)以外のネイティブ参照を FlatGeobuf
+    # 変換(canvas_data/ 配置)へ回す。'geojson' は WEB連携モードで
+    # 全ベクターを GeoJSON 変換へ回す(ネイティブ参照を一切使わない)
     recommend_fmt = vector_format == 'recommended'
     geojson_fmt = vector_format == 'geojson'
+    if qgis_fmt:
+        # 完全ネイティブ参照: ローカルデータは複写せず .kasc からの
+        # 相対パスで原本を指す。link_files=False 指定よりも明示モードを
+        # 優先し、ベクターのネイティブ参照も強制する
+        _LINK_FILES = True
+        _LINK_FULL = True
+        native_formats = True
     # 非表示レイヤのデータ変換スキップ: None は QSettings
     # kasugai_visible_data_only(パネルのチェック、初期値 ON)を解決
     if visible_data_only is None:
@@ -6192,6 +6368,17 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                 out_dir, os.path.basename(kasc_path))
         except Exception as e:
             warnings.append('engine launcher html 生成失敗: {0}'.format(e))
+
+    # byte Range 対応ミニサーバー canvas-server.exe を export 物へ添付する。
+    # FlatGeobuf/GeoParquet/PMTiles/COG のローカル確認用。オフライン等で
+    # 取得できない場合はエクスポート自体は成功扱いのまま warning のみ残す
+    try:
+        if not copy_canvas_server_exe(out_dir):
+            warnings.append(
+                'canvas-server.exe を添付できませんでした'
+                '(プラグイン bin/・Canvas インストール・GitHub のいずれからも取得不可)')
+    except Exception as e:
+        warnings.append('canvas-server.exe 添付失敗: {0}'.format(e))
 
     zip_path = None
     if emit_zip:

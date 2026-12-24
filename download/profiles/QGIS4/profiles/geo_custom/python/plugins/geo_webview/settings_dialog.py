@@ -175,40 +175,27 @@ class SettingsDialog(QtWidgets.QDialog):
         self.kasugai_vector_combo = QtWidgets.QComboBox()
         self.kasugai_vector_combo.addItem(
             QtCore.QCoreApplication.translate(
-                'geo_webview', "native (reference as-is)"), 'native')
+                'geo_webview', "qgis-native (relative refs, no copy)"), 'qgis')
         self.kasugai_vector_combo.addItem(
             QtCore.QCoreApplication.translate(
-                'geo_webview', "recommended (FlatGeobuf → canvas_data/)"),
-            'recommended')
+                'geo_webview', "native (copy files as-is)"), 'native')
         self.kasugai_vector_combo.addItem(
             QtCore.QCoreApplication.translate(
-                'geo_webview', "geojson (WEB interop → GeoJSON)"),
-            'geojson')
+                'geo_webview', "recommended (convert to FlatGeobuf)"), 'recommended')
+        self.kasugai_vector_combo.addItem(
+            QtCore.QCoreApplication.translate(
+                'geo_webview', "geojson (convert for WebGIS interop)"), 'geojson')
         self.kasugai_vector_combo.setToolTip(
             QtCore.QCoreApplication.translate(
                 'geo_webview',
-                "Vector export format for .kasc output."))
+                "Vector export format — 'qgis-native' references original files in place without copying; 'native' copies readable files as-is into canvas_data/; 'recommended' converts vectors to FlatGeobuf; 'geojson' converts all vectors to GeoJSON for WebGIS interoperability"))
         self.kasugai_vector_combo.currentIndexChanged.connect(
             self._vector_format_changed)
         vf_layout.addWidget(self.kasugai_vector_combo)
         vf_rules = QtWidgets.QLabel(
             QtCore.QCoreApplication.translate(
                 'geo_webview',
-                "<b>recommended:</b> gpkg / geojson / shp / csv / kml / "
-                "wfs and other sources are converted to FlatGeobuf and "
-                "written into canvas_data/ as flatgeobuf: lines (spatial index + "
-                "bbox=auto range reads in Canvas). Sources already in "
-                "FlatGeobuf/GeoParquet keep native references "
-                "(flatgeobuf: / geoparquet: / duckdb:+format=parquet).<br>"
-                "<b>native (default):</b> readable sources are "
-                "referenced as-is (gpkg: / geojson: / shp: / wfs: / duckdb: "
-                "lines); only non-native sources are converted. Layer "
-                "filters (subset) and fields/where/limit are baked into "
-                "the converted FlatGeobuf either way.<br>"
-                "<b>geojson (WEB interop):</b> ALL vectors (including "
-                "FlatGeobuf/GeoParquet sources) are converted to GeoJSON "
-                "and written into canvas_data/ as geojson: lines, so other "
-                "WebGIS and GIS tools can read canvas_data/ as-is."))
+                "<b>qgis-native:</b> reference original local files by relative paths without copying (local Canvas app required). Raster, 3D Tiles and XYZ trees use the same reference mode; cross-drive sources use file: URLs. Not portable as a static package.<br><b>native:</b> copy readable source files as-is into canvas_data/ and convert only unsupported sources.<br><b>recommended:</b> convert vectors to FlatGeobuf in canvas_data/ for fast portable web distribution.<br><b>geojson:</b> convert all vectors to GeoJSON for interoperability with other WebGIS/GIS tools."))
         vf_rules.setWordWrap(True)
         vf_rules.setStyleSheet("color: #666;")
         vf_layout.addWidget(vf_rules)
@@ -372,7 +359,7 @@ class SettingsDialog(QtWidgets.QDialog):
         # Vector export format
         mode = str(self.settings.value('kasugai_vector_format', '')
                    or '').strip().lower()
-        if mode not in ('native', 'recommended', 'geojson'):
+        if mode not in ('native', 'qgis', 'recommended', 'geojson'):
             mode = 'native'
         idx = self.kasugai_vector_combo.findData(mode)
         self.kasugai_vector_combo.blockSignals(True)
@@ -451,7 +438,7 @@ class SettingsDialog(QtWidgets.QDialog):
         self._sync_parent_mac_ui()
 
     def _vector_format_changed(self, index):
-        """ベクター出力モード(native/recommended/geojson)を保存する。"""
+        """ベクター出力モード(native/qgis/recommended/geojson)を保存する。"""
         self.settings.setValue(
             'kasugai_vector_format',
             self.kasugai_vector_combo.itemData(index) or 'native')

@@ -18,17 +18,25 @@ use_when: ユーザーがデータ形式の変換・レイヤ追加・WebGIS/Can
 エクスポート全体のベクター出力方針を切り替えるモード。
 パネルの **Format:** コンボ、設定ダイアログの
 **Vector Export Format** コンボ(`kasugai_vector_format`)、
-`GET /kasugai?fmt=native|recommended|geojson`、
+`GET /kasugai?fmt=native|qgis|recommended|geojson`、
 bridge `kasugaiExport(vector_format=...)` の4経路で切替。
+既定出力先は qgis-native のみ保存済みプロジェクトファイルの隣。
+native/recommended/geojson は Canvas インストール先の
+`QGIS_projects/<project>`（またはカスタム保存先）が既定になる。
 
+- **qgis-native(内部値 qgis)**: 保存済みプロジェクト隣へ .kasc を置き、
+  参照可能なローカルベクター/GeoTIFF/3D Tiles/XYZ タイルを複写せず
+  `.kasc` からの深さ制限なし相対パスで参照する完全ネイティブモード。
+  別ドライブのみ file: URL。ローカル Canvas アプリでの再生向けで、
+  静的配布・ZIP 配布では原本参照は解決できない
+- **native(既定)**: 読めるソースはそのまま参照
+  (`gpkg:`/`geojson:`/`shp:`/`wfs:`/`duckdb:` 行)し、ローカル原本は
+  canvas_data/ へ複製。非ネイティブ形式のみ FlatGeobuf 変換
 - **recommended**: gpkg/geojson/shp/csv/kml/wfs 等のソースは
   すべて FlatGeobuf へ EPSG:4326 で変換し canvas_data/ へ配置(`flatgeobuf:` 行)。
   既に FlatGeobuf/GeoParquet のソースは参照維持
   (`flatgeobuf:`/`geoparquet:`/`duckdb:+format=parquet` 行)。
   subsetString・fields/where/limit は変換データへ焼き込まれる
-- **native(既定)**: 読めるソースはそのまま参照
-  (`gpkg:`/`geojson:`/`shp:`/`wfs:`/`duckdb:` 行)、
-  非ネイティブ形式のみ FlatGeobuf 変換
 - **geojson(WEB連携)**: 全ベクター(FGB/GeoParquet ソース含む)を
   GeoJSON(EPSG:4326)へ変換し canvas_data/ へ `geojson:` 行で配置。
   canvas_data/ が全て GeoJSON になるため Canvas 以外の WebGIS・

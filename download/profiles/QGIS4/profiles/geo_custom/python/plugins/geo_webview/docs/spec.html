@@ -102,7 +102,7 @@ DEM が上位で通常レイヤを隠さないようにします。ルート <co
 （図3）→ CDN モードに応じた route 変換・起動先解決（図4）→ ブラウザ起動とデータ供給（図5）
 の順に逐次処理する。詳細は <a href="use/1-1-Webタブ.html#起動モードと出力形式">§1</a>。</p>
 <pre><code class="language-mermaid">flowchart LR
-    BTN["▶ WebView / GET /kasugai / bridge"] --&gt; EXP["形式でエクスポート&lt;br/&gt;native / recommended / geojson&lt;br/&gt;＋.qml スタイル・XYZ焼付・custom-layer"]
+    BTN["▶ WebView / GET /kasugai / bridge"] --&gt; EXP["形式でエクスポート&lt;br/&gt;qgis-native / native / recommended / geojson&lt;br/&gt;＋.qml スタイル・XYZ焼付・custom-layer"]
     EXP --&gt; RT{"CDN モード&lt;br/&gt;（起動先の解決）"}
     RT --&gt;|"stable / unstable / カスタムURL"| H["ホスト版 CDN&lt;br/&gt;kasugai-canvas-web/＜ch＞/＜engine＞/"]
     RT --&gt;|"カスタム=フォルダパス"| L[":8089 /＜engine＞/&lt;br/&gt;（指定 web/ を配信）"]

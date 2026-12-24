@@ -24,10 +24,10 @@
 <code>.kasc</code> → QGIS の逆取り込みは Live 連携とまとめた <a href="1-2-Liveタブ.html">Canvas タブ</a>にあります。</p>
 <h3 id="エクスポート">エクスポート・出力設定</h3>
 <ul>
-<li><code>Export</code> — 出力先へ <code>.kasc</code>+<code>canvas_data/</code>+<code>&lt;engine&gt;.html</code>+<code>index.html</code> を書き出す（起動・登録・ZIP 生成はしない）</li>
+<li><code>Export</code> — 出力先へ <code>.kasc</code>+<code>canvas_data/</code>+通常は <code>&lt;engine&gt;.html</code>+<code>index.html</code> を書き出す（起動・登録・ZIP 生成はしない。qgis-native/明示ファイル参照モードではランチャーHTMLを既定生成しない）</li>
 <li><code>ZIP</code> — エクスポート一式を <code>kasugai_canvas_&lt;チャンネル&gt;.zip</code> としてブラウザダウンロード（要 HTTP サーバー稼働）。ZIP には <code>index.html</code> と6エンジンの <code>&lt;engine&gt;.html</code> を必ず含める</li>
-<li>出力先 — フォルダ名ボタン（クリックで選択、<code>↺</code> で既定リセット、<code>📁</code> で開く）</li>
-<li><strong>Format:</strong> — ベクター出力形式 <code>native</code>/<code>recommended</code>/<code>geojson</code></li>
+<li>出力先 — フォルダ名ボタン（クリックで選択、<code>↺</code> で既定リセット、<code>📁</code> で開く）。qgis-native では保存済みプロジェクトファイルの場所、native/recommended/geojson では Canvas インストール先の <code>&lt;install&gt;/QGIS_projects/&lt;project&gt;</code>（またはカスタム保存先）が既定表示になる</li>
+<li><strong>Format:</strong> — ベクター出力形式 <code>native</code>/<code>qgis-native</code>/<code>recommended</code>/<code>geojson</code></li>
 <li><strong>Visible data only</strong> — チェック時は現在の表示範囲の地物のみ出力</li>
 </ul>
 <h3 id="起動webview">起動（CDN・Engine）</h3>
@@ -54,7 +54,7 @@
 <li><strong>Web Distribution (Serverless)</strong> グループ
 （<code>groupBox_webdist</code>）— <code>?</code> ヘルプ、<code>Export</code>（ファイル出力のみ）、
 <code>ZIP</code>（エクスポート一式のダウンロード）、出力先フォルダ選択/リセット/開く、
-<strong>Format:</strong> コンボ（native/recommended/geojson）、<strong>Visible data only</strong>
+<strong>Format:</strong> コンボ（native/qgis-native/recommended/geojson）、<strong>Visible data only</strong>
 チェック、<strong>CDN:</strong> コンボ（stable/unstable/canvas/custom）＋カスタム（URL/FILE）欄＋<code>…</code> 参照、
 <strong>Engine:</strong> コンボ（4エンジン＋vendored 2系統）、<code>▶ WebView</code>（エクスポート→ブラウザ起動）、
 <code>Install KASUGAI Canvas</code>、<code>Canvas Customize</code>（アプリの /admin/ UI設定画面）。</li>
@@ -115,7 +115,7 @@
 <p><strong>図2. パネル設定と永続化</strong> — 各設定は独立した QSettings キーに保存される。「カスタム（URL/FILE）欄」は CDN コンボで <code>custom</code> を選んだ場合の入力欄（<code>kasugai_hosted_value</code>）。</p>
 <pre><code class="language-mermaid">flowchart TB
     subgraph PANEL["geo_webview パネル"]
-        VF["形式: コンボ&lt;br/&gt;native / recommended / geojson"]
+        VF["形式: コンボ&lt;br/&gt;native / qgis-native / recommended / geojson"]
         subgraph CDNBOX["CDN: コンボ"]
             OPT["選択肢&lt;br/&gt;stable / unstable / canvas / custom"]
             VAL["custom 選択時の入力&lt;br/&gt;カスタム（URL/FILE）欄&lt;br/&gt;URL or フォルダパス"]
@@ -137,14 +137,15 @@
 <p><strong>図3. 形式選択 → エクスポート内容</strong> — 「.kasc の中身」を決める経路。<strong>全ルート共通</strong>で、どの CDN モードで起動しても選択した形式がそのまま使われる。ベクターの <strong>.qml スタイル出力</strong>（<code>canvas_data/*.qml</code>＋行の <code>style=</code> 付与＋シンボル画像複製）は形式選択と<strong>独立</strong>で全ルート共通（詳細は後述「.qml スタイル出力」節）。なお形式選択の対象はベクターだけで、ラスタ（<code>geotiff:</code>/<code>image:</code> 行）・ベクター焼き付け XYZ（<code>*_xyz/</code>、§5 XYZ タブ）・<code>fly_geojson:</code>・<code>custom-layer.js</code> 等の出力物も同じく canvas_data/ へ書かれる（一覧は後述「出力フォルダ構成」）。</p>
 <pre><code class="language-mermaid">flowchart TB
     K1["kasugai_vector_format"] --&gt; E0{"export_kasugai_project&lt;br/&gt;vector_format=None → QSettings 参照"}
-    E0 --&gt;|"native"| E1["ネイティブ参照行&lt;br/&gt;gpkg: / geojson: / geoparquet:&lt;br/&gt;/ 3dtiles: / duckdb: 等"]
+    E0 --&gt;|"native"| E1["ネイティブ参照行＋canvas_data/ 複製&lt;br/&gt;gpkg: / geojson: / geoparquet:&lt;br/&gt;/ 3dtiles: / duckdb: 等"]
+    E0 --&gt;|"qgis-native"| E4["原本を複写しない完全参照&lt;br/&gt;.kasc からの相対パス"]
     E0 --&gt;|"recommended"| E2["FlatGeobuf 変換&lt;br/&gt;canvas_data/*.fgb"]
     E0 --&gt;|"geojson"| E3["GeoJSON 変換&lt;br/&gt;canvas_data/*.geojson"]
     E0 -.-&gt;|"全ベクター共通&lt;br/&gt;（形式非依存）"| QML[".qml スタイル出力&lt;br/&gt;saveNamedStyle → canvas_data/*.qml&lt;br/&gt;行へ style= 付与＋シンボル画像複製"]
-    E1 &amp; E2 &amp; E3 --&gt; KASC[".kasc + canvas_data/"]
+    E1 &amp; E2 &amp; E3 &amp; E4 --&gt; KASC[".kasc + canvas_data/"]
     QML --&gt; KASC
     classDef fmt fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20;
-    class K1,E0,E1,E2,E3,QML,KASC fmt;</code></pre>
+    class K1,E0,E1,E2,E3,E4,QML,KASC fmt;</code></pre>
 <p><strong>図4. CDN モード → route 変換 → エンジン供給元</strong> — 「エンジンをどこから読むか」を決める経路。形式選択（緑）は route 変換に関与しないが、<code>.kasc</code> の中身として全ルート共通で起動先エンジンに届く（詳細は図3）。</p>
 <pre><code class="language-mermaid">flowchart TB
     M["kasugai_hosted_channel"] --&gt; RC{"route 変換&lt;br/&gt;（図1 のボタンで発火）"}
@@ -177,6 +178,7 @@
 <h3 id="出力フォルダ構成">出力フォルダ構成</h3>
 <p>通常のエクスポート物は<strong>静的配信専用</strong>で、<code>.kasc</code> に <code>live:</code> 行や <code>live.json</code> は出力されません。ライブ連携は Canvas タブの <code>Open Live View</code> が使う <code>/live/kasc</code> 経路だけに限定されます。</p>
 <pre><code>&lt;out_dir&gt;/                    # 既定: &lt;ドキュメント&gt;/kasugai_canvas_qgis
+                              # qgis-native/link 参照時は保存済み .qgs の隣が既定
 ├─ kasugai_canvas.kasc        # インスペクタ設定(外部プロジェクト登録対象)
 ├─ project.json               # {&quot;title&quot;: ...}
 ├─ index.html + &lt;engine&gt;.html # 起動ランチャ(emit_launchers 時。ZIP には常に同梱)
@@ -199,10 +201,35 @@
    ├─ *.svg / *.png 等        # .qml が参照するシンボル画像(QGIS 内蔵SVG・ローカル画像の複製)
    └─ custom-layer.js         # site= 出力時の custom-layer プラグイン JS(§3)
 </code></pre>
+<p>qgis-native（内部値 <code>qgis</code>）では、参照可能なローカルベクター/GeoTIFF/3D Tiles/ローカル XYZ タイルを canvas_data/ へ複製せず、<code>.kasc</code> からの深さ制限なし相対パス（<code>../…</code> を含む）で参照します。別ドライブなど相対化できない場合のみ <code>file:</code> URL になります。この出力は静的配布パッケージではなく QGIS プロジェクトのビュー定義なので、ローカル Canvas アプリで開く用途向けです（ZIP/静的ホスティングでは原本参照を解決できません）。</p>
 <p>起動 HTML（<code>index.html</code>・<code>&lt;engine&gt;.html</code>）は
 <code>?kasc=&lt;.kasc URL&gt;</code> 付きで対応エンジンへ転送し、エンジン本体を
 <code>./ ../ ../../ /</code> の順に自動探索（<code>CANVAS_BASE</code> で差し替え可。
 エンジン未検出時は <code>HOSTED_BASE</code> のホスト版エンジンへ誘導）。</p>
+<h3 id="配信サーバ要件">配信サーバーの要件（byte Range 対応）と添付 canvas-server.exe</h3>
+<p>エクスポート物を公開 Web サーバー・ローカルのどちらで配信する場合も、配信サーバーには
+<strong>HTTP byte Range リクエスト対応（<code>206 Partial Content</code>）が必須</strong>です。
+FlatGeobuf / GeoParquet / PMTiles / COG(GeoTIFF) は Range リクエストで必要部分だけを読む設計で、
+Range 非対応サーバーでは全件ダウンロードへフォールバックするため大きいデータでは著しく遅くなり、
+ブラウザメモリを圧迫します。nginx・Apache・IIS・GitHub Pages・Cloudflare Pages など一般的な
+本番サーバー/CDNは対応していますが、<code>python -m http.server</code> 等の簡易開発サーバーは
+非対応のことが多いです。対応確認は <code>curl -r 0-99 -D - -o /dev/null &lt;URL&gt;</code> で
+<code>206 Partial Content</code> と <code>Content-Range</code> が返るかで判定できます
+（<code>200 OK</code> で全件返る場合は非対応）。</p>
+<p>エクスポート時には、byte Range 対応のミニ静的サーバー <strong><code>canvas-server.exe</code></strong>
+（約2.9MB・単体動作）が出力フォルダへ自動で添付されます。EXE と同じフォルダを document root として
+<code>index.html</code> を既定表示し、byte Range / HEAD / OPTIONS / CORS / Private Network Access
+に対応します。ダブルクリックで起動すると <strong>WebView2 ウィンドウで index.html が開き</strong>、
+ローカルでサーバレス配信の動作確認ができます（エンジン本体がフォルダに無い場合はホスト版 CDN の
+エンジンへ誘導され、データはこのローカルサーバーから配信されます）。<strong>ウィンドウを閉じると
+プロセスごと終了してポートも解放</strong>されるため、コンソール知識なしにローカルアプリとして使え、
+エクスポート物と一緒に再配布もできます。既定ポートは 8090 で、占有時は自動で連番を
+探します。オプション: <code>--port N</code> / <code>--root &lt;dir&gt;</code> / <code>--headless</code>
+(ウィンドウなしでサーバーのみ動作)。
+この EXE は KASUGAI Canvas 本体（kasugai_canvas.exe）とは別の最小構成で、Canvas の
+インストールなしに配布物へ同梱できます。添付はプラグイン同梱バイナリ・インストール済み
+Canvas・GitHub からの取得キャッシュの順に探索され、いずれも無い場合は警告のみで
+エクスポート自体は成功します。</p>
 <h3 id="kasc-行の生成規則">.kasc 行の生成規則</h3>
 <p>| QGIS 側 | .kasc 行 | 備考 |
 |---|---|---|
@@ -214,7 +241,7 @@
 | フィルタ付き Parquet(ローカル) | <code>duckdb: 名 | canvas_data/x.parquet | on | format=parquet | where=&lt;フィルタ&gt;</code> | duckdb: へ切替えて SQL 評価 |
 | 3D Tiles レイヤ(QgsTiledSceneLayer) | <code>3dtiles: グループ/名 | &lt;tileset.json URL or canvas_data/x/tileset.json&gt; | on</code> | http(s) は URL 参照、ローカルはディレクトリごと canvas_data/ へ複製(1GiB 上限・超過は skipped)。例外としてルート <code>DEM</code> グループ内の quantized-mesh は terrain ソース専用なので <code>3dtiles:</code> 行へ出さず <code>terrain:</code> 行へ集約する |
 | XYZ タイルラスタ | <code>xyz:</code> 行。表示中の<strong>最下段</strong>のみ <code>base:</code> 行（既定ベースマップとして既定群の先頭に置く）。「背景図」「ベースマップ」「basemap」名のグループ内にある XYZ は位置・表示状態に関わらず全て <code>base:</code> 行（ベースマップ候補）として登録し、グループ名はタイトルから外す（配下のサブグループは残し、Canvas のベースマップ選択でグループ化表示される）。非表示の候補は <code>| off</code> 付きで出力。グループ名は XYZ タブの Basemap Groups（QSettings <code>kasugai_basemap_groups</code>・カンマ区切り、§5）で追加可能 | zmin/zmax → minZoom=/maxZoom=。不透明度は opacity=、限定範囲は bbox=西経,南緯,東経,北緯。縮尺表示は minScale=/maxScale= |
-| XYZ ローカルテンプレート | <code>xyz:</code> 行(canvas_data/<dir>/{z}/{x}/{y}.png) | <code>file:///…/{z}/{x}/{y}.png</code> はタイルツリーごと canvas_data/ へ複製(1GiB 上限・超過は skipped) |
+| XYZ ローカルテンプレート | <code>xyz:</code> 行(canvas_data/&lt;dir&gt;/{z}/{x}/{y}.png) | <code>file:///…/{z}/{x}/{y}.png</code> はタイルツリーごと canvas_data/ へ複製(1GiB 上限・超過は skipped) |
 | WMS ラスタ(type=xyz 以外) | <code>wms: グループ/名 | &lt;エンドポイントURL&gt; | on | layers=, styles=, format=</code> | QGIS の WMS 接続 URI から url=/layers=/styles=/format= を抽出。Canvas 側が GetMap を 256px タイルへ分解して要求 |
 | その他ベクター(SHP/PostGIS/WFS/メモリ等)・非地理座標系 | FlatGeobuf(EPSG:4326・空間インデックス付き)へ変換して canvas_data/ へ <code>flatgeobuf:</code> 行 | ドライバ非搭載時は Parquet、変換失敗時は GeoJSON へフォールバック。再投影は warnings に記録 |
 | 属性テーブルのみ(NoGeometry)・ローカルラスタ・ベクタータイル・メッシュ・点群・アノテーション等 | 出力せず <code>skipped</code> に種別/理由付きで記録 | |
@@ -241,18 +268,18 @@ SVGFill/RasterFill 等の <code>name</code>/<code>imageFile</code>/<code>svgFile
 解決。http(s)/data/base64: 参照はそのまま維持。解決不能は warnings 記録)。
 <code>sql:</code> 行は QGIS 側に対応する任意クエリソースが無いため出力しない
 （クエリ系は <code>duckdb:</code> の宣言的オプションで網羅する）。</p>
-<h3 id="ベクター出力形式native-recommended">ベクター出力形式（native / recommended / geojson）</h3>
+<h3 id="ベクター出力形式native-recommended">ベクター出力形式（qgis-native / native / recommended / geojson）</h3>
 <p>ベクターレイヤの出力方針を切り替える「推奨形式スイッチ」
 （QSettings <code>kasugai_vector_format</code>、既定 <code>native</code>）。
 切替は4経路あり、パネル/設定ダイアログは永続設定を読み書きし、
 URL/bridge は当該エクスポートだけの一時上書き（いずれも相互に同期）:</p>
 <ul>
 <li>パネルの <strong>Format:</strong> コンボ
-（<code>native (reference as-is)</code> / <code>recommended (FlatGeobuf → canvas_data/)</code> / <code>geojson (WEB interop → GeoJSON)</code>）— 永続</li>
+（<code>qgis-native (relative refs, no copy)</code> / <code>native (copy files as-is)</code> / <code>recommended (convert to FlatGeobuf)</code> / <code>geojson (convert for WebGIS interop)</code>）— 永続</li>
 <li>設定ダイアログの <strong>Vector Export Format</strong> コンボ — 永続</li>
-<li><code>GET /kasugai?fmt=recommended|native|geojson</code> — そのリクエストのみ上書き
+<li><code>GET /kasugai?fmt=recommended|native|qgis|geojson</code> — そのリクエストのみ上書き
 （応答 JSON に <code>vector_format</code> を含む）</li>
-<li>bridge <code>kasugaiExport(vector_format='recommended'|'native'|'geojson')</code> — 呼出しのみ上書き</li>
+<li>bridge <code>kasugaiExport(vector_format='recommended'|'native'|'qgis'|'geojson')</code> — 呼出しのみ上書き</li>
 </ul>
 <table>
 <thead>
@@ -260,8 +287,12 @@ URL/bridge は当該エクスポートだけの一時上書き（いずれも相
 </thead>
 <tbody>
 <tr>
+<td><code>qgis-native</code>（内部値 <code>qgis</code>）</td>
+<td>完全ネイティブ参照。保存済み <code>.qgs</code> プロジェクトがある場合は出力先既定をプロジェクトファイルと同じ階層に切替え、参照可能なローカルデータを複写せず <code>.kasc</code> からの相対パスで参照します。ローカル Canvas アプリでの再生を前提とし、静的配布や ZIP 配布には向きません。メモリ/DB/WFS 等の変換が必要なソースとシンボル画像等は従来どおり canvas_data/ へ出力されます</td>
+</tr>
+<tr>
 <td><code>native</code>（既定）</td>
-<td>読めるソースはそのまま参照（<code>gpkg:</code>/<code>geojson:</code>/<code>shp:</code>/<code>wfs:</code>/<code>duckdb:</code>/<code>flatgeobuf:</code>/<code>geoparquet:</code> 行）。非ネイティブ形式のみ変換（下表のフォールバック）</td>
+<td>読めるソースはそのまま参照（<code>gpkg:</code>/<code>geojson:</code>/<code>shp:</code>/<code>wfs:</code>/<code>duckdb:</code>/<code>flatgeobuf:</code>/<code>geoparquet:</code> 行）。ローカル原本は canvas_data/ へ複製し、非ネイティブ形式のみ変換（下表のフォールバック）</td>
 </tr>
 <tr>
 <td><code>recommended</code></td>

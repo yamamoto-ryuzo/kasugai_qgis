@@ -2192,7 +2192,7 @@ class GeoWebView:
         出力される場所)を OS のファイルマネージャで開く。"""
         try:
             from . import kasugai_export
-            out_dir = kasugai_export.preferred_output_dir()
+            out_dir = kasugai_export.effective_output_dir()
             os.makedirs(out_dir, exist_ok=True)
             QDesktopServices.openUrl(
                 QUrl.fromLocalFile(os.path.abspath(out_dir)))
@@ -2208,7 +2208,7 @@ class GeoWebView:
             from . import kasugai_export
             setter = getattr(self.panel, 'set_kasugai_outdir', None)
             if setter is not None:
-                setter(kasugai_export.preferred_output_dir())
+                setter(kasugai_export.effective_output_dir())
         except Exception:  # nosec B110  # 設計上の許容
             pass
 
@@ -2222,7 +2222,7 @@ class GeoWebView:
             folder = QFileDialog.getExistingDirectory(
                 self.iface.mainWindow(),
                 self.tr("Select Export Destination Folder"),
-                kasugai_export.preferred_output_dir())
+                kasugai_export.effective_output_dir())
             if not folder:
                 return
             kasugai_export.set_output_dir(folder)
@@ -2625,6 +2625,8 @@ class GeoWebView:
                 return
             kasugai_export.set_vector_export_mode(
                 combo.itemData(index) or 'native')
+            # qgis-native では出力先表示がプロジェクトファイル隣へ切り替わる
+            self.update_kasugai_outdir_display()
         except Exception:  # nosec B110  # 設計上の許容
             pass
 

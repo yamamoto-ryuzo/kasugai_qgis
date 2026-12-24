@@ -3128,8 +3128,9 @@ html,body{margin:0;padding:0;height:100%;background:#111;color:#eee;font-family:
         with self._kasugai_lock:
             # ?fmt=recommended でベクターを推奨形式(FlatGeobuf/GeoParquet)
             # へ、?fmt=geojson で全ベクターを GeoJSON へ変換して
-            # canvas_data/ へ配置する。未指定は設定ダイアログの
-            # Vector Export Format(kasugai_vector_format)に従う
+            # canvas_data/ へ配置、?fmt=qgis で完全ネイティブ参照
+            # (プロジェクト隣接 .kasc + 原本への相対パス)にする。
+            # 未指定は設定ダイアログの Vector Export Format(kasugai_vector_format)に従う
             fmt = str(
                 (params or {}).get('fmt', [''])[0] or '').strip().lower()
             # HTTP ワーカスレッドのため GUI 進捗は出せないが、

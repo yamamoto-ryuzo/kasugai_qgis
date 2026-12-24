@@ -1,5 +1,14 @@
 # 変更履歴(Changelog)
 
+## 5.4.0
+
+- **byte Range 対応ミニサーバー canvas-server.exe をエクスポートへ添付** — `.kasc`+`canvas_data/` 出力時に、byte Range/HEAD/OPTIONS/CORS/Private Network Access 対応の単体静的サーバー(約2.3MB)を出力フォルダへ自動コピー。EXE のあるフォルダを `index.html` 既定で配信し、既定ポート 8090(占有時は連番)でブラウザを自動起動するため、ローカルでのサーバレス配信確認とローカルアプリとしての再配布が可能。探索順はプラグイン同梱 bin/ → インストール済み Canvas → GitHub 取得キャッシュで、取得不可でも警告のみでエクスポートは成功。`--port`/`--root`/`--no-browser` オプション対応
+- **配信サーバーの byte Range 要件をドキュメントとランチャーへ明示** — FlatGeobuf/GeoParquet/PMTiles/COG は Range 読み前提で、非対応サーバーでは全件フォールバックとなる旨を、エクスポートランチャー index.html(route2/route3・9言語)と docs(spec.html 派生 Webタブ/SPEC.md)へ明記。確認コマンド `curl -r 0-99 -D -` の判定方法も併記
+
+## 5.3.0
+
+- **qgis-native 完全参照エクスポートを追加し Format 表示を機能順へ整理** — ベクター出力形式に内部値 `qgis` の qgis-native を追加。保存済み `.qgs` プロジェクトと同じ階層へ `.kasc` を出力し、参照可能なローカルベクター/GeoTIFF/3D Tiles/ローカル XYZ タイルを `canvas_data/` へ複写せず、深さ制限なしのプロジェクト相対パスで参照する（別ドライブ/UNC は `file:` URL フォールバック）。`.qml` サイドカーも原本参照できる場合は複写しない。ローカル Canvas アプリ側は外部プロジェクトの `dir` メタと `/api/local-file` 解決で `.kasc` 外の原本を読む。native/recommended/geojson の既定出力先は Canvas 連携の `QGIS_projects/<project>`（またはカスタム保存先）へ統一し、プロジェクト隣への既定出力は qgis-native と明示 `link_files=True` の後方互換経路に限定。Format コンボは機能順に `qgis-native (relative refs, no copy)` / `native (copy files as-is)` / `recommended (convert to FlatGeobuf)` / `geojson (convert for WebGIS interop)` へ整理し、9言語カタログ・SPEC/docs/skills を同期。単体テスト252件と実 QGIS→Cesium Canvas での相対パス原本参照を検証
+
 ## 5.2.11
 
 - **KASC Import の日本語ローカル相対パスを修正** — `.kasc` が UTF-8 percent-encode した相対パスをローカルファイル解決時に decode し、Canvas から取り込んだ日本語名の GeoPackage 等が見つからずスキップされる問題を修正。HTTP(S) 配信では URL エンコードを維持

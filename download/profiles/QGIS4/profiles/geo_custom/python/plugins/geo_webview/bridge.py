@@ -251,6 +251,10 @@ class GeoWebViewBridge:
                 "があれば外部プロジェクト登録してブラウザで開く。"
                 "engine=cesium|openlayers|maplibre|leaflet|gsimaps|navara "
                 "で起動エンジンを指定できる(既定 cesium)。"
+                "vector_format='qgis' で完全ネイティブ参照: 保存済み"
+                "プロジェクト隣へ .kasc を置き、参照可能なローカルデータを"
+                "深さ制限なしの相対パスで参照する(複写しない。ローカル"
+                "Canvas アプリ向け。'native'/'recommended'/'geojson' も可)。"
                 "open_app=Falseで出力のみ。hidden_as_off=Trueで非表示レイヤ"
                 "もoff行として出力。非表示レイヤは既定で変換・複写を行わず"
                 "参照行のみ出力(visible_data_only=Falseで全データ生成の"
@@ -1160,7 +1164,7 @@ class GeoWebViewBridge:
                       emit_zip=False, engine=None, install=False, route=None,
                       use_existing=False, emit_atlas=True,
                       fields=None, where=None, limit=None,
-                      link_files=True, vector_format=None,
+                      link_files=False, vector_format=None,
                       visible_data_only=None, progress_cb=None,
                       site_control=None):
         """表示中レイヤをKASUGAI Canvasプロジェクトとして出力・連携する。
@@ -1212,8 +1216,11 @@ class GeoWebViewBridge:
         条件適用済みのデータを変換出力するため(FlatGeobuf 第1候補・
         失敗時 GeoJSON)、出力ファイルの properties が選択列のみ・
         where で絞った地物数になる(プロバイダフィルタ subsetString とは AND 適用)。
-        出力先は output_dir または設定 kasugai_output_path
-        (既定: <ドキュメント>/kasugai_canvas_qgis)。
+        出力先は output_dir または設定 kasugai_output_path が優先。
+        未指定時は qgis-native(または明示 link_files=True)なら保存済み
+        プロジェクトファイルの隣、native/recommended/geojson では Canvas
+        インストール先の QGIS_projects/<project>(未検出なら
+        <ドキュメント>/kasugai_canvas_qgis)を使う。
         use_existing=True で再エクスポートせず出力先の既存 .kasc のみを
         使う(パネル「▶ Canvas」ボタン経路)。未出力なら
         {"ok": false, "code": "not_exported"} を返す。
@@ -1231,7 +1238,9 @@ class GeoWebViewBridge:
         duckdb:+format=parquet)以外のベクターをすべて FlatGeobuf へ
         変換して canvas_data/ へ配置する。'geojson' は WEB連携モードで
         全ベクターを GeoJSON へ変換して canvas_data/ へ geojson: 行として
-        配置する(他 WebGIS との相互運用向け)。'native' または未指定(None)は
+        配置する(他 WebGIS との相互運用向け)。'qgis' は完全ネイティブ参照で
+        保存済みプロジェクト隣へ .kasc を置き、ローカル原本を深さ制限なしの
+        相対パスで参照する。'native' または未指定(None)は
         設定 kasugai_vector_format(既定 'native'=参照優先)に従う。
         site_control=True でレイヤツリーのグループ名を site= として
         レイヤ行へ付与し、custom-layer プラグインによるグループごとの
@@ -1248,8 +1257,11 @@ class GeoWebViewBridge:
             srv = self._server()
             port = (srv.get_server_port()
                     if srv and srv.is_server_running() else None)
-            # KASUGAI インストール先が登録済みなら projects/<id>/ へ直出力する
-            target_dir = output_dir or kasugai_export.preferred_output_dir()
+            # 出力先は export 本体と同じ規則で解決する。qgis-native /
+            # 明示 link_files では保存済みプロジェクト隣が既定になり、
+            # それ以外は Canvas 連携既定フォルダになる
+            target_dir = output_dir or kasugai_export.effective_output_dir(
+                link_files=bool(link_files), vector_format=vector_format)
             if use_existing:
                 # 再エクスポートせず既存の出力物のみ使う。未出力なら
                 # code=not_exported で返し、呼び出し側が「先に

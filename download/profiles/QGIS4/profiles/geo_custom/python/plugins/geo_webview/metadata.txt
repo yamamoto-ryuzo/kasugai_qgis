@@ -3,7 +3,7 @@ name = geo_webview
 qgisMinimumVersion = 4.0
 qgisMaximumVersion = 4.99
 description = Makes KASUGAI Canvas the persistent live viewer of the open QGIS project — on-demand /live/kasc (no export) served to an external "Open Canvas Live View" browser (Canvas is the fast main viewer for heavy content such as 3D Tiles; QGIS=editing, Canvas=viewing) — plus serverless web distribution via .kasc+canvas_data/ export playable on the Canvas multi-engines (Cesium/MapLibre/OpenLayers/Leaflet/GSI Maps/Navara); permalinks and an embedded HTTP server
-version = 5.2.11
+version = 5.4.0
 author = yamamoto-ryuzo
 email = ryu@yamakun.net
 about = geo_webview は KASUGAI Canvas を QGIS プロジェクトの常駐 live ビューアにするプラグインです（v4.30.0〜の主軸機能）。`GET /live/kasc` が現在プロジェクトの .kasc をオンデマンド生成（エクスポート不要）し、「Open Canvas Live View」アクション（または bridge `liveView`）から既定ブラウザへライブセッションを提供します（フル WebGL/Cesium。QGIS 4.x は仕様上、埋め込み WebView で WebGL が使えないため外部ブラウザに一本化）。編集差分・選択・カメラは双方向同期され、Canvas は QGIS の Web 配布プレーヤーに留まらず 3D Tiles 等の重いコンテンツを高速表示するメインビューアとして使えます（QGIS=編集・生成 / Canvas=表示の2画面運用。埋め込み WebGL は QGIS 4.x 仕様上不可のため3Dは外部ブラウザ経路）。従来機能として、プロジェクトを `.kasc`+`canvas_data/` パッケージに出力して Canvas マルチエンジンで静的再生するサーバレス Web 配信も担い、パネルの `Export`/`▶ Open`・`/kasugai`・bridge `kasugaiExport` から呼べます。内蔵 HTTP サーバーは `/export-data/` 配信・`/present`/`/screenshot` 画面共有・パーマリンク受領も提供します。詳細は `docs/`(日本語ドキュメントサイト) を参照してください。
@@ -18,7 +18,9 @@ icon = icon.png
 experimental = false
 deprecated = false
 hasProcessingProvider = false
-changelog = KASC Import の Canvas専用オプション保持へ MapLibre/Navara 固有サブオプションを追加 — 5.2.10
+changelog = qgis-native 完全参照エクスポート追加と Format 名称整理 — 5.3.0
+	- 5.3.0: qgis-native 完全参照エクスポートを追加(保存済み .qgs 隣へ .kasc を出力し、参照可能なローカルデータを複写せず深さ制限なし相対パスで参照。別ドライブ/UNC は file: URL。Format コンボを qgis-native/native/recommended/geojson の機能順・機能説明名へ整理し9言語カタログとdocsを同期。native/recommended/geojson の既定出力先は Canvas 連携 QGIS_projects/<project> へ統一)
+	- 5.2.11: KASC Import の日本語ローカル相対パス修正(UTF-8 percent-encode された相対パスをローカルファイル解決時にdecode)
 	- 5.2.10: KASC Import の Canvas専用オプション保持へ MapLibre/Navara 固有サブオプションを追加(ラスタ色調整 brightness/brightness-min/bmin/brightness-max/bmax/contrast/hue-rotate/hue/saturation/fade-duration/resampling、ベクター mlfilter/mlround、fill-extrusion の roofcolor/roofheight/aoground/aogroundradius/aowall/aowallradius、Navara の fill_opacity/stroke_opacity/marker_color を kasugai_opts へ保持)
 	- 5.2.9: KASC Import の Canvas専用オプション保持へ Leaflet プラグイン系サブオプションを追加(markercluster の clusterradius/clusterdisableat/clustercoverage/clusterzoomonclick/clusterspiderfy/clustersingle/clusterchunked、heatLayer の heatradius/heatblur/heatminopacity/heatmaxzoom/heatmax/heatgradient、marker の zindexoffset/riseonhover/markeropacity、imageOverlay の alt/erroroverlayurl、rendertolerance を kasugai_opts へ保持)
 	- 5.2.8: kasc/meta 保持の純メタ行(plugin:/info:/legend:/default_style:/live:/background:/searchtab: 等)を meta_lines として保存し再送出(再導出済み・出力済み行は除外)
