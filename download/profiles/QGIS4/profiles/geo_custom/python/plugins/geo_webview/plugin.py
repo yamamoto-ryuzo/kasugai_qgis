@@ -475,12 +475,22 @@ class GeoWebView:
         except Exception:  # nosec B110  # 設定読込失敗時は既定ON
             pass
         try:
+            from qgis.core import QgsProject as _QgsProject
+            # 自動追加による dirty 化を検出するため追加前の状態を記録する。
+            # DEM プリセットの自動追加はシステム側の自動処理でありユーザーの
+            # 編集意図ではないため、追加前が clean なプロジェクトでは追加後に
+            # dirty フラグをクリアする。これが無いと空プロジェクト起動直後から
+            # dirty になり、プロジェクトを開き直すたび・終了のたびに
+            # 「保存しますか?」が毎回出る。
+            _was_dirty = _QgsProject.instance().isDirty()
             from .kasc_import import ensure_dem_preset_layers
             rep = ensure_dem_preset_layers()
             if rep.get('added'):
                 self._qgis_log(
                     'DEM preset layers added automatically: {0}'.format(
                         rep.get('added')))
+                if not _was_dirty:
+                    _QgsProject.instance().setDirty(False)
             for warning in rep.get('warnings') or []:
                 self._qgis_log(
                     'DEM preset registration warning: {0}'.format(warning),

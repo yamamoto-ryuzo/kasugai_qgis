@@ -32,11 +32,18 @@ def set_all_layers_readonly():
     for layer in layers:
         if isinstance(layer, QgsVectorLayer):
             try:
-                layer.setReadOnly(True)
+                # 変更が必要な場合のみ書き込む（無条件適用はプロジェクトを dirty にし、
+                # 開くたびに「保存しますか?」が出る原因になっていた）
+                if not layer.readOnly():
+                    layer.setReadOnly(True)
                 edit_form_config = layer.editFormConfig()
+                form_changed = False
                 for field_index in range(layer.fields().count()):
-                    edit_form_config.setReadOnly(field_index, True)
-                layer.setEditFormConfig(edit_form_config)
+                    if not edit_form_config.readOnly(field_index):
+                        edit_form_config.setReadOnly(field_index, True)
+                        form_changed = True
+                if form_changed:
+                    layer.setEditFormConfig(edit_form_config)
                 success_count += 1
             except Exception as e:
                 error_count += 1
@@ -48,6 +55,12 @@ def set_all_layers_readonly():
                 f"{layer.name()} はベクターレイヤーではないためスキップします",
                 "Portal", Qgis.Info
             )
+    # Viewer 強制の read-only 適用はシステム側の自動設定でありユーザーの編集意図では
+    # ないため、適用によって立った dirty フラグをクリアする。これが無いとプロジェクトを
+    # 開くたびに未保存扱いとなり、終了時・開き直し時に「保存しますか?」が毎回出る。
+    # projectRead のタイミングはプロジェクトを開いた直後なので、ここでクリアしても
+    # ユーザーの編集内容を失うことはない。
+    project.setDirty(False)
     message = f"{success_count}個のレイヤーを読み取り専用に設定しました。"
     if error_count > 0:
         message += f" {error_count}個のレイヤーでエラーが発生しました。"
