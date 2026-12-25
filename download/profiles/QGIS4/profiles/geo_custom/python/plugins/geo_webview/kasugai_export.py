@@ -521,7 +521,6 @@ _ENGINE_LAUNCHER_HTML = '''<!DOCTYPE html>
           var a = document.createElement("a");
           a.className = "engine-card" + (en === ENGINE ? " featured" : "");
           a.href = HOSTED_BASE + en + "/?kasc=" + encodeURIComponent(kascUrl);
-          a.target = "_blank";
           var type = document.createElement("span");
           type.className = "engine-type";
           type.textContent = meta.type;
@@ -853,7 +852,8 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
     local.textContent = "__T_OPEN_LOCAL__";
     var cdn = document.createElement("a");
     cdn.className = "open-cdn";
-    cdn.target = "_blank"; cdn.rel = "noopener";
+    // target="_blank" は付けない: canvas-server の WebView2 では新規ウィンドウが
+    // 開けないため、同一タブ遷移で CDN エンジンを表示する(◀ボタンで戻れる)
     cdn.textContent = "__T_OPEN_CDN__";
     if (isHttp && HOSTED_BASE) {
       cdn.href = HOSTED_BASE + m.id + "/?kasc=" + encodeURIComponent(kascUrl);
