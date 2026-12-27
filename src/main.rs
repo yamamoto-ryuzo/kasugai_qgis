@@ -11,6 +11,7 @@ use std::os::windows::fs::MetadataExt;
 
 use std::sync::{Arc, Mutex};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use winreg::enums::*;
 
 /// 子プロセスのコンソールウィンドウを非表示にする Windows フラグ
@@ -27,6 +28,7 @@ use axum::{extract::{Path, Query, State}, http::{header, StatusCode}, response::
 use tower_http::cors::CorsLayer;
 
 mod profile_plugin_repo;
+mod mcp_server;
 
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -2302,6 +2304,8 @@ struct AppState {
     progress: Arc<Mutex<Vec<String>>>,
     /// 更新チェックを行うか（--no-update-check や設定で無効化される）
     update_check_enabled: bool,
+    /// このサーバーが待ち受ける loopback ポート
+    port: u16,
 }
 
 const UI_HTML: &str = include_str!("../public/index.html");
@@ -2396,6 +2400,7 @@ async fn run_api_server(port: u16, settings_dir: &str, project_root_dir: &str, u
         project_root_dir: project_root_dir.to_string(),
         progress: Arc::new(Mutex::new(Vec::new())),
         update_check_enabled,
+        port,
     };
     let app = Router::new()
         .route("/", get(ui_handler))
@@ -2426,6 +2431,7 @@ async fn run_api_server(port: u16, settings_dir: &str, project_root_dir: &str, u
         .route("/api/v1/server/stop", post(stop_server))
         .route("/api/v1/server/info", get(server_info))
         .route("/version", get(version_handler))
+        .route("/mcp", post(mcp_server::handle))
         .layer(CorsLayer::permissive())
         .with_state(state);
 
@@ -2472,8 +2478,12 @@ async fn favicon_handler() -> impl IntoResponse {
     ([(header::CONTENT_TYPE, "image/x-icon")], FAVICON_ICO)
 }
 
-async fn health() -> &'static str {
-    "ok"
+async fn health() -> Json<Value> {
+    Json(serde_json::json!({
+        "status": "ok",
+        "name": "kasugai_qgis",
+        "version": env!("CARGO_PKG_VERSION")
+    }))
 }
 
 async fn i18n_js_handler() -> impl IntoResponse {
@@ -2515,6 +2525,11 @@ async fn stop_server() -> &'static str {
 
 async fn server_info(State(state): State<AppState>) -> Json<serde_json::Value> {
     Json(serde_json::json!({
+        "name": "kasugai_qgis",
+        "version": env!("CARGO_PKG_VERSION"),
+        "port": state.port,
+        "apiBase": format!("http://127.0.0.1:{}", state.port),
+        "mcp": format!("http://127.0.0.1:{}/mcp", state.port),
         "settings_dir": state.settings_dir,
         "project_root_dir": state.project_root_dir,
     }))
@@ -2613,6 +2628,10 @@ struct LaunchRequest {
     project_paths: Vec<String>,
     executable: String,
     role: String,
+    /// true の場合は QGIS 起動後もランチャー API を維持する。
+    /// 外部 AI からの継続制御用。省略時は従来通り自動停止する。
+    #[serde(default)]
+    keep_server: Option<bool>,
 }
 
 async fn launch_handler(State(state): State<AppState>, Json(req): Json<LaunchRequest>) -> Result<Json<serde_json::Value>, StatusCode> {
@@ -2661,13 +2680,18 @@ async fn launch_handler(State(state): State<AppState>, Json(req): Json<LaunchReq
             eprintln!("起動選択の保存に失敗: {}", e);
         }
     }).await;
-    // QGIS 起動後はサーバーを自動停止する（レスポンス送信後に終了）
-    tokio::spawn(async {
-        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
-        println!("QGIS を起動したため、サーバーを停止します。");
-        std::process::exit(0);
-    });
-    Ok(Json(serde_json::json!({ "ok": true, "server_stopping": true })))
+    let keep_server = req.keep_server.unwrap_or(false);
+    if !keep_server {
+        // QGIS 起動後はサーバーを自動停止する（レスポンス送信後に終了）
+        tokio::spawn(async {
+            tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+            println!("QGIS を起動したため、サーバーを停止します。");
+            std::process::exit(0);
+        });
+    } else {
+        println!("keep_server=true のため、QGIS 起動後もサーバーを維持します。");
+    }
+    Ok(Json(serde_json::json!({ "ok": true, "server_stopping": !keep_server })))
 }
 
 // ---------- 起動中プロセス ----------

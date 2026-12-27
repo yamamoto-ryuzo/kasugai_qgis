@@ -18,6 +18,13 @@ QGIS / QField 起動用ランチャー（Rust + AXUM）。v2.0.0 からは Web U
 - NSIS ベースの自動更新
 - QGIS プラグインリポジトリから配布 `profiles/` 内プラグインを自動更新（Web UI で手動確認・結果表示も可能）
 - 外部連携可能な AXUM HTTP API（URI 位置引数つき起動でヘッドレス動作）
+- 外部 AI 制御用 MCP サーバー（`POST /mcp`。設定・プロファイル/プロジェクト取得、QGIS 起動、汎用 REST ブリッジをツール化）
+
+## 外部 AI 制御
+
+`GET /health` に加えて `POST /mcp` で JSON-RPC 2.0 / MCP の `initialize`・`tools/list`・`tools/call` を提供します。既定は `http://127.0.0.1:8500/mcp` です。主なツールは `qgis_server_info`、`qgis_get_settings`、`qgis_save_settings`、`qgis_list_qgis_versions`、`qgis_list_profiles`、`qgis_list_projects`、`qgis_launch_qgis`、将来の REST 追加に追従する `qgis_rest_request` です。ツール名は `qgis_<操作>` 規約で、旧名（接頭辞なし）での呼び出しも受理します。
+
+`POST /launch` のリクエストでは `keep_server: true` を指定すると、QGIS 起動後もランチャー API を維持できます。MCP の `qgis_launch_qgis` では省略時に `keep_server=true` を補うため、外部 AI は起動後のプロセス確認や後続操作を継続できます。省略時の REST 直接呼び出しは従来通り起動後に自動停止します。
 
 詳細は [ドキュメント](https://yamamoto-ryuzo.github.io/kasugai_qgis/docs/) を参照してください。
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- 外部 AI 制御用 MCP サーバー (`POST /mcp`) を追加。`initialize` / `tools/list` / `tools/call`、ランチャー操作ツール、将来の REST 追加に追従する loopback 限定 `rest_request` を提供
+- MCP `tools/list` の公開名を `qgis_<操作>` 規約へ統一し、既存の接頭辞なし呼び出しも継続対応
+- `POST /launch` に `keep_server` を追加。`true` の場合は QGIS 起動後もランチャー API を維持し、MCP `qgis_launch_qgis` では省略時 `true` を補う
+- MCP 実サーバー疎通テスト `scripts/test_mcp.py` を追加
+
 ## [2.9.16] - 2026-12-25
 
 - 同梱プラグイン geo_webview を **6.0.0** へ更新(フルアップデート) — メジャーバージョンアップ。ローカル完結サーバー付き配布と完全 Web 化の到達版。エクスポート物は同梱 canvas-server.exe(7.4.6)のダブルクリックだけで byte Range 対応ローカルサーバー+WebView2 地図アプリとして動き、「ホスト版CDNで開く」は WebView2 内で直接遷移(LNA 制限なし)

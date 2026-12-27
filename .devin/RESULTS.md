@@ -1,27 +1,19 @@
 # RESULTS — 修正課題の引き継ぎ
 
-最終更新: 2026-12-13T12:37:51+09:00 / 更新者: kasugai_qgis 2.9.8 リリースセッション
+最終更新: 2026-12-25T22:33:14+09:00 / 更新者: kasugai_qgis 外部AI制御可否の確認セッション
 
 ## 未完了の課題
 - なし
 
 ## 完了した課題
-- [x] geo_webview 4.42.1 を同梱した kasugai_qgis 2.9.8 full update をリリースする
-  - `python run.py --sync-plugins`: geo_webview 4.42.0 → 4.42.1、他8プラグイン差分なし
-  - 同梱ファイル確認: `download/profiles/QGIS4/profiles/geo_custom/python/plugins/geo_webview/metadata.txt` が `version = 4.42.1`
-  - `python run.py --bump 2.9.8 --full-update`: cargo release build、installer/update ZIP 作成、update.json hash 再計算、バージョン整合性 OK
-  - commit `1061c92 release: 2.9.8`
-  - `python run.py --tag`: tag `v2.9.8` push、GitHub Pages `update.json` version=2.9.8 / `full=true` 確認 OK
-  - 生成物: `public/kasugai_qgis-setup.exe` sha256=`3780E4700C2062F8A993F53DC9FE45A7BBE9BA4C7F93E5980D28AECFA45584FE`、`public/kasugai_qgis-update.exe` sha256=`7C7942FC8303166A557516C8C9D376DE239EB42766826381C0A4FCF1D853F422`、`public/kasugai_qgis.zip` sha256=`6AC49CCF1FDC4D95053752F302419FFE6EF2135109CBCB7EC2F795AC808F5E2C`
-- [x] geo_webview 4.42.0 を同梱した kasugai_qgis 2.9.7 full update をリリースする
-  - `python run.py --sync-plugins`: geo_webview 4.40.1 → 4.42.0、他8プラグイン差分なし
-  - 同梱ファイル確認: `download/profiles/QGIS4/profiles/geo_custom/python/plugins/geo_webview/metadata.txt` が `version = 4.42.0`、`_find_registered_dem_terrain_by_url` / `_tree_node_parent_exclusive` を含む
-  - `python run.py --bump 2.9.7 --full-update`: cargo release build、installer/update ZIP 作成、update.json hash 再計算、バージョン整合性 OK
-  - commit `2f2e7fb release: 2.9.7 — 同梱 geo_webview 4.42.0 更新 (full update)`
-  - `python run.py --tag`: tag `v2.9.7` push、GitHub Pages `update.json` version=2.9.7 確認 OK。`full=true`
-  - 生成物: `public/kasugai_qgis-setup.exe` sha256=`768135BC74686F886AACB7257AE6BD9DA05A6A1A4589E5E5EF80E7C592589362`、`public/kasugai_qgis-update.exe` sha256=`728DA5E61287C3254AAAE042F8C28351D83CB329FDC6011E349B3BCC177C8EB7`
 
-## 外部待ち/補足
-
-- plugins.qgis.org 側の geo_webview 4.42.0 は security validation を通り downloadable を確認済みだが、`Approved` はスタッフレビュー待ち。kasugai_qgis 同梱は Harness 正本ソースの配布であり、この外部承認を待たない
-- `.devin/` は実行管理用の未追跡ディレクトリで、コミット対象外
+## 完了確認メモ
+- ユーザー指示: 「kasugai_qgis について、外部のAIから制御可能な状態か」を確認する。
+  - 状況: 確認完了。実装タスクではなく調査・回答タスクのため継続課題なし。
+  - 確認根拠: `README.md`、`src/main.rs` の HTTP API ルート/localhost bind/ヘッドレス起動分岐/`POST /launch` 自動停止処理、`qgis_live_harness/qgis-plugin/geo_launcher/docs/index.html`、インストール済み exe のバージョン、port 8500 の netstat/tasklist 実測。
+  - 実測: `C:\kasugai\kasugai_qgis\qgis_launcher.exe` は存在し `qgis_launcher 2.9.16`。現在は port 8500 に listener 無し、`qgis_launcher.exe` プロセス無し。
+- ユーザー指示: verify-completion スキルによる完了確認を実行する。
+  - 状況: 本ファイルを読み、既存未完了課題の有無・実ファイル・実測結果・todo 状態を確認済み。
+  - 引き継ぎ中の未完了課題: なし。
+  - todo: このセッションで todo_write による pending/in_progress タスクは作成していない。
+- 旧完了履歴は verify-completion スキルの台帳ルール（完了確定課題は RESULTS に残さない）に従い削除した。必要な過去履歴は git 管理外の .devin/events.jsonl ではなく会話・Git 履歴側を参照。
