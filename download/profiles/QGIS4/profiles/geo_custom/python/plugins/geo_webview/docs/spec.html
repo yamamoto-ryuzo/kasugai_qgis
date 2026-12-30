@@ -47,9 +47,11 @@ Canvas アプリで再生する。出力物＋エンジンを静的ホストへ�
 <code>panel=collapsed</code> で Canvas 本体のパネルを畳みますが、ナビゲーションツールバーは
 完全折りたたみせず <code>compass-only</code>（方位コンパス＋最小化ボタン）に留め、
 メインモニタ利用中も現在方位を確認できます。</p>
-<p>プラグイン起動時・プロジェクト読込後・新規プロジェクト作成後に、レイヤツリーへ
+<p>kasugai_qgis ランチャー経由で起動した QGIS（<code>KASUGAI_QGIS_LAUNCH=1</code>、
+旧ランチャーでは <code>PORTAL_USERROLE</code> を後方互換マーカーとして検出）に限り、
+プラグイン起動時・プロジェクト読込後・新規プロジェクト作成後に、レイヤツリーへ
 <code>DEM</code> グループのレイヤが1枚も無い場合は、公開 DEM プリセット群を非表示レイヤとして
-自動補完します。追加内容は QGIS 3D View の terrain elevation に使える Re:Earth Terrain
+自動補完します。QGIS を直接起動した場合は自動補完しません。追加内容は QGIS 3D View の terrain elevation に使える Re:Earth Terrain
 （楕円体高/標高、quantizedmesh）と、参考用の地理院 DEM5A/DEM5B/DEM5C/DEM10B/DEM1A XYZ 群です。
 自動補完は冪等で、QSettings <code>GeoWebView/geo_webview kasugai_auto_dem=false</code> で無効化できます。
 bridge <code>demPresets</code> は状態確認、<code>demPresets(force=True)</code> は明示補完です。

@@ -48,6 +48,27 @@ _META_TYPES = frozenset([
 _BOOL_RE = re.compile(r"^(on|off|true|false)$", re.IGNORECASE)
 _KV_RE = re.compile(r"^([A-Za-z_][\w.-]*)\s*=\s*(.*)$")
 
+
+def is_kasugai_qgis_launch(environ=None):
+    """kasugai_qgis ランチャー経由の QGIS プロセスかを返す。
+
+    現在のランチャーは明示マーカー ``KASUGAI_QGIS_LAUNCH=1`` を
+    子プロセスへ設定する。従来のランチャーはロール制御用の
+    ``PORTAL_USERROLE`` だけを設定していたため、後方互換の検出に使う。
+    どちらも通常の QGIS 直接起動では設定されない。
+    """
+    env = os.environ if environ is None else environ
+
+    def _truthy(value):
+        value = str(value or "").strip().lower()
+        return value not in ("", "0", "false", "no", "off")
+
+    marker = env.get("KASUGAI_QGIS_LAUNCH")
+    if marker is not None:
+        return _truthy(marker)
+    return bool(str(env.get("PORTAL_USERROLE", "") or "").strip())
+
+
 # http(s)/プロトコル参照とみなす接頭辞(相対解決しない)
 _ABS_RE = re.compile(
     r"^(https?://|file://|/vsicurl/|data:|cloud:|localfs:|pmtiles://|"

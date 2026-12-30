@@ -103,7 +103,7 @@ URI の内容は参照されません。現在の利用者は <code>run.py</code
     H3 --> I
     G --> K
 
-    I --> K["プロセス起動パラメータ<br/>・spawn コマンド = qgis_path<br/>  （.bat/.cmd は cmd.exe /C 経由。<br/>   CreateProcessW が直接起動できないため）<br/>・cwd = ランチャー exe 所在フォルダ<br/>・CREATE_NO_WINDOW（コンソール非表示）<br/>・env PORTAL_USERROLE=ROLE<br/>・引数 --profile PROFILE<br/>  + --customizationfile /<br/>    --globalsettingsfile / --code（あれば）<br/>  + プロジェクトパス（位置引数・あれば）"]
+    I --> K["プロセス起動パラメータ<br/>・spawn コマンド = qgis_path<br/>  （.bat/.cmd は cmd.exe /C 経由。<br/>   CreateProcessW が直接起動できないため）<br/>・cwd = ランチャー exe 所在フォルダ<br/>・CREATE_NO_WINDOW（コンソール非表示）<br/>・env KASUGAI_QGIS_LAUNCH=1<br/>・env PORTAL_USERROLE=ROLE<br/>・引数 --profile PROFILE<br/>  + --customizationfile /<br/>    --globalsettingsfile / --code（あれば）<br/>  + プロジェクトパス（位置引数・あれば）"]
     K --> L["cmd.spawn()<br/>失敗はエラー出力のみ（続行）"]
 
     L --> M["launch_handler 後処理<br/>（起動成功時のみ順次実行。<br/>失敗時は {ok:false} を返し<br/>サーバーは継続）"]

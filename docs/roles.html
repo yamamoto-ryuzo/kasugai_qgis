@@ -55,8 +55,11 @@ UI がロールに応じて制限されます。</p>
          --customizationfile   ini/Viewer.xml
          --globalsettingsfile  ini/qgis_global_settings.ini
          --code                ini/startup.py</code></pre>
-<p>ランチャーは子プロセスの環境に <code>PORTAL_USERROLE</code>
+<p>ランチャーは子プロセスの環境にランチャー経由起動を示す
+<code>KASUGAI_QGIS_LAUNCH=1</code> と、ロールを示す
+<code>PORTAL_USERROLE</code>
 を注入します（<code>launch_qgis</code> が
+<code>cmd.env("KASUGAI_QGIS_LAUNCH", "1")</code> と
 <code>cmd.env("PORTAL_USERROLE", role)</code>
 を設定）。<code>startup.py</code> は QGIS グローバル変数
 <code>userrole</code> を参照し、存在しなければ

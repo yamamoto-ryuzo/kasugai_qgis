@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [2.10.1] - 2026-12-30
+
+### Added
+- QGIS 子プロセスへランチャー経由起動を示す `KASUGAI_QGIS_LAUNCH=1` を設定。同梱 geo_webview 側はこのマーカー（旧ランチャーでは `PORTAL_USERROLE`）を検出した場合だけ DEM プリセット自動補完を行い、QGIS 直接起動ではレイヤを自動追加しないように変更
+
+### Changed
+- 同梱 geo_custom プロファイルの geo_webview を 6.2.0 → 6.2.1 へ更新。プロファイル同梱物の更新のため本リリースは full update（update.json `full=true`）
+
 ## [2.10.0] - 2026-12-30
 
 ### Added
