@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [2.10.2] - 2026-12-31
+
+### Changed
+- 同梱 geo_webview を 6.2.2 へ更新。DEM プリセット自動補完を `projectRead`/`newProjectCreated`/`initializationCompleted` からの遅延1回処理へ変更し、無題かつ空の起動直後 scratch project をスキップして起動対象プロジェクト読込後へ追加するように修正。重複イベントは集約し、既存 DEM/同一 key・URL は再利用。自動追加で起動プロジェクトが dirty のまま残らないよう `QgsProject.blockDirtying` を次のイベントループまで保持
+- プロファイル同梱物の更新のため本リリースは full update（update.json `full=true`）
+
 ## [2.10.1] - 2026-12-30
 
 ### Added

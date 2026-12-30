@@ -6,6 +6,7 @@
 
 QGIS プロジェクトのエクスポート物が、インストール不要・コーディング不要で「ローカル環境でも動くサーバー付き」の配布単位となったメジャー版。エクスポートフォルダをそのままコピーするだけで、受け取った側は同梱 `canvas-server.exe` のダブルクリック一つで byte Range 対応ローカルサーバー+WebView2 地図アプリとして開ける。CDN ホスト版エンジンとの組み合わせでサーバーレスの完全 Web 公開(静的ホストへのアップロードのみ)にも到達。
 
+- 6.2.2: DEM プリセット自動補完のトリガーを `projectRead`/`newProjectCreated`/`initializationCompleted` からの遅延1回処理へ変更。無題かつ空の起動直後 scratch project はスキップし、kasugai_qgis でプロジェクト付き起動した場合は起動対象プロジェクトの読込後に追加する。重なったイベントは pending フラグで集約し、既存 DEM/同一 key・URL の再利用で重複追加を防ぐ。自動挿入中は `QgsProject.blockDirtying` を次のイベントループまで保持し、元が clean なプロジェクトでは dirty を残さない。scratch project の保存確認ダイアログでプロジェクト読込が止まる問題と、起動プロジェクトが自動追加だけで保存待ちになる問題を回避
 - 6.2.1: DEM プリセット自動補完を kasugai_qgis ランチャー経由起動（`KASUGAI_QGIS_LAUNCH=1`、旧ランチャーでは `PORTAL_USERROLE`）へ限定。QGIS 直接起動では `DEM` グループを自動追加しない。KASC Import 時の明示的な DEM 登録と bridge `demPresets(force=True)` は従来どおり利用可能
 - 6.2.0 開発ツリー更新: AI workspace / Engine distribution が両方 OFF の場合でも、エクスポートランチャー `index.html` に AGENTS 取得ボタンと `canvas-engine.zip` 一括取得ボタンを常に残すように変更。チェックは即時配置と新規 ZIP 同梱だけを制御し、後取得導線は残す。エンジンは個別エンジンごとではなく `canvas-engine.zip` 一括取得。個別 `<engine>.html` の setup 節は従来どおり Engine distribution OFF では省略
 - 6.2.0 開発ツリー更新: AI 開発ワークスペース・`ui.config.sample.json`・canvas-engine.zip 相当のエンジン本体を Export 時点で即時取得する方式へ変更。取得元はローカル Canvas `web/`/配布 ZIP を優先し、無ければホスト版配布物を使う。取得失敗時は Export を成功扱いのまま warnings に記録し、ランチャー `index.html` にエンジン取得と AGENTS 取得の2つの後取得ボタンを残す（`ui.config.sample.json` は管理者向け節）。Export 配置では engine ZIP/web/ 側の portal `index.html` を root へ展開せず、プロジェクトランチャーを保持する。OFF 時は即時配置と ZIP 同梱を抑制するが、`index.html` の後取得ボタンは残し、既存ファイルは削除しない

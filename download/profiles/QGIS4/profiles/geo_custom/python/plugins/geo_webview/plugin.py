@@ -170,6 +170,8 @@ class GeoWebView:
 
         self._dem_signal_connections = []
         self._dem_ensure_pending = False
+        self._dem_initialization_completed = False
+        self._dem_dirty_guard_releases = []
 
     def handle_request_origin_changed(self, origin):
         """サーバから受け取った完全URLをパネルのlineEdit_navigateにセットする
@@ -425,28 +427,33 @@ class GeoWebView:
 
         try:
             self._connect_dem_autostart()
-            self._schedule_dem_preset_ensure(1500)
         except Exception:  # nosec B110  # 自動補完失敗はプラグイン全体を止めない
             pass
 
     def _connect_dem_autostart(self):
         """DEM 自動補完をプロジェクトイベントへ接続する。"""
         self._dem_signal_connections = []
+        for signal_name in ('projectRead', 'newProjectCreated'):
+            try:
+                sig = getattr(self.iface, signal_name, None)
+                if sig is not None:
+                    sig.connect(self._on_dem_project_event)
+                    self._dem_signal_connections.append(
+                        (sig, self._on_dem_project_event))
+            except Exception:  # nosec B110  # iface signal 非搭載の許容
+                pass
         try:
-            project = QgsProject.instance()
-            sig = getattr(project, 'readProject', None)
+            sig = getattr(self.iface, 'initializationCompleted', None)
             if sig is not None:
-                sig.connect(self._on_dem_project_event)
-                self._dem_signal_connections.append((sig, 'project'))
-        except Exception:  # nosec B110  # 旧版/非GUI差異の許容
-            pass
-        try:
-            sig = getattr(self.iface, 'newProjectCreated', None)
-            if sig is not None:
-                sig.connect(self._on_dem_project_event)
-                self._dem_signal_connections.append((sig, 'iface'))
+                sig.connect(self._on_dem_initialization_completed)
+                self._dem_signal_connections.append(
+                    (sig, self._on_dem_initialization_completed))
         except Exception:  # nosec B110  # iface signal 非搭載の許容
             pass
+
+    def _on_dem_initialization_completed(self, *args):
+        self._dem_initialization_completed = True
+        self._on_dem_project_event(*args)
 
     def _on_dem_project_event(self, *args):
         """プロジェクト読込/新規作成後に DEM 補完を予約する。"""
@@ -463,6 +470,32 @@ class GeoWebView:
         except Exception:  # nosec B110  # 遅延不能時は自動補完を諦める
             self._dem_ensure_pending = False
 
+    def _defer_dem_dirty_guard_release(self, project, guard, clear_dirty):
+        entry = {"guard": guard}
+
+        def _release():
+            try:
+                guard.__exit__(None, None, None)
+            except Exception:  # nosec B110  # 解放済み/破棄済みを許容
+                pass
+            if clear_dirty:
+                try:
+                    project.setDirty(False)
+                except Exception:  # nosec B110  # 破棄済みプロジェクトを許容
+                    pass
+            try:
+                self._dem_dirty_guard_releases.remove(entry)
+            except ValueError:
+                pass
+
+        entry["release"] = _release
+        self._dem_dirty_guard_releases.append(entry)
+        try:
+            from qgis.PyQt.QtCore import QTimer
+            QTimer.singleShot(0, _release)
+        except Exception:  # nosec B110  # 遅延不能時は即時解放
+            _release()
+
     def _ensure_dem_presets(self):
         """DEM グループが無ければ公開プリセット群を追加する。"""
         self._dem_ensure_pending = False
@@ -477,8 +510,13 @@ class GeoWebView:
         try:
             from qgis.core import QgsProject as _QgsProject
             from .kasc_import import (
-                ensure_dem_preset_layers, is_kasugai_qgis_launch)
+                ensure_dem_preset_layers, is_kasugai_qgis_launch,
+                should_auto_backfill_dem_presets)
             if not is_kasugai_qgis_launch():
+                return
+            project = _QgsProject.instance()
+            if (not self._dem_initialization_completed
+                    and not should_auto_backfill_dem_presets(project)):
                 return
             # 自動追加による dirty 化を検出するため追加前の状態を記録する。
             # DEM プリセットの自動追加はシステム側の自動処理でありユーザーの
@@ -486,14 +524,29 @@ class GeoWebView:
             # dirty フラグをクリアする。これが無いと空プロジェクト起動直後から
             # dirty になり、プロジェクトを開き直すたび・終了のたびに
             # 「保存しますか?」が毎回出る。
-            _was_dirty = _QgsProject.instance().isDirty()
-            rep = ensure_dem_preset_layers()
+            _was_dirty = project.isDirty()
+            block_dirtying = getattr(_QgsProject, 'blockDirtying', None)
+            dirty_guard = None
+            if callable(block_dirtying):
+                dirty_guard = block_dirtying(project)
+                dirty_guard.__enter__()
+            try:
+                rep = ensure_dem_preset_layers(project=project)
+            except Exception:
+                if dirty_guard is not None:
+                    dirty_guard.__exit__(None, None, None)
+                raise
             if rep.get('added'):
                 self._qgis_log(
                     'DEM preset layers added automatically: {0}'.format(
                         rep.get('added')))
-                if not _was_dirty:
-                    _QgsProject.instance().setDirty(False)
+                if dirty_guard is not None:
+                    self._defer_dem_dirty_guard_release(
+                        project, dirty_guard, not _was_dirty)
+                elif not _was_dirty:
+                    project.setDirty(False)
+            elif dirty_guard is not None:
+                dirty_guard.__exit__(None, None, None)
             for warning in rep.get('warnings') or []:
                 self._qgis_log(
                     'DEM preset registration warning: {0}'.format(warning),
@@ -1497,10 +1550,10 @@ class GeoWebView:
         self._live_sync = None
 
         try:
-            for sig, _owner in list(getattr(
+            for sig, slot in list(getattr(
                     self, '_dem_signal_connections', []) or []):
                 try:
-                    sig.disconnect(self._on_dem_project_event)
+                    sig.disconnect(slot)
                 except Exception:  # nosec B110  # 既切断を許容
                     pass
         except Exception:  # nosec B110  # 設計上の許容

@@ -69,6 +69,35 @@ def is_kasugai_qgis_launch(environ=None):
     return bool(str(env.get("PORTAL_USERROLE", "") or "").strip())
 
 
+def should_auto_backfill_dem_presets(project=None):
+    """初期化完了前の自動 DEM 補完を現在プロジェクトへ行ってよいかを返す。
+
+    QGIS をプロジェクト付きで起動した場合でも、プラグイン初期化直後の
+    プロジェクトは一時的な「無題かつ空」の scratch project であることがある。
+    ここへ DEM プリセットを先に追加すると、起動対象プロジェクトを開く前に
+    scratch project の保存確認が出てしまう。初期化完了前の自動補完はファイルを持つ
+    プロジェクト、またはユーザーが既にレイヤを入れた無題プロジェクトに限定し、
+    無題かつ空の起動直後プロジェクトへは追加しない。初期化完了後に
+    明示的に作成された空の新規プロジェクトは、この起動時 scratch 判定を
+    適用せず補完対象にする。
+    """
+    if project is None:
+        from qgis.core import QgsProject
+        proj = QgsProject.instance()
+    else:
+        proj = project
+    try:
+        file_name = str(proj.fileName() or "").strip()
+    except Exception:  # nosec B110  # 非QGISテスト double を許容
+        file_name = ""
+    if file_name:
+        return True
+    try:
+        return bool(proj.mapLayers())
+    except Exception:  # nosec B110  # 非QGISテスト double を許容
+        return False
+
+
 # http(s)/プロトコル参照とみなす接頭辞(相対解決しない)
 _ABS_RE = re.compile(
     r"^(https?://|file://|/vsicurl/|data:|cloud:|localfs:|pmtiles://|"
