@@ -791,6 +791,40 @@ class GeoWebView:
                     except Exception:  # nosec B110  # 設計上の許容
                         pass
 
+                # 「AI workspace」チェック: Export 時に AGENTS.md/.agents/skills/
+                # を即時配置して ZIP へ含めるか。index.html の後取得 fallback は
+                # OFFでも残る。QSettings kasugai_developer_workspace と双方向同期する
+                _ai_check = getattr(
+                    self.panel, 'checkBox_ai_workspace', None)
+                if _ai_check is not None:
+                    try:
+                        from . import kasugai_export
+                        _ai_check.blockSignals(True)
+                        _ai_check.setChecked(
+                            kasugai_export.get_developer_workspace_enabled())
+                        _ai_check.blockSignals(False)
+                        _ai_check.toggled.connect(
+                            self.on_ai_workspace_toggled)
+                    except Exception:  # nosec B110  # 設計上の許容
+                        pass
+
+                # 「Engine distribution」チェック: Export 時に canvas-engine.zip
+                # 相当のエンジンを即時配置して ZIP へ含めるか。index.html の
+                # 一括後取得 fallback は OFFでも残る。QSettings kasugai_engine_distribution と同期する
+                _engdist_check = getattr(
+                    self.panel, 'checkBox_engine_distribution', None)
+                if _engdist_check is not None:
+                    try:
+                        from . import kasugai_export
+                        _engdist_check.blockSignals(True)
+                        _engdist_check.setChecked(
+                            kasugai_export.get_engine_distribution_enabled())
+                        _engdist_check.blockSignals(False)
+                        _engdist_check.toggled.connect(
+                            self.on_engine_distribution_toggled)
+                    except Exception:  # nosec B110  # 設計上の許容
+                        pass
+
                 # 「XYZ tiles」チェック+ズーム範囲: 大規模・複雑スタイルの
                 # ベクターを QGIS レンダラでタイル焼き付けする高速化
                 # スイッチ。QSettings kasugai_xyz_tiles /
@@ -2337,6 +2371,14 @@ class GeoWebView:
                         "Open the .kasc file in KASUGAI Canvas.").format(
                     result['dir'], n_layers, n_tiles),
                 duration=8)
+            workspace = result.get('developer_workspace') or {}
+            if (workspace and not workspace.get('skipped')
+                    and not workspace.get('ok')):
+                self._push_message(
+                    "geo_webview",
+                    self.tr("AI workspace files were not included: {0}").format(
+                        workspace.get('error') or 'template unavailable'),
+                    level=1, duration=8)
         except kasugai_export.ExportCancelled:
             self._push_message(
                 "geo_webview",
@@ -2647,6 +2689,26 @@ class GeoWebView:
         try:
             from . import kasugai_export
             kasugai_export.set_visible_data_only(bool(checked))
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+
+    def on_ai_workspace_toggled(self, checked):
+        """パネルの「AI workspace」チェックを kasugai_developer_workspace
+        へ保存する。エクスポート全経路(パネルボタン・/kasugai・bridge の
+        既定値)がこの設定に従う。OFF でも既存ファイルは削除しない。"""
+        try:
+            from . import kasugai_export
+            kasugai_export.set_developer_workspace_enabled(bool(checked))
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+
+    def on_engine_distribution_toggled(self, checked):
+        """パネルの「Engine distribution」チェックを
+        kasugai_engine_distribution へ保存する。OFF でも既存ファイルは
+        削除せず、配置済みエンジンがあればローカル起動は継続できる。"""
+        try:
+            from . import kasugai_export
+            kasugai_export.set_engine_distribution_enabled(bool(checked))
         except Exception:  # nosec B110  # 設計上の許容
             pass
 

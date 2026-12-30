@@ -1,7 +1,7 @@
 # geo_webview — 完全ロジックシート
 
-- 種別: qgis_plugin / バージョン: 4.43.0
-- 生成: 2026-12-13T16:09:39+09:00 / 機能数: 245
+- 種別: qgis_plugin / バージョン: 6.2.0
+- 生成: 2026-12-30T13:30:00+09:00 / 機能数: 265
 
 ## トポロジ
 
@@ -20,14 +20,18 @@ flowchart LR
     dialog_GeoWebViewPanel["GeoWebViewPanel<br/><i>dialog</i>"]
     dialog_SettingsDialog["SettingsDialog<br/><i>dialog</i>"]
     ui_GeoWebView__on_dem_project_event["_on_dem_project_event<br/><i>ui_control</i>"]
+    ui_GeoWebView__on_hosted_browse_clicked["_on_hosted_browse_clicked<br/><i>ui_control</i>"]
     ui_GeoWebView__on_live_add_to_canvas["_on_live_add_to_canvas<br/><i>ui_control</i>"]
     ui_GeoWebView__on_live_control_changed["_on_live_control_changed<br/><i>ui_control</i>"]
+    ui_GeoWebView__on_live_mainview_clicked["_on_live_mainview_clicked<br/><i>ui_control</i>"]
     ui_GeoWebView__on_project_saved["_on_project_saved<br/><i>ui_control</i>"]
     ui_GeoWebView_handle_request_origin_changed["handle_request_origin_changed<br/><i>ui_control</i>"]
+    ui_GeoWebView_on_ai_workspace_toggled["on_ai_workspace_toggled<br/><i>ui_control</i>"]
     ui_GeoWebView_on_basemap_groups_changed["on_basemap_groups_changed<br/><i>ui_control</i>"]
     ui_GeoWebView_on_check_access_clicked["on_check_access_clicked<br/><i>ui_control</i>"]
     ui_GeoWebView_on_copy_clicked_panel["on_copy_clicked_panel<br/><i>ui_control</i>"]
     ui_GeoWebView_on_engine_combo_changed["on_engine_combo_changed<br/><i>ui_control</i>"]
+    ui_GeoWebView_on_engine_distribution_toggled["on_engine_distribution_toggled<br/><i>ui_control</i>"]
     ui_GeoWebView_on_generate_clicked_panel["on_generate_clicked_panel<br/><i>ui_control</i>"]
     ui_GeoWebView_on_hosted_browse_clicked["on_hosted_browse_clicked<br/><i>ui_control</i>"]
     ui_GeoWebView_on_hosted_combo_changed["on_hosted_combo_changed<br/><i>ui_control</i>"]
@@ -60,6 +64,7 @@ flowchart LR
     ui_GeoWebViewPanel__on_kasugai_layer_item_changed["_on_kasugai_layer_item_changed<br/><i>ui_control</i>"]
     ui_GeoWebViewPanel__on_kasugai_view_item_checked["_on_kasugai_view_item_checked<br/><i>ui_control</i>"]
     ui_GeoWebViewPanel__on_live_add_clicked["_on_live_add_clicked<br/><i>ui_control</i>"]
+    ui_GeoWebViewPanel__on_live_cdn_browse["_on_live_cdn_browse<br/><i>ui_control</i>"]
     ui_GeoWebViewPanel__on_live_open_clicked["_on_live_open_clicked<br/><i>ui_control</i>"]
     ui_GeoWebViewPanel__on_main_tab_changed["_on_main_tab_changed<br/><i>ui_control</i>"]
     ui_GeoWebViewPanel__on_paste_from_clipboard["_on_paste_from_clipboard<br/><i>ui_control</i>"]
@@ -133,37 +138,37 @@ flowchart LR
     bridge_xyzExport["xyzExport<br/><i>bridge_method</i>"]
     registry_kasugai_export_py_register_kasugai_project["register_kasugai_project<br/><i>registry</i>"]
     registry_reearth_cms_py_register_layer["register_layer<br/><i>registry</i>"]
-    integration_bridge_py_1894["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_bridge_py_510["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_bridge_py_512["webbrowser.open<br/><i>integration</i>"]
+    integration_bridge_py_1930["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_bridge_py_520["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_bridge_py_522["webbrowser.open<br/><i>integration</i>"]
     integration_canvas_embedded_py_172["QProcess<br/><i>integration</i>"]
-    integration_kasugai_export_py_6255["subprocess.Popen<br/><i>integration</i>"]
-    integration_kasugai_export_py_6492["subprocess.Popen<br/><i>integration</i>"]
-    integration_plugin_py_1187["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_1214["subprocess.Popen<br/><i>integration</i>"]
-    integration_plugin_py_2141["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2305["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2320["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2365["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2662["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_3031["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_server_manager_py_1290["subprocess.check_output<br/><i>integration</i>"]
-    integration_server_manager_py_1319["subprocess.check_output<br/><i>integration</i>"]
-    integration_server_manager_py_1323["subprocess.check_output<br/><i>integration</i>"]
-    integration_server_manager_py_1327["subprocess.check_output<br/><i>integration</i>"]
-    integration_server_manager_py_3378["_socket.socket<br/><i>integration</i>"]
-    integration_server_manager_py_3424["socket.socket<br/><i>integration</i>"]
-    integration_server_manager_py_349["socket.socket<br/><i>integration</i>"]
-    integration_server_manager_py_3502["socket.gethostname<br/><i>integration</i>"]
-    integration_server_manager_py_3506["socket.getaddrinfo<br/><i>integration</i>"]
-    integration_server_manager_py_352["server_socket.bind<br/><i>integration</i>"]
-    integration_server_manager_py_353["server_socket.listen<br/><i>integration</i>"]
-    integration_server_manager_py_3535["subprocess.run<br/><i>integration</i>"]
-    integration_server_manager_py_354["server_socket.settimeout<br/><i>integration</i>"]
-    integration_server_manager_py_3611["subprocess.run<br/><i>integration</i>"]
-    integration_server_manager_py_3727["subprocess.run<br/><i>integration</i>"]
-    integration_server_manager_py_3782["subprocess.run<br/><i>integration</i>"]
-    integration_server_manager_py_3795["subprocess.run<br/><i>integration</i>"]
+    integration_kasugai_export_py_7980["subprocess.Popen<br/><i>integration</i>"]
+    integration_kasugai_export_py_8217["subprocess.Popen<br/><i>integration</i>"]
+    integration_plugin_py_1287["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_1314["subprocess.Popen<br/><i>integration</i>"]
+    integration_plugin_py_2241["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_2413["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_2428["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_2473["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_2845["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_3214["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_server_manager_py_1293["subprocess.check_output<br/><i>integration</i>"]
+    integration_server_manager_py_1322["subprocess.check_output<br/><i>integration</i>"]
+    integration_server_manager_py_1326["subprocess.check_output<br/><i>integration</i>"]
+    integration_server_manager_py_1330["subprocess.check_output<br/><i>integration</i>"]
+    integration_server_manager_py_3412["_socket.socket<br/><i>integration</i>"]
+    integration_server_manager_py_3458["socket.socket<br/><i>integration</i>"]
+    integration_server_manager_py_351["socket.socket<br/><i>integration</i>"]
+    integration_server_manager_py_3536["socket.gethostname<br/><i>integration</i>"]
+    integration_server_manager_py_354["server_socket.bind<br/><i>integration</i>"]
+    integration_server_manager_py_3540["socket.getaddrinfo<br/><i>integration</i>"]
+    integration_server_manager_py_355["server_socket.listen<br/><i>integration</i>"]
+    integration_server_manager_py_356["server_socket.settimeout<br/><i>integration</i>"]
+    integration_server_manager_py_3569["subprocess.run<br/><i>integration</i>"]
+    integration_server_manager_py_3645["subprocess.run<br/><i>integration</i>"]
+    integration_server_manager_py_3761["subprocess.run<br/><i>integration</i>"]
+    integration_server_manager_py_3816["subprocess.run<br/><i>integration</i>"]
+    integration_server_manager_py_3829["subprocess.run<br/><i>integration</i>"]
     ai_bridge_route["bridge_call経由全到達<br/><i>ai_integration</i>"]
     ai_catalog["describe_plugins登録<br/><i>ai_integration</i>"]
     ai_pluginInfo["pluginInfo自己記述<br/><i>ai_integration</i>"]
@@ -185,18 +190,29 @@ flowchart LR
     logic_fn_kasugai_export_py_build_hosted_view_url["build_hosted_view_url<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_build_kasugai_url["build_kasugai_url<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_build_local_view_url["build_local_view_url<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_canvas_engine_zip_url["canvas_engine_zip_url<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_canvas_ui_config_sample_url["canvas_ui_config_sample_url<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_copy_canvas_server_exe["copy_canvas_server_exe<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_copy_developer_workspace["copy_developer_workspace<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_default_install_dir["default_install_dir<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_default_output_dir["default_output_dir<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_detect_kasugai["detect_kasugai<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_detect_kasugai_install_dir["detect_kasugai_install_dir<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_effective_output_dir["effective_output_dir<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_ensure_canvas_server_exe["ensure_canvas_server_exe<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_ensure_kasugai_running["ensure_kasugai_running<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_existing_export["existing_export<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_export_kasugai_project["export_kasugai_project<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_export_layers_xyz["export_layers_xyz<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_export_zip_name["export_zip_name<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_find_adjacent_kasugai_canvas_web_dir["find_adjacent_kasugai_canvas_web_dir<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_find_canvas_server_exe["find_canvas_server_exe<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_find_developer_workspace_template_dir["find_developer_workspace_template_dir<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_find_kasugai_engine_dir["find_kasugai_engine_dir<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_find_kasugai_exe["find_kasugai_exe<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_find_kasugai_web_dir["find_kasugai_web_dir<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_get_developer_workspace_enabled["get_developer_workspace_enabled<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_get_engine_distribution_enabled["get_engine_distribution_enabled<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_get_hosted_channel["get_hosted_channel<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_get_hosted_value["get_hosted_value<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_get_kasugai_install_dir["get_kasugai_install_dir<br/><i>logic_fn</i>"]
@@ -208,8 +224,10 @@ flowchart LR
     logic_fn_kasugai_export_py_get_xyz_tiles_enabled["get_xyz_tiles_enabled<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_get_xyz_zooms["get_xyz_zooms<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_hosted_engine_base["hosted_engine_base<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_install_engine_distribution["install_engine_distribution<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_install_kasugai["install_kasugai<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_install_kasugai_setup["install_kasugai_setup<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_install_ui_config_sample["install_ui_config_sample<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_is_hosted_channel["is_hosted_channel<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_kasugai_command["kasugai_command<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_kasugai_download_url["kasugai_download_url<br/><i>logic_fn</i>"]
@@ -223,6 +241,8 @@ flowchart LR
     logic_fn_kasugai_export_py_open_kasc_with_association["open_kasc_with_association<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_preferred_output_dir["preferred_output_dir<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_project_dir_slug["project_dir_slug<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_set_developer_workspace_enabled["set_developer_workspace_enabled<br/><i>logic_fn</i>"]
+    logic_fn_kasugai_export_py_set_engine_distribution_enabled["set_engine_distribution_enabled<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_set_filter_panel_state["set_filter_panel_state<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_set_output_dir["set_output_dir<br/><i>logic_fn</i>"]
     logic_fn_kasugai_export_py_set_site_control["set_site_control<br/><i>logic_fn</i>"]
@@ -259,7 +279,7 @@ flowchart LR
     logic_fn_scale_zoom_py_estimate_zoom_from_scale_maplibre["estimate_zoom_from_scale_maplibre<br/><i>logic_fn</i>"]
   end
   AI --> bridge_addFirewallRule & bridge_applyTheme & bridge_canvasMainView & bridge_checkAccess & bridge_closePanel & bridge_cmsRegisterLayer & bridge_cmsSchema & bridge_cmsSettings …
-  UI --> action_GeoWebView_initGui & action_GeoWebView_open_dialog & action_GeoWebView_run & action_GeoWebView_unload & dialog_GeoWebViewPanel & dialog_SettingsDialog & ui_GeoWebView__on_dem_project_event & ui_GeoWebView__on_live_add_to_canvas …
+  UI --> action_GeoWebView_initGui & action_GeoWebView_open_dialog & action_GeoWebView_run & action_GeoWebView_unload & dialog_GeoWebViewPanel & dialog_SettingsDialog & ui_GeoWebView__on_dem_project_event & ui_GeoWebView__on_hosted_browse_clicked …
   LOGIC --> QGIS["QGIS API / iface / QgsProject"]
   LOGIC --> EXT["外部連携(HTTP/subprocess/ファイル)"]
 ```
@@ -301,7 +321,7 @@ flowchart LR
 
 ### action.GeoWebView.open_dialog — open_dialog
 
-- kind: `action` / source: `plugin.py:518`
+- kind: `action` / source: `plugin.py:528`
 - signature: `open_dialog()`
 - 要約: live driver の open_plugin から呼ばれる互換フック。
 - needs_runtime=True / standalone_ok=False
@@ -318,7 +338,7 @@ flowchart LR
 
 ### action.GeoWebView.run — run
 
-- kind: `action` / source: `plugin.py:528`
+- kind: `action` / source: `plugin.py:538`
 - signature: `run()`
 - 要約: run() 互換エントリ: open_dialog と同じ(パネルを開く)。
 - needs_runtime=True / standalone_ok=False
@@ -335,7 +355,7 @@ flowchart LR
 
 ### action.GeoWebView.unload — unload
 
-- kind: `action` / source: `plugin.py:1352`
+- kind: `action` / source: `plugin.py:1452`
 - signature: `unload()`
 - 要約: プラグインのアンロード時の処理
 - needs_runtime=True / standalone_ok=False
@@ -401,9 +421,26 @@ flowchart LR
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
 - 結果: **pass** 2026-12-12T21:11:02+09:00 — live QGIS起動時にDEMグループ自動生成を確認。QSettings無効化時0回/有効時1回呼出を確認
 
+### ui.GeoWebView._on_hosted_browse_clicked — _on_hosted_browse_clicked
+
+- kind: `ui_control` / source: `plugin.py:2530`
+- signature: `_on_hosted_browse_clicked(edit)`
+- 要約: CDN 値欄の参照ボタン: ローカル web/ フォルダを選び値欄へ設定する。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_ui_GeoWebView__on_hosted_browse_clicked["UIシグナル"] --> H_ui_GeoWebView__on_hosted_browse_clicked["_on_hosted_browse_clicked"]
+  H_ui_GeoWebView__on_hosted_browse_clicked --> R_ui_GeoWebView__on_hosted_browse_clicked["QGIS/ランタイムAPI"]
+  R_ui_GeoWebView__on_hosted_browse_clicked --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=親dialog経由で操作・状態assert
+- 結果: **untested**  — auto-added
+
 ### ui.GeoWebView._on_live_add_to_canvas — _on_live_add_to_canvas
 
-- kind: `ui_control` / source: `plugin.py:1098`
+- kind: `ui_control` / source: `plugin.py:1178`
 - signature: `_on_live_add_to_canvas(title)`
 - 要約: Live タブの「Add to Canvas」→ live.add_layers キューへ。
 - needs_runtime=True / standalone_ok=False
@@ -420,7 +457,7 @@ flowchart LR
 
 ### ui.GeoWebView._on_live_control_changed — _on_live_control_changed
 
-- kind: `ui_control` / source: `plugin.py:1085`
+- kind: `ui_control` / source: `plugin.py:1165`
 - signature: `_on_live_control_changed(name, on)`
 - 要約: Live タブのチェックボックス → QSettings(=live.controls の正)。
 - needs_runtime=True / standalone_ok=False
@@ -435,9 +472,26 @@ flowchart LR
 - 検証: 単独= / 連携=親dialog/panel経由で操作・状態assert
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
+### ui.GeoWebView._on_live_mainview_clicked — _on_live_mainview_clicked
+
+- kind: `ui_control` / source: `plugin.py:1198`
+- signature: `_on_live_mainview_clicked(*args)`
+- 要約: Canvas タブの Main View ボタン: 選択エンジン/モードで開閉トグル。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_ui_GeoWebView__on_live_mainview_clicked["UIシグナル"] --> H_ui_GeoWebView__on_live_mainview_clicked["_on_live_mainview_clicked"]
+  H_ui_GeoWebView__on_live_mainview_clicked --> R_ui_GeoWebView__on_live_mainview_clicked["QGIS/ランタイムAPI"]
+  R_ui_GeoWebView__on_live_mainview_clicked --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=親dialog経由で操作・状態assert
+- 結果: **untested**  — auto-added
+
 ### ui.GeoWebView._on_project_saved — _on_project_saved
 
-- kind: `ui_control` / source: `plugin.py:493`
+- kind: `ui_control` / source: `plugin.py:503`
 - signature: `_on_project_saved()`
 - 要約: projectSaved フック。自動再エクスポートが有効なら再出力する。
 - needs_runtime=True / standalone_ok=False
@@ -469,9 +523,26 @@ flowchart LR
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
+### ui.GeoWebView.on_ai_workspace_toggled — on_ai_workspace_toggled
+
+- kind: `ui_control` / source: `plugin.py:2695`
+- signature: `on_ai_workspace_toggled(checked)`
+- 要約: パネルの「AI workspace」チェックを kasugai_developer_workspace
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_ui_GeoWebView_on_ai_workspace_toggled["UIシグナル"] --> H_ui_GeoWebView_on_ai_workspace_toggled["on_ai_workspace_toggled"]
+  H_ui_GeoWebView_on_ai_workspace_toggled --> R_ui_GeoWebView_on_ai_workspace_toggled["QGIS/ランタイムAPI"]
+  R_ui_GeoWebView_on_ai_workspace_toggled --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=親dialog経由で操作・状態assert
+- 結果: **untested**  — auto-added
+
 ### ui.GeoWebView.on_basemap_groups_changed — on_basemap_groups_changed
 
-- kind: `ui_control` / source: `plugin.py:2581`
+- kind: `ui_control` / source: `plugin.py:2764`
 - signature: `on_basemap_groups_changed()`
 - 要約: XYZ タブのベースマップグループ追加名を QSettings へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -488,7 +559,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_check_access_clicked — on_check_access_clicked
 
-- kind: `ui_control` / source: `plugin.py:3107`
+- kind: `ui_control` / source: `plugin.py:3290`
 - signature: `on_check_access_clicked()`
 - 要約: 外部アクセス診断ボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -505,7 +576,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_copy_clicked_panel — on_copy_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:1917`
+- kind: `ui_control` / source: `plugin.py:2017`
 - signature: `on_copy_clicked_panel()`
 - 要約: パネル版：コピーボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -522,7 +593,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_engine_combo_changed — on_engine_combo_changed
 
-- kind: `ui_control` / source: `plugin.py:2367`
+- kind: `ui_control` / source: `plugin.py:2475`
 - signature: `on_engine_combo_changed(index)`
 - 要約: Web配信パネルのエンジン選択を QSettings に保存する。
 - needs_runtime=True / standalone_ok=False
@@ -537,9 +608,26 @@ flowchart LR
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
+### ui.GeoWebView.on_engine_distribution_toggled — on_engine_distribution_toggled
+
+- kind: `ui_control` / source: `plugin.py:2705`
+- signature: `on_engine_distribution_toggled(checked)`
+- 要約: パネルの「Engine distribution」チェックを
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_ui_GeoWebView_on_engine_distribution_toggled["UIシグナル"] --> H_ui_GeoWebView_on_engine_distribution_toggled["on_engine_distribution_toggled"]
+  H_ui_GeoWebView_on_engine_distribution_toggled --> R_ui_GeoWebView_on_engine_distribution_toggled["QGIS/ランタイムAPI"]
+  R_ui_GeoWebView_on_engine_distribution_toggled --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=親dialog経由で操作・状態assert
+- 結果: **untested**  — auto-added
+
 ### ui.GeoWebView.on_generate_clicked_panel — on_generate_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:1827`
+- kind: `ui_control` / source: `plugin.py:1927`
 - signature: `on_generate_clicked_panel()`
 - 要約: パネル版：パーマリンク生成ボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -556,7 +644,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_hosted_browse_clicked — on_hosted_browse_clicked
 
-- kind: `ui_control` / source: `plugin.py:2380`
+- kind: `ui_control` / source: `plugin.py:2488`
 - signature: `on_hosted_browse_clicked()`
 - 要約: CDN コンボ横「…」: web/ フォルダを選択して FILE モードにする。
 - needs_runtime=True / standalone_ok=False
@@ -573,7 +661,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_hosted_combo_changed — on_hosted_combo_changed
 
-- kind: `ui_control` / source: `plugin.py:2422`
+- kind: `ui_control` / source: `plugin.py:2565`
 - signature: `on_hosted_combo_changed(text)`
 - 要約: Web配信パネルのCDN(エンジン供給元モード)選択を QSettings に保存する。
 - needs_runtime=True / standalone_ok=False
@@ -590,8 +678,8 @@ flowchart LR
 
 ### ui.GeoWebView.on_hosted_value_changed — on_hosted_value_changed
 
-- kind: `ui_control` / source: `plugin.py:2480`
-- signature: `on_hosted_value_changed()`
+- kind: `ui_control` / source: `plugin.py:2639`
+- signature: `on_hosted_value_changed(edit=…)`
 - 要約: URL/パス表示欄の確定を kasugai_hosted_value に保存する。
 - needs_runtime=True / standalone_ok=False
 
@@ -607,7 +695,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasc_import_browse_clicked — on_kasc_import_browse_clicked
 
-- kind: `ui_control` / source: `plugin.py:2010`
+- kind: `ui_control` / source: `plugin.py:2110`
 - signature: `on_kasc_import_browse_clicked()`
 - 要約: KASC Import の「…」— ローカル .kasc を選んで入力欄へ入れる。
 - needs_runtime=True / standalone_ok=False
@@ -624,7 +712,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasc_import_clicked — on_kasc_import_clicked
 
-- kind: `ui_control` / source: `plugin.py:2072`
+- kind: `ui_control` / source: `plugin.py:2172`
 - signature: `on_kasc_import_clicked()`
 - 要約: KASC Import の Import — backend(kasc_import.py)で QGIS へ再構成。
 - needs_runtime=True / standalone_ok=False
@@ -641,7 +729,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasc_inspect_clicked — on_kasc_inspect_clicked
 
-- kind: `ui_control` / source: `plugin.py:2037`
+- kind: `ui_control` / source: `plugin.py:2137`
 - signature: `on_kasc_inspect_clicked()`
 - 要約: KASC Import の Inspect — プロジェクトを変えずに解析する。
 - needs_runtime=True / standalone_ok=False
@@ -658,7 +746,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_admin_clicked — on_kasugai_admin_clicked
 
-- kind: `ui_control` / source: `plugin.py:2322`
+- kind: `ui_control` / source: `plugin.py:2430`
 - signature: `on_kasugai_admin_clicked()`
 - 要約: KASUGAI Canvas の UI 設定管理画面をブラウザで開く。
 - needs_runtime=True / standalone_ok=False
@@ -675,7 +763,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_export_clicked — on_kasugai_export_clicked
 
-- kind: `ui_control` / source: `plugin.py:2245`
+- kind: `ui_control` / source: `plugin.py:2345`
 - signature: `on_kasugai_export_clicked()`
 - 要約: パネル版：KASUGAI エクスポートボタン — 表示中レイヤを
 - needs_runtime=True / standalone_ok=False
@@ -692,7 +780,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_help_clicked — on_kasugai_help_clicked
 
-- kind: `ui_control` / source: `plugin.py:2318`
+- kind: `ui_control` / source: `plugin.py:2426`
 - signature: `on_kasugai_help_clicked()`
 - 要約: ドキュメントサイト(GitHub Pages の docs/)をブラウザで開く。
 - needs_runtime=True / standalone_ok=False
@@ -709,7 +797,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_install_clicked — on_kasugai_install_clicked
 
-- kind: `ui_control` / source: `plugin.py:2799`
+- kind: `ui_control` / source: `plugin.py:2982`
 - signature: `on_kasugai_install_clicked()`
 - 要約: Install ボタン: Canvas アプリのインストール導線を開く。
 - needs_runtime=True / standalone_ok=False
@@ -726,7 +814,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_launch_clicked — on_kasugai_launch_clicked
 
-- kind: `ui_control` / source: `plugin.py:2669`
+- kind: `ui_control` / source: `plugin.py:2852`
 - signature: `on_kasugai_launch_clicked(route=…)`
 - 要約: パネル版：選択エンジンで エクスポート→登録→ブラウザ起動 まで
 - needs_runtime=True / standalone_ok=False
@@ -743,7 +831,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_open_folder — on_kasugai_open_folder
 
-- kind: `ui_control` / source: `plugin.py:2134`
+- kind: `ui_control` / source: `plugin.py:2234`
 - signature: `on_kasugai_open_folder()`
 - 要約: KASUGAI 出力フォルダ(.kasc/canvas_data/<engine>.html/index.html が
 - needs_runtime=True / standalone_ok=False
@@ -760,7 +848,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_outdir_browse — on_kasugai_outdir_browse
 
-- kind: `ui_control` / source: `plugin.py:2159`
+- kind: `ui_control` / source: `plugin.py:2259`
 - signature: `on_kasugai_outdir_browse()`
 - 要約: 保存先表示のクリック — フォルダ選択でエクスポート出力先を変更。
 - needs_runtime=True / standalone_ok=False
@@ -777,7 +865,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_outdir_reset — on_kasugai_outdir_reset
 
-- kind: `ui_control` / source: `plugin.py:2184`
+- kind: `ui_control` / source: `plugin.py:2284`
 - signature: `on_kasugai_outdir_reset()`
 - 要約: 保存先を既定(Canvasインストール先/<ドキュメント>)に戻す。
 - needs_runtime=True / standalone_ok=False
@@ -794,7 +882,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_zip_clicked — on_kasugai_zip_clicked
 
-- kind: `ui_control` / source: `plugin.py:2291`
+- kind: `ui_control` / source: `plugin.py:2399`
 - signature: `on_kasugai_zip_clicked()`
 - 要約: エクスポート物一式を kasugai_canvas.zip としてブラウザで
 - needs_runtime=True / standalone_ok=False
@@ -811,7 +899,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_navigate_clicked_panel — on_navigate_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:1868`
+- kind: `ui_control` / source: `plugin.py:1968`
 - signature: `on_navigate_clicked_panel()`
 - 要約: パネル版：ナビゲートボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -828,7 +916,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_present_clicked_panel — on_present_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:3015`
+- kind: `ui_control` / source: `plugin.py:3198`
 - signature: `on_present_clicked_panel()`
 - 要約: プレゼンテーション共有ページ(/present)をブラウザで開く。
 - needs_runtime=True / standalone_ok=False
@@ -845,7 +933,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_received_selected — on_received_selected
 
-- kind: `ui_control` / source: `plugin.py:3045`
+- kind: `ui_control` / source: `plugin.py:3228`
 - signature: `on_received_selected(index)`
 - 要約: 受領履歴コンボの選択をナビゲート欄へコピーする。
 - needs_runtime=True / standalone_ok=False
@@ -862,7 +950,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_save_theme_clicked_panel — on_save_theme_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:3418`
+- kind: `ui_control` / source: `plugin.py:3601`
 - signature: `on_save_theme_clicked_panel()`
 - 要約: テーマ保存ボタン: 現在の表示状態をマップテーマとして保存
 - needs_runtime=True / standalone_ok=False
@@ -879,7 +967,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_site_control_toggled — on_site_control_toggled
 
-- kind: `ui_control` / source: `plugin.py:2532`
+- kind: `ui_control` / source: `plugin.py:2715`
 - signature: `on_site_control_toggled(checked)`
 - 要約: パネルの「カスタムレイヤタブ」チェックを kasugai_site_control
 - needs_runtime=True / standalone_ok=False
@@ -896,7 +984,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_standard_port_clicked — on_standard_port_clicked
 
-- kind: `ui_control` / source: `plugin.py:3249`
+- kind: `ui_control` / source: `plugin.py:3432`
 - signature: `on_standard_port_clicked(port)`
 - 要約: 標準ポートボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -913,7 +1001,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_vector_format_changed — on_vector_format_changed
 
-- kind: `ui_control` / source: `plugin.py:2507`
+- kind: `ui_control` / source: `plugin.py:2668`
 - signature: `on_vector_format_changed(index)`
 - 要約: パネルのベクター出力形式コンボを kasugai_vector_format へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -930,7 +1018,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_visible_only_toggled — on_visible_only_toggled
 
-- kind: `ui_control` / source: `plugin.py:2522`
+- kind: `ui_control` / source: `plugin.py:2685`
 - signature: `on_visible_only_toggled(checked)`
 - 要約: パネルの「表示中のみ変換」チェックを kasugai_visible_data_only
 - needs_runtime=True / standalone_ok=False
@@ -947,7 +1035,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_xyz_export_clicked — on_xyz_export_clicked
 
-- kind: `ui_control` / source: `plugin.py:2597`
+- kind: `ui_control` / source: `plugin.py:2780`
 - signature: `on_xyz_export_clicked()`
 - 要約: XYZ タブ: レイヤパネルで選択中のレイヤだけを XYZ タイルへ
 - needs_runtime=True / standalone_ok=False
@@ -964,7 +1052,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_xyz_open_clicked — on_xyz_open_clicked
 
-- kind: `ui_control` / source: `plugin.py:2655`
+- kind: `ui_control` / source: `plugin.py:2838`
 - signature: `on_xyz_open_clicked()`
 - 要約: XYZ タブ: 独立出力のルート(xyz_tiles/)をエクスプローラで開く。
 - needs_runtime=True / standalone_ok=False
@@ -981,7 +1069,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_xyz_tiles_toggled — on_xyz_tiles_toggled
 
-- kind: `ui_control` / source: `plugin.py:2542`
+- kind: `ui_control` / source: `plugin.py:2725`
 - signature: `on_xyz_tiles_toggled(checked)`
 - 要約: パネルの「XYZ tiles」チェックを kasugai_xyz_tiles へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -998,7 +1086,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_xyz_zooms_changed — on_xyz_zooms_changed
 
-- kind: `ui_control` / source: `plugin.py:2570`
+- kind: `ui_control` / source: `plugin.py:2753`
 - signature: `on_xyz_zooms_changed(_value=…)`
 - 要約: パネルの XYZ 焼き付けズーム範囲スピンを QSettings へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -1015,7 +1103,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_copy_permalink_to_clipboard — _on_copy_permalink_to_clipboard
 
-- kind: `ui_control` / source: `panel.py:2230`
+- kind: `ui_control` / source: `panel.py:2298`
 - signature: `_on_copy_permalink_to_clipboard()`
 - 要約: lineEdit_permalink の内容をシステムクリップボードにコピーする
 - needs_runtime=True / standalone_ok=False
@@ -1032,7 +1120,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_kasugai_layer_item_changed — _on_kasugai_layer_item_changed
 
-- kind: `ui_control` / source: `panel.py:1821`
+- kind: `ui_control` / source: `panel.py:1889`
 - signature: `_on_kasugai_layer_item_changed(item, col)`
 - 要約: セル編集をレイヤ customProperty へ反映する。
 - needs_runtime=True / standalone_ok=False
@@ -1049,7 +1137,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_kasugai_view_item_checked — _on_kasugai_view_item_checked
 
-- kind: `ui_control` / source: `panel.py:1768`
+- kind: `ui_control` / source: `panel.py:1836`
 - signature: `_on_kasugai_view_item_checked(item)`
 - 要約: VIEW のチェックボックス → レイヤツリーの表示/非表示に反映。
 - needs_runtime=True / standalone_ok=False
@@ -1066,7 +1154,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_live_add_clicked — _on_live_add_clicked
 
-- kind: `ui_control` / source: `panel.py:2381`
+- kind: `ui_control` / source: `panel.py:2550`
 - signature: `_on_live_add_clicked()`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -1081,9 +1169,26 @@ flowchart LR
 - 検証: 単独= / 連携=親dialog/panel経由で操作・状態assert
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
+### ui.GeoWebViewPanel._on_live_cdn_browse — _on_live_cdn_browse
+
+- kind: `ui_control` / source: `panel.py:2506`
+- signature: `_on_live_cdn_browse()`
+- 要約: CDN 値欄の参照ボタン: ローカル web/ フォルダを選び custom モードへ。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_ui_GeoWebViewPanel__on_live_cdn_browse["UIシグナル"] --> H_ui_GeoWebViewPanel__on_live_cdn_browse["_on_live_cdn_browse"]
+  H_ui_GeoWebViewPanel__on_live_cdn_browse --> R_ui_GeoWebViewPanel__on_live_cdn_browse["QGIS/ランタイムAPI"]
+  R_ui_GeoWebViewPanel__on_live_cdn_browse --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=親dialog経由で操作・状態assert
+- 結果: **untested**  — auto-added
+
 ### ui.GeoWebViewPanel._on_live_open_clicked — _on_live_open_clicked
 
-- kind: `ui_control` / source: `panel.py:2371`
+- kind: `ui_control` / source: `panel.py:2540`
 - signature: `_on_live_open_clicked()`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -1100,7 +1205,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_main_tab_changed — _on_main_tab_changed
 
-- kind: `ui_control` / source: `panel.py:2391`
+- kind: `ui_control` / source: `panel.py:2560`
 - signature: `_on_main_tab_changed(index)`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -1117,7 +1222,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_paste_from_clipboard — _on_paste_from_clipboard
 
-- kind: `ui_control` / source: `panel.py:2240`
+- kind: `ui_control` / source: `panel.py:2308`
 - signature: `_on_paste_from_clipboard()`
 - 要約: クリップボードからテキストを取得して lineEdit_navigate に貼り付ける
 - needs_runtime=True / standalone_ok=False
@@ -1134,7 +1239,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_visibility_changed — _on_visibility_changed
 
-- kind: `ui_control` / source: `panel.py:665`
+- kind: `ui_control` / source: `panel.py:733`
 - signature: `_on_visibility_changed(visible)`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -1151,7 +1256,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_xyz_tab_shown — _on_xyz_tab_shown
 
-- kind: `ui_control` / source: `panel.py:760`
+- kind: `ui_control` / source: `panel.py:828`
 - signature: `_on_xyz_tab_shown()`
 - 要約: XYZ タブ表示時に対象表示と設定値を最新へ(設定ダイアログ側での
 - needs_runtime=True / standalone_ok=False
@@ -1168,7 +1273,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_external_control_handler — set_external_control_handler
 
-- kind: `ui_control` / source: `panel.py:2205`
+- kind: `ui_control` / source: `panel.py:2273`
 - signature: `set_external_control_handler(handler)`
 - 要約: 外部制御トグルのハンドラを設定する
 - needs_runtime=True / standalone_ok=False
@@ -1185,7 +1290,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_live_add_handler — set_live_add_handler
 
-- kind: `ui_control` / source: `panel.py:2409`
+- kind: `ui_control` / source: `panel.py:2578`
 - signature: `set_live_add_handler(handler)`
 - 要約: レイヤ追加ハンドラ: handler(title: str)
 - needs_runtime=True / standalone_ok=False
@@ -1202,7 +1307,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_live_control_handler — set_live_control_handler
 
-- kind: `ui_control` / source: `panel.py:2401`
+- kind: `ui_control` / source: `panel.py:2570`
 - signature: `set_live_control_handler(handler)`
 - 要約: 制御フラグ変更ハンドラ: handler(name: str, on: bool)
 - needs_runtime=True / standalone_ok=False
@@ -1219,7 +1324,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_live_view_handler — set_live_view_handler
 
-- kind: `ui_control` / source: `panel.py:2405`
+- kind: `ui_control` / source: `panel.py:2574`
 - signature: `set_live_view_handler(handler)`
 - 要約: Live View 起動ハンドラ: handler(engine: str)
 - needs_runtime=True / standalone_ok=False
@@ -1236,7 +1341,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_port_change_handler — set_port_change_handler
 
-- kind: `ui_control` / source: `panel.py:2217`
+- kind: `ui_control` / source: `panel.py:2285`
 - signature: `set_port_change_handler(handler)`
 - 要約: ポート番号変更のハンドラを設定する
 - needs_runtime=True / standalone_ok=False
@@ -1253,7 +1358,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_server_toggle_handler — set_server_toggle_handler
 
-- kind: `ui_control` / source: `panel.py:2192`
+- kind: `ui_control` / source: `panel.py:2260`
 - signature: `set_server_toggle_handler(handler)`
 - 要約: 外部からトグルのハンドラを設定する
 - needs_runtime=True / standalone_ok=False
@@ -1270,7 +1375,7 @@ flowchart LR
 
 ### ui.GeoWebViewServerManager._on_cursor_xy — _on_cursor_xy
 
-- kind: `ui_control` / source: `server_manager.py:273`
+- kind: `ui_control` / source: `server_manager.py:275`
 - signature: `_on_cursor_xy(point)`
 - 要約: キャンバス上のマウス移動(GUIスレッド)。最終位置を保持する。
 - needs_runtime=True / standalone_ok=False
@@ -1355,7 +1460,7 @@ flowchart LR
 
 ### ui.SettingsDialog._basemap_groups_changed — _basemap_groups_changed
 
-- kind: `ui_control` / source: `settings_dialog.py:488`
+- kind: `ui_control` / source: `settings_dialog.py:475`
 - signature: `_basemap_groups_changed()`
 - 要約: 追加のベースマップグループ名(カンマ区切り)を保存する。
 - needs_runtime=True / standalone_ok=False
@@ -1372,7 +1477,7 @@ flowchart LR
 
 ### ui.SettingsDialog._hosted_channel_changed — _hosted_channel_changed
 
-- kind: `ui_control` / source: `settings_dialog.py:494`
+- kind: `ui_control` / source: `settings_dialog.py:481`
 - signature: `_hosted_channel_changed(text)`
 - 要約: ホスト版エンジンのチャンネル変更を保存する。
 - needs_runtime=True / standalone_ok=False
@@ -1389,7 +1494,7 @@ flowchart LR
 
 ### ui.SettingsDialog._mac_auth_allowed_changed — _mac_auth_allowed_changed
 
-- kind: `ui_control` / source: `settings_dialog.py:447`
+- kind: `ui_control` / source: `settings_dialog.py:434`
 - signature: `_mac_auth_allowed_changed()`
 - 要約: 許可MACアドレス一覧を保存する。
 - needs_runtime=True / standalone_ok=False
@@ -1406,9 +1511,9 @@ flowchart LR
 
 ### ui.SettingsDialog._vector_format_changed — _vector_format_changed
 
-- kind: `ui_control` / source: `settings_dialog.py:453`
+- kind: `ui_control` / source: `settings_dialog.py:440`
 - signature: `_vector_format_changed(index)`
-- 要約: ベクター出力モード(native/recommended/geojson)を保存する。
+- 要約: ベクター出力モード(native/qgis/recommended/geojson)を保存する。
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
@@ -1423,7 +1528,7 @@ flowchart LR
 
 ### ui.SettingsDialog._xyz_zooms_changed — _xyz_zooms_changed
 
-- kind: `ui_control` / source: `settings_dialog.py:478`
+- kind: `ui_control` / source: `settings_dialog.py:465`
 - signature: `_xyz_zooms_changed(_value=…)`
 - 要約: XYZ 焼き付けズーム範囲を保存する。
 - needs_runtime=True / standalone_ok=False
@@ -1440,7 +1545,7 @@ flowchart LR
 
 ### bridge.addFirewallRule — addFirewallRule
 
-- kind: `bridge_method` / source: `bridge.py:1939`
+- kind: `bridge_method` / source: `bridge.py:1975`
 - signature: `addFirewallRule(port=…)`
 - 要約: Windowsファイアウォールに受信ルールを追加する。
 - needs_runtime=True / standalone_ok=False
@@ -1457,7 +1562,7 @@ flowchart LR
 
 ### bridge.applyTheme — applyTheme
 
-- kind: `bridge_method` / source: `bridge.py:1066`
+- kind: `bridge_method` / source: `bridge.py:1076`
 - signature: `applyTheme(name)`
 - 要約: マップテーマをレイヤツリーへ適用し、パネルコンボも同期する。
 - needs_runtime=True / standalone_ok=False
@@ -1474,7 +1579,7 @@ flowchart LR
 
 ### bridge.canvasMainView — canvasMainView
 
-- kind: `bridge_method` / source: `bridge.py:683`
+- kind: `bridge_method` / source: `bridge.py:693`
 - signature: `canvasMainView(action=…, engine=…, mode=…)`
 - 要約: Canvas live ビューの QGIS メインキャンバス埋め込み制御。
 - needs_runtime=True / standalone_ok=False
@@ -1491,7 +1596,7 @@ flowchart LR
 
 ### bridge.checkAccess — checkAccess
 
-- kind: `bridge_method` / source: `bridge.py:1677`
+- kind: `bridge_method` / source: `bridge.py:1713`
 - signature: `checkAccess()`
 - 要約: 外部アクセス診断(ファイアウォール含む)を実行し結果を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1508,7 +1613,7 @@ flowchart LR
 
 ### bridge.closePanel — closePanel
 
-- kind: `bridge_method` / source: `bridge.py:642`
+- kind: `bridge_method` / source: `bridge.py:652`
 - signature: `closePanel()`
 - 要約: GeoWebViewドックパネルを隠す(インスタンスは保持)。
 - needs_runtime=True / standalone_ok=False
@@ -1525,7 +1630,7 @@ flowchart LR
 
 ### bridge.cmsRegisterLayer — cmsRegisterLayer
 
-- kind: `bridge_method` / source: `bridge.py:1636`
+- kind: `bridge_method` / source: `bridge.py:1672`
 - signature: `cmsRegisterLayer(layer_name=…, mapping=…, geometry_key=…, selected_only=…, publish=…, max_features=…)`
 - 要約: ベクタレイヤを Re:Earth CMS アイテムとして登録する。
 - needs_runtime=True / standalone_ok=False
@@ -1542,7 +1647,7 @@ flowchart LR
 
 ### bridge.cmsSchema — cmsSchema
 
-- kind: `bridge_method` / source: `bridge.py:1625`
+- kind: `bridge_method` / source: `bridge.py:1661`
 - signature: `cmsSchema(model=…)`
 - 要約: 接続先モデルのスキーマ(フィールド定義)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1559,7 +1664,7 @@ flowchart LR
 
 ### bridge.cmsSettings — cmsSettings
 
-- kind: `bridge_method` / source: `bridge.py:1594`
+- kind: `bridge_method` / source: `bridge.py:1630`
 - signature: `cmsSettings(settings=…)`
 - 要約: Re:Earth CMS 接続設定を保存する。
 - needs_runtime=True / standalone_ok=False
@@ -1576,7 +1681,7 @@ flowchart LR
 
 ### bridge.cmsStatus — cmsStatus
 
-- kind: `bridge_method` / source: `bridge.py:1582`
+- kind: `bridge_method` / source: `bridge.py:1618`
 - signature: `cmsStatus()`
 - 要約: Re:Earth CMS 接続設定の状態を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1593,7 +1698,7 @@ flowchart LR
 
 ### bridge.cmsUploadKasc — cmsUploadKasc
 
-- kind: `bridge_method` / source: `bridge.py:1660`
+- kind: `bridge_method` / source: `bridge.py:1696`
 - signature: `cmsUploadKasc(export_dir=…, publish=…)`
 - 要約: .kasc+canvas_data/ 出力物を ZIP 化して CMS アセットとして公開する。
 - needs_runtime=True / standalone_ok=False
@@ -1610,7 +1715,7 @@ flowchart LR
 
 ### bridge.copyPermalink — copyPermalink
 
-- kind: `bridge_method` / source: `bridge.py:927`
+- kind: `bridge_method` / source: `bridge.py:937`
 - signature: `copyPermalink()`
 - 要約: 現在のパーマリンクをクリップボードへコピーする(未生成なら生成)。
 - needs_runtime=True / standalone_ok=False
@@ -1627,7 +1732,7 @@ flowchart LR
 
 ### bridge.deleteTheme — deleteTheme
 
-- kind: `bridge_method` / source: `bridge.py:1117`
+- kind: `bridge_method` / source: `bridge.py:1127`
 - signature: `deleteTheme(name)`
 - 要約: マップテーマを削除する。
 - needs_runtime=True / standalone_ok=False
@@ -1644,7 +1749,7 @@ flowchart LR
 
 ### bridge.demPresets — demPresets
 
-- kind: `bridge_method` / source: `bridge.py:1565`
+- kind: `bridge_method` / source: `bridge.py:1601`
 - signature: `demPresets(force=…)`
 - 要約: DEM グループ状態を返し、force=True ならプリセット補完を実行する。
 - needs_runtime=True / standalone_ok=False
@@ -1661,7 +1766,7 @@ flowchart LR
 
 ### bridge.endpoints — endpoints
 
-- kind: `bridge_method` / source: `bridge.py:1693`
+- kind: `bridge_method` / source: `bridge.py:1729`
 - signature: `endpoints()`
 - 要約: HTTPサーバが公開するエンドポイント一覧と基底URLを返す。
 - needs_runtime=True / standalone_ok=False
@@ -1678,7 +1783,7 @@ flowchart LR
 
 ### bridge.externalControl — externalControl
 
-- kind: `bridge_method` / source: `bridge.py:865`
+- kind: `bridge_method` / source: `bridge.py:875`
 - signature: `externalControl(enabled=…)`
 - 要約: 外部制御モード(HTTP要求で自動ナビゲート)を取得/設定する。
 - needs_runtime=True / standalone_ok=False
@@ -1695,7 +1800,7 @@ flowchart LR
 
 ### bridge.generatePermalink — generatePermalink
 
-- kind: `bridge_method` / source: `bridge.py:885`
+- kind: `bridge_method` / source: `bridge.py:895`
 - signature: `generatePermalink(theme=…)`
 - 要約: 現在の地図ビューからパーマリンクURLを生成する。
 - needs_runtime=True / standalone_ok=False
@@ -1712,7 +1817,7 @@ flowchart LR
 
 ### bridge.getSettings — getSettings
 
-- kind: `bridge_method` / source: `bridge.py:1747`
+- kind: `bridge_method` / source: `bridge.py:1783`
 - signature: `getSettings()`
 - 要約: 設定(出力先ディレクトリ・優先ポート)とバージョンを返す。
 - needs_runtime=True / standalone_ok=False
@@ -1729,7 +1834,7 @@ flowchart LR
 
 ### bridge.kascImport — kascImport
 
-- kind: `bridge_method` / source: `bridge.py:1531`
+- kind: `bridge_method` / source: `bridge.py:1567`
 - signature: `kascImport(source=…, add_to_project=…, only_visible=…, apply_camera=…, group_prefix=…, replace=…, register_dem=…)`
 - 要約: .kasc+canvas_data/ を QGIS プロジェクトへ逆取り込みする。
 - needs_runtime=True / standalone_ok=False
@@ -1746,7 +1851,7 @@ flowchart LR
 
 ### bridge.kascInspect — kascInspect
 
-- kind: `bridge_method` / source: `bridge.py:1515`
+- kind: `bridge_method` / source: `bridge.py:1551`
 - signature: `kascInspect(source)`
 - 要約: .kasc を解析して一覧を返す(プロジェクト非変更の dry run)。
 - needs_runtime=True / standalone_ok=False
@@ -1763,8 +1868,8 @@ flowchart LR
 
 ### bridge.kasugaiExport — kasugaiExport
 
-- kind: `bridge_method` / source: `bridge.py:1156`
-- signature: `kasugaiExport(output_dir=…, open_app=…, native_formats=…, hidden_as_off=…, emit_themes=…, emit_bookmarks=…, emit_launchers=…, emit_zip=…, engine=…, install=…, route=…, use_existing=…, emit_atlas=…, fields=…, where=…, limit=…, link_files=…, vector_format=…, visible_data_only=…, progress_cb=…, site_control=…)`
+- kind: `bridge_method` / source: `bridge.py:1166`
+- signature: `kasugaiExport(output_dir=…, open_app=…, native_formats=…, hidden_as_off=…, emit_themes=…, emit_bookmarks=…, emit_launchers=…, emit_zip=…, engine=…, install=…, route=…, use_existing=…, emit_atlas=…, fields=…, where=…, limit=…, link_files=…, vector_format=…, visible_data_only=…, progress_cb=…, site_control=…, emit_developer_workspace=…, emit_engine_distribution=…)`
 - 要約: 表示中レイヤをKASUGAI Canvasプロジェクトとして出力・連携する。
 - needs_runtime=True / standalone_ok=False
 
@@ -1780,7 +1885,7 @@ flowchart LR
 
 ### bridge.listBookmarks — listBookmarks
 
-- kind: `bridge_method` / source: `bridge.py:1129`
+- kind: `bridge_method` / source: `bridge.py:1139`
 - signature: `listBookmarks()`
 - 要約: プロジェクト/ユーザブックマーク一覧(中心EPSG:3857)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1797,7 +1902,7 @@ flowchart LR
 
 ### bridge.listThemes — listThemes
 
-- kind: `bridge_method` / source: `bridge.py:1049`
+- kind: `bridge_method` / source: `bridge.py:1059`
 - signature: `listThemes()`
 - 要約: マップテーマ一覧・パネルコンボの現在選択を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1814,7 +1919,7 @@ flowchart LR
 
 ### bridge.liveAddFeatures — liveAddFeatures
 
-- kind: `bridge_method` / source: `bridge.py:2095`
+- kind: `bridge_method` / source: `bridge.py:2131`
 - signature: `liveAddFeatures(name=…, geojson=…, replace=…)`
 - 要約: GeoJSON をスクラッチ(memory)レイヤとしてプロジェクトへ
 - needs_runtime=True / standalone_ok=False
@@ -1831,7 +1936,7 @@ flowchart LR
 
 ### bridge.liveAddToCanvas — liveAddToCanvas
 
-- kind: `bridge_method` / source: `bridge.py:738`
+- kind: `bridge_method` / source: `bridge.py:748`
 - signature: `liveAddToCanvas(title=…)`
 - 要約: プロジェクトレイヤ(kasc タイトル)を Canvas へオンデマンド追加。
 - needs_runtime=True / standalone_ok=False
@@ -1848,7 +1953,7 @@ flowchart LR
 
 ### bridge.liveControls — liveControls
 
-- kind: `bridge_method` / source: `bridge.py:709`
+- kind: `bridge_method` / source: `bridge.py:719`
 - signature: `liveControls()`
 - 要約: Canvas Live 制御フラグ(follow/selection/qgis_follow)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1865,7 +1970,7 @@ flowchart LR
 
 ### bridge.liveSetControls — liveSetControls
 
-- kind: `bridge_method` / source: `bridge.py:714`
+- kind: `bridge_method` / source: `bridge.py:724`
 - signature: `liveSetControls(payload=…, follow=…, selection=…, qgis_follow=…)`
 - 要約: Canvas Live 制御フラグを更新する。
 - needs_runtime=True / standalone_ok=False
@@ -1882,7 +1987,7 @@ flowchart LR
 
 ### bridge.liveSyncFlush — liveSyncFlush
 
-- kind: `bridge_method` / source: `bridge.py:2071`
+- kind: `bridge_method` / source: `bridge.py:2107`
 - signature: `liveSyncFlush()`
 - 要約: 保留中の変更を即時 Live rev 更新+通知する。
 - needs_runtime=True / standalone_ok=False
@@ -1899,7 +2004,7 @@ flowchart LR
 
 ### bridge.liveSyncStart — liveSyncStart
 
-- kind: `bridge_method` / source: `bridge.py:2040`
+- kind: `bridge_method` / source: `bridge.py:2076`
 - signature: `liveSyncStart()`
 - 要約: 明示的な Live View 用の変更監視を開始する。
 - needs_runtime=True / standalone_ok=False
@@ -1916,7 +2021,7 @@ flowchart LR
 
 ### bridge.liveSyncStatus — liveSyncStatus
 
-- kind: `bridge_method` / source: `bridge.py:2025`
+- kind: `bridge_method` / source: `bridge.py:2061`
 - signature: `liveSyncStatus()`
 - 要約: ライブ連携の状態を返す。
 - needs_runtime=True / standalone_ok=False
@@ -1933,7 +2038,7 @@ flowchart LR
 
 ### bridge.liveSyncStop — liveSyncStop
 
-- kind: `bridge_method` / source: `bridge.py:2057`
+- kind: `bridge_method` / source: `bridge.py:2093`
 - signature: `liveSyncStop()`
 - 要約: 明示的な Live View 用の変更監視を停止する。
 - needs_runtime=True / standalone_ok=False
@@ -1950,7 +2055,7 @@ flowchart LR
 
 ### bridge.liveView — liveView
 
-- kind: `bridge_method` / source: `bridge.py:653`
+- kind: `bridge_method` / source: `bridge.py:663`
 - signature: `liveView(action=…, engine=…)`
 - 要約: Canvas live ビューの open/status(外部ブラウザ)。
 - needs_runtime=True / standalone_ok=False
@@ -1967,7 +2072,7 @@ flowchart LR
 
 ### bridge.liveWriteback — liveWriteback
 
-- kind: `bridge_method` / source: `bridge.py:2078`
+- kind: `bridge_method` / source: `bridge.py:2114`
 - signature: `liveWriteback(payload=…)`
 - 要約: Canvas 側の表示/フィルタ/テーマ状態を QGIS プロジェクトへ
 - needs_runtime=True / standalone_ok=False
@@ -1984,7 +2089,7 @@ flowchart LR
 
 ### bridge.macAuth — macAuth
 
-- kind: `bridge_method` / source: `bridge.py:1965`
+- kind: `bridge_method` / source: `bridge.py:2001`
 - signature: `macAuth(enabled=…, allowed=…, allow_loopback=…)`
 - 要約: MACアドレス認証を取得/設定する。
 - needs_runtime=True / standalone_ok=False
@@ -2001,7 +2106,7 @@ flowchart LR
 
 ### bridge.navigate — navigate
 
-- kind: `bridge_method` / source: `bridge.py:959`
+- kind: `bridge_method` / source: `bridge.py:969`
 - signature: `navigate(url)`
 - 要約: パーマリンクURLから地図ビューを移動する(モーダル無し)。
 - needs_runtime=True / standalone_ok=False
@@ -2018,7 +2123,7 @@ flowchart LR
 
 ### bridge.navigateTo — navigateTo
 
-- kind: `bridge_method` / source: `bridge.py:1016`
+- kind: `bridge_method` / source: `bridge.py:1026`
 - signature: `navigateTo(x=…, y=…, lat=…, lon=…, scale=…, zoom=…, crs=…, rotation=…, theme=…)`
 - 要約: 座標を直接指定して地図ビューを移動する。
 - needs_runtime=True / standalone_ok=False
@@ -2035,7 +2140,7 @@ flowchart LR
 
 ### bridge.openExportFolder — openExportFolder
 
-- kind: `bridge_method` / source: `bridge.py:1887`
+- kind: `bridge_method` / source: `bridge.py:1923`
 - signature: `openExportFolder()`
 - 要約: KASUGAI出力フォルダをOSのファイルマネージャで開く。
 - needs_runtime=True / standalone_ok=False
@@ -2052,7 +2157,7 @@ flowchart LR
 
 ### bridge.openExternal — openExternal
 
-- kind: `bridge_method` / source: `bridge.py:1139`
+- kind: `bridge_method` / source: `bridge.py:1149`
 - signature: `openExternal(service)`
 - 要約: KASUGAI Canvas を指定エンジンで起動する。
 - needs_runtime=True / standalone_ok=False
@@ -2069,7 +2174,7 @@ flowchart LR
 
 ### bridge.openKasugaiAdmin — openKasugaiAdmin
 
-- kind: `bridge_method` / source: `bridge.py:1915`
+- kind: `bridge_method` / source: `bridge.py:1951`
 - signature: `openKasugaiAdmin()`
 - 要約: KASUGAI Canvas の UI 設定管理画面をブラウザで開く。
 - needs_runtime=True / standalone_ok=False
@@ -2086,7 +2191,7 @@ flowchart LR
 
 ### bridge.openPanel — openPanel
 
-- kind: `bridge_method` / source: `bridge.py:624`
+- kind: `bridge_method` / source: `bridge.py:634`
 - signature: `openPanel()`
 - 要約: GeoWebViewドックパネルを生成・表示する(冪等、トグルではない)。
 - needs_runtime=True / standalone_ok=False
@@ -2103,7 +2208,7 @@ flowchart LR
 
 ### bridge.openPresent — openPresent
 
-- kind: `bridge_method` / source: `bridge.py:1898`
+- kind: `bridge_method` / source: `bridge.py:1934`
 - signature: `openPresent()`
 - 要約: キャンバス画面共有ページ(/present)をブラウザで開く。
 - needs_runtime=True / standalone_ok=False
@@ -2120,7 +2225,7 @@ flowchart LR
 
 ### bridge.pluginInfo — pluginInfo
 
-- kind: `bridge_method` / source: `bridge.py:541`
+- kind: `bridge_method` / source: `bridge.py:551`
 - signature: `pluginInfo()`
 - 要約: プラグインの自己記述(id/summary/when_to_use/methods)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -2137,7 +2242,7 @@ flowchart LR
 
 ### bridge.receivedHistory — receivedHistory
 
-- kind: `bridge_method` / source: `bridge.py:1931`
+- kind: `bridge_method` / source: `bridge.py:1967`
 - signature: `receivedHistory()`
 - 要約: 受領パーマリンク履歴(最新10件)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -2154,7 +2259,7 @@ flowchart LR
 
 ### bridge.saveTheme — saveTheme
 
-- kind: `bridge_method` / source: `bridge.py:1092`
+- kind: `bridge_method` / source: `bridge.py:1102`
 - signature: `saveTheme(name=…, overwrite=…)`
 - 要約: 現在のレイヤツリー状態をマップテーマとして保存する。
 - needs_runtime=True / standalone_ok=False
@@ -2171,7 +2276,7 @@ flowchart LR
 
 ### bridge.serverStatus — serverStatus
 
-- kind: `bridge_method` / source: `bridge.py:754`
+- kind: `bridge_method` / source: `bridge.py:764`
 - signature: `serverStatus(deep=…)`
 - 要約: HTTPサーバの稼働状態・ポート・URLを返す。
 - needs_runtime=True / standalone_ok=False
@@ -2188,7 +2293,7 @@ flowchart LR
 
 ### bridge.setPort — setPort
 
-- kind: `bridge_method` / source: `bridge.py:821`
+- kind: `bridge_method` / source: `bridge.py:831`
 - signature: `setPort(port)`
 - 要約: 優先ポートを設定する。起動中ならそのポートで再起動する。
 - needs_runtime=True / standalone_ok=False
@@ -2205,7 +2310,7 @@ flowchart LR
 
 ### bridge.setSettings — setSettings
 
-- kind: `bridge_method` / source: `bridge.py:1777`
+- kind: `bridge_method` / source: `bridge.py:1813`
 - signature: `setSettings(settings=…)`
 - 要約: 設定を変更する。
 - needs_runtime=True / standalone_ok=False
@@ -2222,7 +2327,7 @@ flowchart LR
 
 ### bridge.startServer — startServer
 
-- kind: `bridge_method` / source: `bridge.py:779`
+- kind: `bridge_method` / source: `bridge.py:789`
 - signature: `startServer(port=…)`
 - 要約: HTTPサーバを起動する。port指定時はそのポートを優先する。
 - needs_runtime=True / standalone_ok=False
@@ -2239,7 +2344,7 @@ flowchart LR
 
 ### bridge.status — status
 
-- kind: `bridge_method` / source: `bridge.py:568`
+- kind: `bridge_method` / source: `bridge.py:578`
 - signature: `status()`
 - 要約: パネル・サーバ・キャンバス・入出力欄の実行時状態を返す。
 - needs_runtime=True / standalone_ok=False
@@ -2256,7 +2361,7 @@ flowchart LR
 
 ### bridge.stopServer — stopServer
 
-- kind: `bridge_method` / source: `bridge.py:812`
+- kind: `bridge_method` / source: `bridge.py:822`
 - signature: `stopServer()`
 - 要約: HTTPサーバを停止する。
 - needs_runtime=True / standalone_ok=False
@@ -2273,7 +2378,7 @@ flowchart LR
 
 ### bridge.xyzExport — xyzExport
 
-- kind: `bridge_method` / source: `bridge.py:1441`
+- kind: `bridge_method` / source: `bridge.py:1477`
 - signature: `xyzExport(layers=…, zmin=…, zmax=…, out_dir=…, add_to_project=…, progress_cb=…)`
 - 要約: 指定レイヤだけを XYZ タイルへ焼き付ける(独立機能)。
 - needs_runtime=True / standalone_ok=False
@@ -2290,7 +2395,7 @@ flowchart LR
 
 ### registry.kasugai_export.py:register_kasugai_project — register_kasugai_project
 
-- kind: `registry` / source: `kasugai_export.py:6120`
+- kind: `registry` / source: `kasugai_export.py:7845`
 - signature: `register_kasugai_project(kasc_path, port=…, engine=…)`
 - 要約: POST /api/projects/register で.kascを外部プロジェクト登録する。
 - needs_runtime=True / standalone_ok=False
@@ -2322,52 +2427,52 @@ flowchart LR
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
-### integration.bridge.py:1894 — QDesktopServices.openUrl
+### integration.bridge.py:1930 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `bridge.py:1894`
+- kind: `integration` / source: `bridge.py:1930`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_bridge_py_1894["呼出元"] --> H_integration_bridge_py_1894["QDesktopServices.openUrl"]
-  H_integration_bridge_py_1894 --> R_integration_bridge_py_1894["QGIS/ランタイムAPI"]
-  R_integration_bridge_py_1894 --> OUT["結果"]
+  E_integration_bridge_py_1930["呼出元"] --> H_integration_bridge_py_1930["QDesktopServices.openUrl"]
+  H_integration_bridge_py_1930 --> R_integration_bridge_py_1930["QGIS/ランタイムAPI"]
+  R_integration_bridge_py_1930 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.bridge.py:510 — QDesktopServices.openUrl
+### integration.bridge.py:520 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `bridge.py:510`
+- kind: `integration` / source: `bridge.py:520`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_bridge_py_510["呼出元"] --> H_integration_bridge_py_510["QDesktopServices.openUrl"]
-  H_integration_bridge_py_510 --> R_integration_bridge_py_510["QGIS/ランタイムAPI"]
-  R_integration_bridge_py_510 --> OUT["結果"]
+  E_integration_bridge_py_520["呼出元"] --> H_integration_bridge_py_520["QDesktopServices.openUrl"]
+  H_integration_bridge_py_520 --> R_integration_bridge_py_520["QGIS/ランタイムAPI"]
+  R_integration_bridge_py_520 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.bridge.py:512 — webbrowser.open
+### integration.bridge.py:522 — webbrowser.open
 
-- kind: `integration` / source: `bridge.py:512`
+- kind: `integration` / source: `bridge.py:522`
 - signature: `webbrowser.open(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_bridge_py_512["呼出元"] --> H_integration_bridge_py_512["webbrowser.open"]
-  H_integration_bridge_py_512 --> R_integration_bridge_py_512["QGIS/ランタイムAPI"]
-  R_integration_bridge_py_512 --> OUT["結果"]
+  E_integration_bridge_py_522["呼出元"] --> H_integration_bridge_py_522["webbrowser.open"]
+  H_integration_bridge_py_522 --> R_integration_bridge_py_522["QGIS/ランタイムAPI"]
+  R_integration_bridge_py_522 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
@@ -2390,390 +2495,322 @@ flowchart LR
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.kasugai_export.py:6255 — subprocess.Popen
+### integration.kasugai_export.py:7980 — subprocess.Popen
 
-- kind: `integration` / source: `kasugai_export.py:6255`
+- kind: `integration` / source: `kasugai_export.py:7980`
 - signature: `subprocess.Popen(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_kasugai_export_py_6255["呼出元"] --> H_integration_kasugai_export_py_6255["subprocess.Popen"]
-  H_integration_kasugai_export_py_6255 --> R_integration_kasugai_export_py_6255["QGIS/ランタイムAPI"]
-  R_integration_kasugai_export_py_6255 --> OUT["結果"]
+  E_integration_kasugai_export_py_7980["呼出元"] --> H_integration_kasugai_export_py_7980["subprocess.Popen"]
+  H_integration_kasugai_export_py_7980 --> R_integration_kasugai_export_py_7980["QGIS/ランタイムAPI"]
+  R_integration_kasugai_export_py_7980 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.kasugai_export.py:6492 — subprocess.Popen
+### integration.kasugai_export.py:8217 — subprocess.Popen
 
-- kind: `integration` / source: `kasugai_export.py:6492`
+- kind: `integration` / source: `kasugai_export.py:8217`
 - signature: `subprocess.Popen(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_kasugai_export_py_6492["呼出元"] --> H_integration_kasugai_export_py_6492["subprocess.Popen"]
-  H_integration_kasugai_export_py_6492 --> R_integration_kasugai_export_py_6492["QGIS/ランタイムAPI"]
-  R_integration_kasugai_export_py_6492 --> OUT["結果"]
+  E_integration_kasugai_export_py_8217["呼出元"] --> H_integration_kasugai_export_py_8217["subprocess.Popen"]
+  H_integration_kasugai_export_py_8217 --> R_integration_kasugai_export_py_8217["QGIS/ランタイムAPI"]
+  R_integration_kasugai_export_py_8217 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:1187 — QDesktopServices.openUrl
+### integration.plugin.py:1287 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:1187`
+- kind: `integration` / source: `plugin.py:1287`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_1187["呼出元"] --> H_integration_plugin_py_1187["QDesktopServices.openUrl"]
-  H_integration_plugin_py_1187 --> R_integration_plugin_py_1187["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_1187 --> OUT["結果"]
+  E_integration_plugin_py_1287["呼出元"] --> H_integration_plugin_py_1287["QDesktopServices.openUrl"]
+  H_integration_plugin_py_1287 --> R_integration_plugin_py_1287["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_1287 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:1214 — subprocess.Popen
+### integration.plugin.py:1314 — subprocess.Popen
 
-- kind: `integration` / source: `plugin.py:1214`
+- kind: `integration` / source: `plugin.py:1314`
 - signature: `subprocess.Popen(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_1214["呼出元"] --> H_integration_plugin_py_1214["subprocess.Popen"]
-  H_integration_plugin_py_1214 --> R_integration_plugin_py_1214["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_1214 --> OUT["結果"]
+  E_integration_plugin_py_1314["呼出元"] --> H_integration_plugin_py_1314["subprocess.Popen"]
+  H_integration_plugin_py_1314 --> R_integration_plugin_py_1314["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_1314 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2141 — QDesktopServices.openUrl
+### integration.plugin.py:2241 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2141`
+- kind: `integration` / source: `plugin.py:2241`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2141["呼出元"] --> H_integration_plugin_py_2141["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2141 --> R_integration_plugin_py_2141["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2141 --> OUT["結果"]
+  E_integration_plugin_py_2241["呼出元"] --> H_integration_plugin_py_2241["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2241 --> R_integration_plugin_py_2241["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2241 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2305 — QDesktopServices.openUrl
+### integration.plugin.py:2413 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2305`
+- kind: `integration` / source: `plugin.py:2413`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2305["呼出元"] --> H_integration_plugin_py_2305["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2305 --> R_integration_plugin_py_2305["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2305 --> OUT["結果"]
+  E_integration_plugin_py_2413["呼出元"] --> H_integration_plugin_py_2413["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2413 --> R_integration_plugin_py_2413["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2413 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2320 — QDesktopServices.openUrl
+### integration.plugin.py:2428 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2320`
+- kind: `integration` / source: `plugin.py:2428`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2320["呼出元"] --> H_integration_plugin_py_2320["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2320 --> R_integration_plugin_py_2320["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2320 --> OUT["結果"]
+  E_integration_plugin_py_2428["呼出元"] --> H_integration_plugin_py_2428["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2428 --> R_integration_plugin_py_2428["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2428 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2365 — QDesktopServices.openUrl
+### integration.plugin.py:2473 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2365`
+- kind: `integration` / source: `plugin.py:2473`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2365["呼出元"] --> H_integration_plugin_py_2365["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2365 --> R_integration_plugin_py_2365["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2365 --> OUT["結果"]
+  E_integration_plugin_py_2473["呼出元"] --> H_integration_plugin_py_2473["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2473 --> R_integration_plugin_py_2473["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2473 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2662 — QDesktopServices.openUrl
+### integration.plugin.py:2845 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2662`
+- kind: `integration` / source: `plugin.py:2845`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2662["呼出元"] --> H_integration_plugin_py_2662["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2662 --> R_integration_plugin_py_2662["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2662 --> OUT["結果"]
+  E_integration_plugin_py_2845["呼出元"] --> H_integration_plugin_py_2845["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2845 --> R_integration_plugin_py_2845["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2845 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:3031 — QDesktopServices.openUrl
+### integration.plugin.py:3214 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:3031`
+- kind: `integration` / source: `plugin.py:3214`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_3031["呼出元"] --> H_integration_plugin_py_3031["QDesktopServices.openUrl"]
-  H_integration_plugin_py_3031 --> R_integration_plugin_py_3031["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_3031 --> OUT["結果"]
+  E_integration_plugin_py_3214["呼出元"] --> H_integration_plugin_py_3214["QDesktopServices.openUrl"]
+  H_integration_plugin_py_3214 --> R_integration_plugin_py_3214["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_3214 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.server_manager.py:1290 — subprocess.check_output
+### integration.server_manager.py:1293 — subprocess.check_output
 
-- kind: `integration` / source: `server_manager.py:1290`
+- kind: `integration` / source: `server_manager.py:1293`
 - signature: `subprocess.check_output(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_server_manager_py_1290["呼出元"] --> H_integration_server_manager_py_1290["subprocess.check_output"]
-  H_integration_server_manager_py_1290 --> R_integration_server_manager_py_1290["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_1290 --> OUT["結果"]
+  E_integration_server_manager_py_1293["呼出元"] --> H_integration_server_manager_py_1293["subprocess.check_output"]
+  H_integration_server_manager_py_1293 --> R_integration_server_manager_py_1293["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_1293 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.server_manager.py:1319 — subprocess.check_output
+### integration.server_manager.py:1322 — subprocess.check_output
 
-- kind: `integration` / source: `server_manager.py:1319`
+- kind: `integration` / source: `server_manager.py:1322`
 - signature: `subprocess.check_output(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_server_manager_py_1319["呼出元"] --> H_integration_server_manager_py_1319["subprocess.check_output"]
-  H_integration_server_manager_py_1319 --> R_integration_server_manager_py_1319["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_1319 --> OUT["結果"]
+  E_integration_server_manager_py_1322["呼出元"] --> H_integration_server_manager_py_1322["subprocess.check_output"]
+  H_integration_server_manager_py_1322 --> R_integration_server_manager_py_1322["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_1322 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.server_manager.py:1323 — subprocess.check_output
+### integration.server_manager.py:1326 — subprocess.check_output
 
-- kind: `integration` / source: `server_manager.py:1323`
+- kind: `integration` / source: `server_manager.py:1326`
 - signature: `subprocess.check_output(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_server_manager_py_1323["呼出元"] --> H_integration_server_manager_py_1323["subprocess.check_output"]
-  H_integration_server_manager_py_1323 --> R_integration_server_manager_py_1323["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_1323 --> OUT["結果"]
+  E_integration_server_manager_py_1326["呼出元"] --> H_integration_server_manager_py_1326["subprocess.check_output"]
+  H_integration_server_manager_py_1326 --> R_integration_server_manager_py_1326["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_1326 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.server_manager.py:1327 — subprocess.check_output
+### integration.server_manager.py:1330 — subprocess.check_output
 
-- kind: `integration` / source: `server_manager.py:1327`
+- kind: `integration` / source: `server_manager.py:1330`
 - signature: `subprocess.check_output(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_server_manager_py_1327["呼出元"] --> H_integration_server_manager_py_1327["subprocess.check_output"]
-  H_integration_server_manager_py_1327 --> R_integration_server_manager_py_1327["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_1327 --> OUT["結果"]
+  E_integration_server_manager_py_1330["呼出元"] --> H_integration_server_manager_py_1330["subprocess.check_output"]
+  H_integration_server_manager_py_1330 --> R_integration_server_manager_py_1330["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_1330 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.server_manager.py:3378 — _socket.socket
+### integration.server_manager.py:3412 — _socket.socket
 
-- kind: `integration` / source: `server_manager.py:3378`
+- kind: `integration` / source: `server_manager.py:3412`
 - signature: `_socket.socket(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_server_manager_py_3378["呼出元"] --> H_integration_server_manager_py_3378["_socket.socket"]
-  H_integration_server_manager_py_3378 --> R_integration_server_manager_py_3378["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_3378 --> OUT["結果"]
+  E_integration_server_manager_py_3412["呼出元"] --> H_integration_server_manager_py_3412["_socket.socket"]
+  H_integration_server_manager_py_3412 --> R_integration_server_manager_py_3412["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_3412 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.server_manager.py:3424 — socket.socket
+### integration.server_manager.py:3458 — socket.socket
 
-- kind: `integration` / source: `server_manager.py:3424`
+- kind: `integration` / source: `server_manager.py:3458`
 - signature: `socket.socket(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_server_manager_py_3424["呼出元"] --> H_integration_server_manager_py_3424["socket.socket"]
-  H_integration_server_manager_py_3424 --> R_integration_server_manager_py_3424["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_3424 --> OUT["結果"]
+  E_integration_server_manager_py_3458["呼出元"] --> H_integration_server_manager_py_3458["socket.socket"]
+  H_integration_server_manager_py_3458 --> R_integration_server_manager_py_3458["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_3458 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.server_manager.py:349 — socket.socket
+### integration.server_manager.py:351 — socket.socket
 
-- kind: `integration` / source: `server_manager.py:349`
+- kind: `integration` / source: `server_manager.py:351`
 - signature: `socket.socket(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_server_manager_py_349["呼出元"] --> H_integration_server_manager_py_349["socket.socket"]
-  H_integration_server_manager_py_349 --> R_integration_server_manager_py_349["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_349 --> OUT["結果"]
+  E_integration_server_manager_py_351["呼出元"] --> H_integration_server_manager_py_351["socket.socket"]
+  H_integration_server_manager_py_351 --> R_integration_server_manager_py_351["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_351 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.server_manager.py:3502 — socket.gethostname
+### integration.server_manager.py:3536 — socket.gethostname
 
-- kind: `integration` / source: `server_manager.py:3502`
+- kind: `integration` / source: `server_manager.py:3536`
 - signature: `socket.gethostname(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_server_manager_py_3502["呼出元"] --> H_integration_server_manager_py_3502["socket.gethostname"]
-  H_integration_server_manager_py_3502 --> R_integration_server_manager_py_3502["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_3502 --> OUT["結果"]
+  E_integration_server_manager_py_3536["呼出元"] --> H_integration_server_manager_py_3536["socket.gethostname"]
+  H_integration_server_manager_py_3536 --> R_integration_server_manager_py_3536["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_3536 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.server_manager.py:3506 — socket.getaddrinfo
+### integration.server_manager.py:354 — server_socket.bind
 
-- kind: `integration` / source: `server_manager.py:3506`
-- signature: `socket.getaddrinfo(…)`
-- 要約: 外部連携呼出
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_integration_server_manager_py_3506["呼出元"] --> H_integration_server_manager_py_3506["socket.getaddrinfo"]
-  H_integration_server_manager_py_3506 --> R_integration_server_manager_py_3506["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_3506 --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **untested**  — auto-added
-
-### integration.server_manager.py:352 — server_socket.bind
-
-- kind: `integration` / source: `server_manager.py:352`
+- kind: `integration` / source: `server_manager.py:354`
 - signature: `server_socket.bind(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_server_manager_py_352["呼出元"] --> H_integration_server_manager_py_352["server_socket.bind"]
-  H_integration_server_manager_py_352 --> R_integration_server_manager_py_352["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_352 --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **skip** 2026-12-01T21:52:10+09:00 — 連携呼出点の記録(実連携実行はbridge_method等で確認)
-
-### integration.server_manager.py:353 — server_socket.listen
-
-- kind: `integration` / source: `server_manager.py:353`
-- signature: `server_socket.listen(…)`
-- 要約: 外部連携呼出
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_integration_server_manager_py_353["呼出元"] --> H_integration_server_manager_py_353["server_socket.listen"]
-  H_integration_server_manager_py_353 --> R_integration_server_manager_py_353["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_353 --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **skip** 2026-12-01T21:52:10+09:00 — 連携呼出点の記録(実連携実行はbridge_method等で確認)
-
-### integration.server_manager.py:3535 — subprocess.run
-
-- kind: `integration` / source: `server_manager.py:3535`
-- signature: `subprocess.run(…)`
-- 要約: 外部連携呼出
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_integration_server_manager_py_3535["呼出元"] --> H_integration_server_manager_py_3535["subprocess.run"]
-  H_integration_server_manager_py_3535 --> R_integration_server_manager_py_3535["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_3535 --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=連携先の実在/生成物を確認
-- 結果: **untested**  — auto-added
-
-### integration.server_manager.py:354 — server_socket.settimeout
-
-- kind: `integration` / source: `server_manager.py:354`
-- signature: `server_socket.settimeout(…)`
-- 要約: 外部連携呼出
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_integration_server_manager_py_354["呼出元"] --> H_integration_server_manager_py_354["server_socket.settimeout"]
+  E_integration_server_manager_py_354["呼出元"] --> H_integration_server_manager_py_354["server_socket.bind"]
   H_integration_server_manager_py_354 --> R_integration_server_manager_py_354["QGIS/ランタイムAPI"]
   R_integration_server_manager_py_354 --> OUT["結果"]
 ```
@@ -2781,69 +2818,137 @@ flowchart LR
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.server_manager.py:3611 — subprocess.run
+### integration.server_manager.py:3540 — socket.getaddrinfo
 
-- kind: `integration` / source: `server_manager.py:3611`
-- signature: `subprocess.run(…)`
+- kind: `integration` / source: `server_manager.py:3540`
+- signature: `socket.getaddrinfo(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_server_manager_py_3611["呼出元"] --> H_integration_server_manager_py_3611["subprocess.run"]
-  H_integration_server_manager_py_3611 --> R_integration_server_manager_py_3611["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_3611 --> OUT["結果"]
+  E_integration_server_manager_py_3540["呼出元"] --> H_integration_server_manager_py_3540["socket.getaddrinfo"]
+  H_integration_server_manager_py_3540 --> R_integration_server_manager_py_3540["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_3540 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.server_manager.py:3727 — subprocess.run
+### integration.server_manager.py:355 — server_socket.listen
 
-- kind: `integration` / source: `server_manager.py:3727`
-- signature: `subprocess.run(…)`
+- kind: `integration` / source: `server_manager.py:355`
+- signature: `server_socket.listen(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_server_manager_py_3727["呼出元"] --> H_integration_server_manager_py_3727["subprocess.run"]
-  H_integration_server_manager_py_3727 --> R_integration_server_manager_py_3727["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_3727 --> OUT["結果"]
+  E_integration_server_manager_py_355["呼出元"] --> H_integration_server_manager_py_355["server_socket.listen"]
+  H_integration_server_manager_py_355 --> R_integration_server_manager_py_355["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_355 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.server_manager.py:3782 — subprocess.run
+### integration.server_manager.py:356 — server_socket.settimeout
 
-- kind: `integration` / source: `server_manager.py:3782`
-- signature: `subprocess.run(…)`
+- kind: `integration` / source: `server_manager.py:356`
+- signature: `server_socket.settimeout(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_server_manager_py_3782["呼出元"] --> H_integration_server_manager_py_3782["subprocess.run"]
-  H_integration_server_manager_py_3782 --> R_integration_server_manager_py_3782["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_3782 --> OUT["結果"]
+  E_integration_server_manager_py_356["呼出元"] --> H_integration_server_manager_py_356["server_socket.settimeout"]
+  H_integration_server_manager_py_356 --> R_integration_server_manager_py_356["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_356 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.server_manager.py:3795 — subprocess.run
+### integration.server_manager.py:3569 — subprocess.run
 
-- kind: `integration` / source: `server_manager.py:3795`
+- kind: `integration` / source: `server_manager.py:3569`
 - signature: `subprocess.run(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_server_manager_py_3795["呼出元"] --> H_integration_server_manager_py_3795["subprocess.run"]
-  H_integration_server_manager_py_3795 --> R_integration_server_manager_py_3795["QGIS/ランタイムAPI"]
-  R_integration_server_manager_py_3795 --> OUT["結果"]
+  E_integration_server_manager_py_3569["呼出元"] --> H_integration_server_manager_py_3569["subprocess.run"]
+  H_integration_server_manager_py_3569 --> R_integration_server_manager_py_3569["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_3569 --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=連携先の実在/生成物を確認
+- 結果: **untested**  — auto-added
+
+### integration.server_manager.py:3645 — subprocess.run
+
+- kind: `integration` / source: `server_manager.py:3645`
+- signature: `subprocess.run(…)`
+- 要約: 外部連携呼出
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_integration_server_manager_py_3645["呼出元"] --> H_integration_server_manager_py_3645["subprocess.run"]
+  H_integration_server_manager_py_3645 --> R_integration_server_manager_py_3645["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_3645 --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=連携先の実在/生成物を確認
+- 結果: **untested**  — auto-added
+
+### integration.server_manager.py:3761 — subprocess.run
+
+- kind: `integration` / source: `server_manager.py:3761`
+- signature: `subprocess.run(…)`
+- 要約: 外部連携呼出
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_integration_server_manager_py_3761["呼出元"] --> H_integration_server_manager_py_3761["subprocess.run"]
+  H_integration_server_manager_py_3761 --> R_integration_server_manager_py_3761["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_3761 --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=連携先の実在/生成物を確認
+- 結果: **untested**  — auto-added
+
+### integration.server_manager.py:3816 — subprocess.run
+
+- kind: `integration` / source: `server_manager.py:3816`
+- signature: `subprocess.run(…)`
+- 要約: 外部連携呼出
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_integration_server_manager_py_3816["呼出元"] --> H_integration_server_manager_py_3816["subprocess.run"]
+  H_integration_server_manager_py_3816 --> R_integration_server_manager_py_3816["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_3816 --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=連携先の実在/生成物を確認
+- 結果: **untested**  — auto-added
+
+### integration.server_manager.py:3829 — subprocess.run
+
+- kind: `integration` / source: `server_manager.py:3829`
+- signature: `subprocess.run(…)`
+- 要約: 外部連携呼出
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_integration_server_manager_py_3829["呼出元"] --> H_integration_server_manager_py_3829["subprocess.run"]
+  H_integration_server_manager_py_3829 --> R_integration_server_manager_py_3829["QGIS/ランタイムAPI"]
+  R_integration_server_manager_py_3829 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
@@ -2902,7 +3007,7 @@ flowchart LR
 
 ### logic_fn.canvas_embed_host.py:main — main
 
-- kind: `logic_fn` / source: `canvas_embed_host.py:59`
+- kind: `logic_fn` / source: `canvas_embed_host.py:109`
 - signature: `main()`
 - 要約: 
 - needs_runtime=False / standalone_ok=True
@@ -3030,7 +3135,7 @@ flowchart LR
 
 ### logic_fn.kasc_import.py:dem_preset_state — dem_preset_state
 
-- kind: `logic_fn` / source: `kasc_import.py:2036`
+- kind: `logic_fn` / source: `kasc_import.py:2234`
 - signature: `dem_preset_state(project=…)`
 - 要約: レイヤツリーの ``DEM`` グループ状態を返す(QGIS依存)。
 - needs_runtime=True / standalone_ok=False
@@ -3047,7 +3152,7 @@ flowchart LR
 
 ### logic_fn.kasc_import.py:ensure_dem_preset_layers — ensure_dem_preset_layers
 
-- kind: `logic_fn` / source: `kasc_import.py:2072`
+- kind: `logic_fn` / source: `kasc_import.py:2270`
 - signature: `ensure_dem_preset_layers(project=…, force=…)`
 - 要約: DEM が無いプロジェクトへ Canvas DEM プリセット群を追加する。
 - needs_runtime=True / standalone_ok=False
@@ -3064,7 +3169,7 @@ flowchart LR
 
 ### logic_fn.kasc_import.py:import_kasc — import_kasc
 
-- kind: `logic_fn` / source: `kasc_import.py:2106`
+- kind: `logic_fn` / source: `kasc_import.py:2304`
 - signature: `import_kasc(source, iface=…, add_to_project=…, only_visible=…, apply_camera=…, group_prefix=…, replace=…, timeout=…, register_dem=…)`
 - 要約: .kasc を QGIS プロジェクトへ再構成する(GUIスレッド前提)。
 - needs_runtime=True / standalone_ok=False
@@ -3081,7 +3186,7 @@ flowchart LR
 
 ### logic_fn.kasc_import.py:inspect_kasc — inspect_kasc
 
-- kind: `logic_fn` / source: `kasc_import.py:464`
+- kind: `logic_fn` / source: `kasc_import.py:491`
 - signature: `inspect_kasc(source, timeout=…)`
 - 要約: .kasc を解析し参照を解決した一覧を返す(QGIS副作用なし)。
 - needs_runtime=True / standalone_ok=False
@@ -3115,7 +3220,7 @@ flowchart LR
 
 ### logic_fn.kasc_import.py:resolve_ref — resolve_ref
 
-- kind: `logic_fn` / source: `kasc_import.py:303`
+- kind: `logic_fn` / source: `kasc_import.py:327`
 - signature: `resolve_ref(ref, base)`
 - 要約: canvas_data/x.gpkg 等の相対参照を base(.kasc の所在)から絶対化する。
 - needs_runtime=True / standalone_ok=False
@@ -3132,7 +3237,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:build_export_zip — build_export_zip
 
-- kind: `logic_fn` / source: `kasugai_export.py:6052`
+- kind: `logic_fn` / source: `kasugai_export.py:7771`
 - signature: `build_export_zip(out_dir=…)`
 - 要約: エクスポート物一式を kasugai_canvas_<tag>.zip 相当の bytes で返す。
 - needs_runtime=True / standalone_ok=False
@@ -3149,7 +3254,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:build_hosted_view_url — build_hosted_view_url
 
-- kind: `logic_fn` / source: `kasugai_export.py:1127`
+- kind: `logic_fn` / source: `kasugai_export.py:1721`
 - signature: `build_hosted_view_url(kasc_path, engine=…, port=…, channel=…)`
 - 要約: ホスト版エンジン + geo_webviewサーバのデータ配信で .kasc を開くURL。
 - needs_runtime=True / standalone_ok=False
@@ -3166,7 +3271,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:build_kasugai_url — build_kasugai_url
 
-- kind: `logic_fn` / source: `kasugai_export.py:6102`
+- kind: `logic_fn` / source: `kasugai_export.py:7827`
 - signature: `build_kasugai_url(project_id, engine=…, port=…)`
 - 要約: KASUGAI Canvas のプロジェクトURLを構築する。
 - needs_runtime=True / standalone_ok=False
@@ -3183,7 +3288,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:build_local_view_url — build_local_view_url
 
-- kind: `logic_fn` / source: `kasugai_export.py:6214`
+- kind: `logic_fn` / source: `kasugai_export.py:7939`
 - signature: `build_local_view_url(kasc_path, engine=…, port=…)`
 - 要約: geo_webview の HTTP サーバ経由で .kasc を開くURLを組み立てる。
 - needs_runtime=True / standalone_ok=False
@@ -3198,9 +3303,77 @@ flowchart LR
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
+### logic_fn.kasugai_export.py:canvas_engine_zip_url — canvas_engine_zip_url
+
+- kind: `logic_fn` / source: `kasugai_export.py:6208`
+- signature: `canvas_engine_zip_url(channel=…)`
+- 要約: ホスト版/ミラー配布の canvas-engine.zip URL を返す。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_canvas_engine_zip_url["呼出元"] --> H_logic_fn_kasugai_export_py_canvas_engine_zip_url["canvas_engine_zip_url"]
+  H_logic_fn_kasugai_export_py_canvas_engine_zip_url --> R_logic_fn_kasugai_export_py_canvas_engine_zip_url["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_canvas_engine_zip_url --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
+### logic_fn.kasugai_export.py:canvas_ui_config_sample_url — canvas_ui_config_sample_url
+
+- kind: `logic_fn` / source: `kasugai_export.py:6270`
+- signature: `canvas_ui_config_sample_url(channel=…)`
+- 要約: ホスト版/ミラー配布の ui.config.sample.json URL を返す。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_canvas_ui_config_sample_url["呼出元"] --> H_logic_fn_kasugai_export_py_canvas_ui_config_sample_url["canvas_ui_config_sample_url"]
+  H_logic_fn_kasugai_export_py_canvas_ui_config_sample_url --> R_logic_fn_kasugai_export_py_canvas_ui_config_sample_url["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_canvas_ui_config_sample_url --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
+### logic_fn.kasugai_export.py:copy_canvas_server_exe — copy_canvas_server_exe
+
+- kind: `logic_fn` / source: `kasugai_export.py:5680`
+- signature: `copy_canvas_server_exe(out_dir)`
+- 要約: export フォルダへ canvas-server.exe をコピーする。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_copy_canvas_server_exe["呼出元"] --> H_logic_fn_kasugai_export_py_copy_canvas_server_exe["copy_canvas_server_exe"]
+  H_logic_fn_kasugai_export_py_copy_canvas_server_exe --> R_logic_fn_kasugai_export_py_copy_canvas_server_exe["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_copy_canvas_server_exe --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
+### logic_fn.kasugai_export.py:copy_developer_workspace — copy_developer_workspace
+
+- kind: `logic_fn` / source: `kasugai_export.py:5972`
+- signature: `copy_developer_workspace(out_dir, template_dir=…, allow_remote=…)`
+- 要約: AI開発ワークスペースのテンプレートを export フォルダへ展開する。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_copy_developer_workspace["呼出元"] --> H_logic_fn_kasugai_export_py_copy_developer_workspace["copy_developer_workspace"]
+  H_logic_fn_kasugai_export_py_copy_developer_workspace --> R_logic_fn_kasugai_export_py_copy_developer_workspace["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_copy_developer_workspace --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
 ### logic_fn.kasugai_export.py:default_install_dir — default_install_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:6355`
+- kind: `logic_fn` / source: `kasugai_export.py:8080`
 - signature: `default_install_dir()`
 - 要約: 既定インストール先。インストーラ既定の C:\kasugai\kasugai_canvas
 - needs_runtime=True / standalone_ok=False
@@ -3217,7 +3390,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:default_output_dir — default_output_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:538`
+- kind: `logic_fn` / source: `kasugai_export.py:1009`
 - signature: `default_output_dir()`
 - 要約: 既定出力先: <ドキュメント>/kasugai_canvas_qgis。
 - needs_runtime=True / standalone_ok=False
@@ -3234,7 +3407,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:detect_kasugai — detect_kasugai
 
-- kind: `logic_fn` / source: `kasugai_export.py:6087`
+- kind: `logic_fn` / source: `kasugai_export.py:7812`
 - signature: `detect_kasugai(port=…)`
 - 要約: KASUGAIローカルサーバが稼働していればcapabilitiesを返す。
 - needs_runtime=True / standalone_ok=False
@@ -3251,7 +3424,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:detect_kasugai_install_dir — detect_kasugai_install_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:611`
+- kind: `logic_fn` / source: `kasugai_export.py:1082`
 - signature: `detect_kasugai_install_dir()`
 - 要約: KASUGAI Canvas のインストール先を特定して返す（見つからなければ None）。
 - needs_runtime=True / standalone_ok=False
@@ -3266,9 +3439,43 @@ flowchart LR
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
+### logic_fn.kasugai_export.py:effective_output_dir — effective_output_dir
+
+- kind: `logic_fn` / source: `kasugai_export.py:1174`
+- signature: `effective_output_dir(out_dir=…, link_files=…, vector_format=…)`
+- 要約: 実際の .kasc 出力先を解決する(表示用・bridge の既定解決用)。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_effective_output_dir["呼出元"] --> H_logic_fn_kasugai_export_py_effective_output_dir["effective_output_dir"]
+  H_logic_fn_kasugai_export_py_effective_output_dir --> R_logic_fn_kasugai_export_py_effective_output_dir["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_effective_output_dir --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
+### logic_fn.kasugai_export.py:ensure_canvas_server_exe — ensure_canvas_server_exe
+
+- kind: `logic_fn` / source: `kasugai_export.py:5644`
+- signature: `ensure_canvas_server_exe()`
+- 要約: canvas-server.exe を確保してパスを返す。取得できなければ None。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_ensure_canvas_server_exe["呼出元"] --> H_logic_fn_kasugai_export_py_ensure_canvas_server_exe["ensure_canvas_server_exe"]
+  H_logic_fn_kasugai_export_py_ensure_canvas_server_exe --> R_logic_fn_kasugai_export_py_ensure_canvas_server_exe["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_ensure_canvas_server_exe --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
 ### logic_fn.kasugai_export.py:ensure_kasugai_running — ensure_kasugai_running
 
-- kind: `logic_fn` / source: `kasugai_export.py:6302`
+- kind: `logic_fn` / source: `kasugai_export.py:8027`
 - signature: `ensure_kasugai_running(kasc_path=…, timeout=…, pump_events=…)`
 - 要約: KASUGAI Canvas ローカルサーバを使える状態にして capabilities を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3285,7 +3492,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:existing_export — existing_export
 
-- kind: `logic_fn` / source: `kasugai_export.py:700`
+- kind: `logic_fn` / source: `kasugai_export.py:1213`
 - signature: `existing_export(output_dir=…)`
 - 要約: 既にエクスポート済みの ``kasugai_canvas.kasc`` を探す。
 - needs_runtime=True / standalone_ok=False
@@ -3302,8 +3509,8 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:export_kasugai_project — export_kasugai_project
 
-- kind: `logic_fn` / source: `kasugai_export.py:4954`
-- signature: `export_kasugai_project(iface, out_dir=…, visible_only=…, native_formats=…, hidden_as_off=…, emit_themes=…, emit_bookmarks=…, emit_launchers=…, emit_zip=…, emit_atlas=…, changed=…, fields=…, where=…, limit=…, link_files=…, vector_format=…, visible_data_only=…, progress_cb=…, site_control=…)`
+- kind: `logic_fn` / source: `kasugai_export.py:6462`
+- signature: `export_kasugai_project(iface, out_dir=…, visible_only=…, native_formats=…, hidden_as_off=…, emit_themes=…, emit_bookmarks=…, emit_launchers=…, emit_zip=…, emit_atlas=…, changed=…, fields=…, where=…, limit=…, link_files=…, vector_format=…, visible_data_only=…, progress_cb=…, site_control=…, emit_developer_workspace=…, emit_engine_distribution=…)`
 - 要約: レイヤツリーを KASUGAI Canvas プロジェクトとして出力する。
 - needs_runtime=True / standalone_ok=False
 
@@ -3319,7 +3526,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:export_layers_xyz — export_layers_xyz
 
-- kind: `logic_fn` / source: `kasugai_export.py:3876`
+- kind: `logic_fn` / source: `kasugai_export.py:4514`
 - signature: `export_layers_xyz(layers, out_dir=…, zmin=…, zmax=…, add_to_project=…, progress_cb=…)`
 - 要約: 指定レイヤだけを QGIS レンダラで XYZ PNG タイルへ焼き付ける。
 - needs_runtime=True / standalone_ok=False
@@ -3336,7 +3543,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:export_zip_name — export_zip_name
 
-- kind: `logic_fn` / source: `kasugai_export.py:1081`
+- kind: `logic_fn` / source: `kasugai_export.py:1675`
 - signature: `export_zip_name(channel=…)`
 - 要約: エクスポートZIPのファイル名を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3351,9 +3558,60 @@ flowchart LR
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
+### logic_fn.kasugai_export.py:find_adjacent_kasugai_canvas_web_dir — find_adjacent_kasugai_canvas_web_dir
+
+- kind: `logic_fn` / source: `kasugai_export.py:6149`
+- signature: `find_adjacent_kasugai_canvas_web_dir()`
+- 要約: 開発 checkout 隣の kasugai_canvas/web/ を返す。無ければ None。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_find_adjacent_kasugai_canvas_web_dir["呼出元"] --> H_logic_fn_kasugai_export_py_find_adjacent_kasugai_canvas_web_dir["find_adjacent_kasugai_canvas_web_dir"]
+  H_logic_fn_kasugai_export_py_find_adjacent_kasugai_canvas_web_dir --> R_logic_fn_kasugai_export_py_find_adjacent_kasugai_canvas_web_dir["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_find_adjacent_kasugai_canvas_web_dir --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
+### logic_fn.kasugai_export.py:find_canvas_server_exe — find_canvas_server_exe
+
+- kind: `logic_fn` / source: `kasugai_export.py:5618`
+- signature: `find_canvas_server_exe()`
+- 要約: 添付用 canvas-server.exe の実パスを返す(見つからなければ None)。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_find_canvas_server_exe["呼出元"] --> H_logic_fn_kasugai_export_py_find_canvas_server_exe["find_canvas_server_exe"]
+  H_logic_fn_kasugai_export_py_find_canvas_server_exe --> R_logic_fn_kasugai_export_py_find_canvas_server_exe["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_find_canvas_server_exe --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
+### logic_fn.kasugai_export.py:find_developer_workspace_template_dir — find_developer_workspace_template_dir
+
+- kind: `logic_fn` / source: `kasugai_export.py:5777`
+- signature: `find_developer_workspace_template_dir()`
+- 要約: 利用可能な developer-workspace テンプレートのローカルパスを返す。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_find_developer_workspace_template_dir["呼出元"] --> H_logic_fn_kasugai_export_py_find_developer_workspace_template_dir["find_developer_workspace_template_dir"]
+  H_logic_fn_kasugai_export_py_find_developer_workspace_template_dir --> R_logic_fn_kasugai_export_py_find_developer_workspace_template_dir["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_find_developer_workspace_template_dir --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
 ### logic_fn.kasugai_export.py:find_kasugai_engine_dir — find_kasugai_engine_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:6197`
+- kind: `logic_fn` / source: `kasugai_export.py:7922`
 - signature: `find_kasugai_engine_dir(engine=…)`
 - 要約: インストール済みCanvas web/ 内の ``<engine>/`` ディレクトリを返す。
 - needs_runtime=True / standalone_ok=False
@@ -3370,7 +3628,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:find_kasugai_exe — find_kasugai_exe
 
-- kind: `logic_fn` / source: `kasugai_export.py:6152`
+- kind: `logic_fn` / source: `kasugai_export.py:7877`
 - signature: `find_kasugai_exe()`
 - 要約: 起動可能な kasugai_canvas.exe のパスを返す（見つからなければ None）。
 - needs_runtime=True / standalone_ok=False
@@ -3387,7 +3645,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:find_kasugai_web_dir — find_kasugai_web_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:6168`
+- kind: `logic_fn` / source: `kasugai_export.py:7893`
 - signature: `find_kasugai_web_dir()`
 - 要約: インストール済み KASUGAI Canvas の配信用 ``web/`` ディレクトリを返す。
 - needs_runtime=True / standalone_ok=False
@@ -3402,9 +3660,43 @@ flowchart LR
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
+### logic_fn.kasugai_export.py:get_developer_workspace_enabled — get_developer_workspace_enabled
+
+- kind: `logic_fn` / source: `kasugai_export.py:1320`
+- signature: `get_developer_workspace_enabled()`
+- 要約: QSettings の kasugai_developer_workspace(未設定は True)を返す。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_get_developer_workspace_enabled["呼出元"] --> H_logic_fn_kasugai_export_py_get_developer_workspace_enabled["get_developer_workspace_enabled"]
+  H_logic_fn_kasugai_export_py_get_developer_workspace_enabled --> R_logic_fn_kasugai_export_py_get_developer_workspace_enabled["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_get_developer_workspace_enabled --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
+### logic_fn.kasugai_export.py:get_engine_distribution_enabled — get_engine_distribution_enabled
+
+- kind: `logic_fn` / source: `kasugai_export.py:1345`
+- signature: `get_engine_distribution_enabled()`
+- 要約: QSettings の kasugai_engine_distribution(未設定は True)を返す。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_get_engine_distribution_enabled["呼出元"] --> H_logic_fn_kasugai_export_py_get_engine_distribution_enabled["get_engine_distribution_enabled"]
+  H_logic_fn_kasugai_export_py_get_engine_distribution_enabled --> R_logic_fn_kasugai_export_py_get_engine_distribution_enabled["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_get_engine_distribution_enabled --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
 ### logic_fn.kasugai_export.py:get_hosted_channel — get_hosted_channel
 
-- kind: `logic_fn` / source: `kasugai_export.py:1019`
+- kind: `logic_fn` / source: `kasugai_export.py:1613`
 - signature: `get_hosted_channel()`
 - 要約: QSettings の kasugai_hosted_channel(未設定は 'stable')を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3421,7 +3713,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:get_hosted_value — get_hosted_value
 
-- kind: `logic_fn` / source: `kasugai_export.py:1033`
+- kind: `logic_fn` / source: `kasugai_export.py:1627`
 - signature: `get_hosted_value()`
 - 要約: QSettings の kasugai_hosted_value(url/file モードの実値)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3438,7 +3730,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:get_kasugai_install_dir — get_kasugai_install_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:574`
+- kind: `logic_fn` / source: `kasugai_export.py:1045`
 - signature: `get_kasugai_install_dir()`
 - 要約: QSettings の kasugai_install_path（KASUGAI Canvas インストール先）を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3455,7 +3747,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:get_kasugai_port — get_kasugai_port
 
-- kind: `logic_fn` / source: `kasugai_export.py:736`
+- kind: `logic_fn` / source: `kasugai_export.py:1249`
 - signature: `get_kasugai_port()`
 - 要約: QSettings の kasugai_port(未設定は8510)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3472,7 +3764,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:get_output_dir — get_output_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:554`
+- kind: `logic_fn` / source: `kasugai_export.py:1025`
 - signature: `get_output_dir()`
 - 要約: QSettings の kasugai_output_path(空/'__default__'は既定)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3489,7 +3781,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:get_site_control — get_site_control
 
-- kind: `logic_fn` / source: `kasugai_export.py:861`
+- kind: `logic_fn` / source: `kasugai_export.py:1428`
 - signature: `get_site_control()`
 - 要約: QSettings の kasugai_site_control(未設定は False)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3506,7 +3798,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:get_vector_export_mode — get_vector_export_mode
 
-- kind: `logic_fn` / source: `kasugai_export.py:749`
+- kind: `logic_fn` / source: `kasugai_export.py:1262`
 - signature: `get_vector_export_mode()`
 - 要約: QSettings の kasugai_vector_format を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3523,7 +3815,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:get_visible_data_only — get_visible_data_only
 
-- kind: `logic_fn` / source: `kasugai_export.py:779`
+- kind: `logic_fn` / source: `kasugai_export.py:1295`
 - signature: `get_visible_data_only()`
 - 要約: QSettings の kasugai_visible_data_only(未設定は True)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3540,7 +3832,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:get_xyz_tiles_enabled — get_xyz_tiles_enabled
 
-- kind: `logic_fn` / source: `kasugai_export.py:804`
+- kind: `logic_fn` / source: `kasugai_export.py:1371`
 - signature: `get_xyz_tiles_enabled()`
 - 要約: QSettings の kasugai_xyz_tiles(未設定は False)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3557,7 +3849,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:get_xyz_zooms — get_xyz_zooms
 
-- kind: `logic_fn` / source: `kasugai_export.py:829`
+- kind: `logic_fn` / source: `kasugai_export.py:1396`
 - signature: `get_xyz_zooms()`
 - 要約: QSettings の XYZ 焼き付けズーム範囲 (zmin, zmax)。
 - needs_runtime=True / standalone_ok=False
@@ -3574,7 +3866,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:hosted_engine_base — hosted_engine_base
 
-- kind: `logic_fn` / source: `kasugai_export.py:1110`
+- kind: `logic_fn` / source: `kasugai_export.py:1704`
 - signature: `hosted_engine_base(channel=…)`
 - 要約: ホスト版エンジンのベースURL(末尾/付き)を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3589,9 +3881,26 @@ flowchart LR
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
+### logic_fn.kasugai_export.py:install_engine_distribution — install_engine_distribution
+
+- kind: `logic_fn` / source: `kasugai_export.py:6214`
+- signature: `install_engine_distribution(out_dir, allow_remote=…)`
+- 要約: エンジン実行ファイルを export フォルダへ即時配置する。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_install_engine_distribution["呼出元"] --> H_logic_fn_kasugai_export_py_install_engine_distribution["install_engine_distribution"]
+  H_logic_fn_kasugai_export_py_install_engine_distribution --> R_logic_fn_kasugai_export_py_install_engine_distribution["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_install_engine_distribution --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
 ### logic_fn.kasugai_export.py:install_kasugai — install_kasugai
 
-- kind: `logic_fn` / source: `kasugai_export.py:6410`
+- kind: `logic_fn` / source: `kasugai_export.py:8135`
 - signature: `install_kasugai(dest_dir=…, progress_cb=…, cancel=…)`
 - 要約: KASUGAI Canvas の配布ZIPをダウンロード・展開してインストール先を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3608,7 +3917,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:install_kasugai_setup — install_kasugai_setup
 
-- kind: `logic_fn` / source: `kasugai_export.py:6468`
+- kind: `logic_fn` / source: `kasugai_export.py:8193`
 - signature: `install_kasugai_setup(wait=…, progress_cb=…, cancel=…)`
 - 要約: NSIS セットアップをダウンロード・実行する通常インストール経路。
 - needs_runtime=True / standalone_ok=False
@@ -3623,9 +3932,26 @@ flowchart LR
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
+### logic_fn.kasugai_export.py:install_ui_config_sample — install_ui_config_sample
+
+- kind: `logic_fn` / source: `kasugai_export.py:6298`
+- signature: `install_ui_config_sample(out_dir, allow_remote=…)`
+- 要約: ui.config.sample.json を未取得時だけ export フォルダへ配置する。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_install_ui_config_sample["呼出元"] --> H_logic_fn_kasugai_export_py_install_ui_config_sample["install_ui_config_sample"]
+  H_logic_fn_kasugai_export_py_install_ui_config_sample --> R_logic_fn_kasugai_export_py_install_ui_config_sample["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_install_ui_config_sample --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
 ### logic_fn.kasugai_export.py:is_hosted_channel — is_hosted_channel
 
-- kind: `logic_fn` / source: `kasugai_export.py:1052`
+- kind: `logic_fn` / source: `kasugai_export.py:1646`
 - signature: `is_hosted_channel(channel=…)`
 - 要約: モード値がホスト側供給(stable/unstable/カスタムURL)なら True。
 - needs_runtime=True / standalone_ok=False
@@ -3642,7 +3968,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:kasugai_command — kasugai_command
 
-- kind: `logic_fn` / source: `kasugai_export.py:6140`
+- kind: `logic_fn` / source: `kasugai_export.py:7865`
 - signature: `kasugai_command(name, args=…, port=…)`
 - 要約: POST /api/command でチャットツールをキューイング(ベストエフォート)。
 - needs_runtime=True / standalone_ok=False
@@ -3659,7 +3985,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:kasugai_download_url — kasugai_download_url
 
-- kind: `logic_fn` / source: `kasugai_export.py:6342`
+- kind: `logic_fn` / source: `kasugai_export.py:8067`
 - signature: `kasugai_download_url()`
 - 要約: latest.json から配布ZIPのURLを返す（取得失敗時は既定URL）。
 - needs_runtime=True / standalone_ok=False
@@ -3676,7 +4002,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:kasugai_projects_dir — kasugai_projects_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:621`
+- kind: `logic_fn` / source: `kasugai_export.py:1092`
 - signature: `kasugai_projects_dir()`
 - 要約: KASUGAI インストール先の projects/ ディレクトリを返す（未設定なら None）。
 - needs_runtime=True / standalone_ok=False
@@ -3693,7 +4019,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:kasugai_qgis_projects_dir — kasugai_qgis_projects_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:639`
+- kind: `logic_fn` / source: `kasugai_export.py:1110`
 - signature: `kasugai_qgis_projects_dir()`
 - 要約: QGIS 連携プロジェクト専用の ``<install>/QGIS_projects/`` を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3710,7 +4036,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:kasugai_setup_url — kasugai_setup_url
 
-- kind: `logic_fn` / source: `kasugai_export.py:6456`
+- kind: `logic_fn` / source: `kasugai_export.py:8181`
 - signature: `kasugai_setup_url()`
 - 要約: 配布セットアップ(NSIS EXE)のURLを返す。
 - needs_runtime=True / standalone_ok=False
@@ -3727,7 +4053,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:last_export_dir — last_export_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:691`
+- kind: `logic_fn` / source: `kasugai_export.py:1204`
 - signature: `last_export_dir()`
 - 要約: 直近のエクスポート出力先（/export-data/ の配信ルート）。
 - needs_runtime=True / standalone_ok=False
@@ -3744,7 +4070,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:launch_kasugai — launch_kasugai
 
-- kind: `logic_fn` / source: `kasugai_export.py:6239`
+- kind: `logic_fn` / source: `kasugai_export.py:7964`
 - signature: `launch_kasugai(kasc_path=…, open_browser=…)`
 - 要約: kasugai_canvas.exe を起動する。起動要求に成功すれば True。
 - needs_runtime=True / standalone_ok=False
@@ -3761,7 +4087,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:local_channel_web_dir — local_channel_web_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:1063`
+- kind: `logic_fn` / source: `kasugai_export.py:1657`
 - signature: `local_channel_web_dir(channel=…)`
 - 要約: モード値が FILE 系ならその web/ ディレクトリを返す。
 - needs_runtime=True / standalone_ok=False
@@ -3778,7 +4104,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:normalize_engine — normalize_engine
 
-- kind: `logic_fn` / source: `kasugai_export.py:527`
+- kind: `logic_fn` / source: `kasugai_export.py:998`
 - signature: `normalize_engine(engine)`
 - 要約: engine 名を正規化。無効値は None を返す。
 - needs_runtime=True / standalone_ok=False
@@ -3795,7 +4121,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:open_kasc_with_association — open_kasc_with_association
 
-- kind: `logic_fn` / source: `kasugai_export.py:6286`
+- kind: `logic_fn` / source: `kasugai_export.py:8011`
 - signature: `open_kasc_with_association(kasc_path)`
 - 要約: .kasc ファイル関連付け経由で Canvas 起動を要求する（Windows）。
 - needs_runtime=True / standalone_ok=False
@@ -3812,7 +4138,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:preferred_output_dir — preferred_output_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:656`
+- kind: `logic_fn` / source: `kasugai_export.py:1127`
 - signature: `preferred_output_dir(project_name=…)`
 - 要約: QGIS 連携プロジェクトの出力先ディレクトリを決める。
 - needs_runtime=True / standalone_ok=False
@@ -3829,7 +4155,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:project_dir_slug — project_dir_slug
 
-- kind: `logic_fn` / source: `kasugai_export.py:729`
+- kind: `logic_fn` / source: `kasugai_export.py:1242`
 - signature: `project_dir_slug(name)`
 - 要約: プロジェクト名から projects/<id>/ 用の安全なスラッグを作る。
 - needs_runtime=True / standalone_ok=False
@@ -3844,9 +4170,43 @@ flowchart LR
 - 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
+### logic_fn.kasugai_export.py:set_developer_workspace_enabled — set_developer_workspace_enabled
+
+- kind: `logic_fn` / source: `kasugai_export.py:1337`
+- signature: `set_developer_workspace_enabled(on)`
+- 要約: AI 開発ワークスペース同梱の有効/無効を QSettings へ保存する。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_set_developer_workspace_enabled["呼出元"] --> H_logic_fn_kasugai_export_py_set_developer_workspace_enabled["set_developer_workspace_enabled"]
+  H_logic_fn_kasugai_export_py_set_developer_workspace_enabled --> R_logic_fn_kasugai_export_py_set_developer_workspace_enabled["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_set_developer_workspace_enabled --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
+### logic_fn.kasugai_export.py:set_engine_distribution_enabled — set_engine_distribution_enabled
+
+- kind: `logic_fn` / source: `kasugai_export.py:1363`
+- signature: `set_engine_distribution_enabled(on)`
+- 要約: Canvas エンジン配布の有効/無効を QSettings へ保存する。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_logic_fn_kasugai_export_py_set_engine_distribution_enabled["呼出元"] --> H_logic_fn_kasugai_export_py_set_engine_distribution_enabled["set_engine_distribution_enabled"]
+  H_logic_fn_kasugai_export_py_set_engine_distribution_enabled --> R_logic_fn_kasugai_export_py_set_engine_distribution_enabled["QGIS/ランタイムAPI"]
+  R_logic_fn_kasugai_export_py_set_engine_distribution_enabled --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=pyeval で属性実在+必要なら呼出
+- 結果: **untested**  — auto-added
+
 ### logic_fn.kasugai_export.py:set_filter_panel_state — set_filter_panel_state
 
-- kind: `logic_fn` / source: `kasugai_export.py:114`
+- kind: `logic_fn` / source: `kasugai_export.py:135`
 - signature: `set_filter_panel_state(state)`
 - 要約: Filter タブの選択状態を記録する(エクスポート時に plugin: 行へ反映)。
 - needs_runtime=True / standalone_ok=False
@@ -3863,7 +4223,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:set_output_dir — set_output_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:566`
+- kind: `logic_fn` / source: `kasugai_export.py:1037`
 - signature: `set_output_dir(path)`
 - 要約: パネル等で選択した出力先を QSettings に保存する。
 - needs_runtime=True / standalone_ok=False
@@ -3880,7 +4240,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:set_site_control — set_site_control
 
-- kind: `logic_fn` / source: `kasugai_export.py:881`
+- kind: `logic_fn` / source: `kasugai_export.py:1448`
 - signature: `set_site_control(on)`
 - 要約: カスタムレイヤタブの有効化を QSettings へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -3897,7 +4257,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:set_vector_export_mode — set_vector_export_mode
 
-- kind: `logic_fn` / source: `kasugai_export.py:769`
+- kind: `logic_fn` / source: `kasugai_export.py:1285`
 - signature: `set_vector_export_mode(mode)`
 - 要約: ベクター出力モードを QSettings へ保存する(VECTOR_EXPORT_MODES)。
 - needs_runtime=True / standalone_ok=False
@@ -3914,7 +4274,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:set_visible_data_only — set_visible_data_only
 
-- kind: `logic_fn` / source: `kasugai_export.py:796`
+- kind: `logic_fn` / source: `kasugai_export.py:1312`
 - signature: `set_visible_data_only(on)`
 - 要約: 非表示レイヤのデータ変換スキップを QSettings へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -3931,7 +4291,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:set_xyz_tiles_enabled — set_xyz_tiles_enabled
 
-- kind: `logic_fn` / source: `kasugai_export.py:823`
+- kind: `logic_fn` / source: `kasugai_export.py:1390`
 - signature: `set_xyz_tiles_enabled(on)`
 - 要約: XYZ タイル焼き付けの有効/無効を QSettings へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -3948,7 +4308,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:set_xyz_zooms — set_xyz_zooms
 
-- kind: `logic_fn` / source: `kasugai_export.py:853`
+- kind: `logic_fn` / source: `kasugai_export.py:1420`
 - signature: `set_xyz_zooms(zmin, zmax)`
 - 要約: XYZ 焼き付けズーム範囲を QSettings へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -3965,7 +4325,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:wait_for_kasugai — wait_for_kasugai
 
-- kind: `logic_fn` / source: `kasugai_export.py:6263`
+- kind: `logic_fn` / source: `kasugai_export.py:7988`
 - signature: `wait_for_kasugai(timeout=…, interval=…, pump_events=…)`
 - 要約: 起動直後のローカルサーバ応答を待つ。応答があれば capabilities。
 - needs_runtime=True / standalone_ok=False
@@ -3982,7 +4342,7 @@ flowchart LR
 
 ### logic_fn.kasugai_export.py:xyz_tiles_dir — xyz_tiles_dir
 
-- kind: `logic_fn` / source: `kasugai_export.py:3871`
+- kind: `logic_fn` / source: `kasugai_export.py:4509`
 - signature: `xyz_tiles_dir()`
 - 要約: 独立 XYZ 出力の既定ルート ``<preferred_output_dir()>/xyz_tiles/``。
 - needs_runtime=True / standalone_ok=False
@@ -4425,14 +4785,18 @@ flowchart LR
 | dialog.GeoWebViewPanel | dialog | - | ○ | pass |
 | dialog.SettingsDialog | dialog | - | ○ | pass |
 | ui.GeoWebView._on_dem_project_event | ui_control | - | ○ | pass |
+| ui.GeoWebView._on_hosted_browse_clicked | ui_control | - | ○ | untested |
 | ui.GeoWebView._on_live_add_to_canvas | ui_control | - | ○ | pass |
 | ui.GeoWebView._on_live_control_changed | ui_control | - | ○ | pass |
+| ui.GeoWebView._on_live_mainview_clicked | ui_control | - | ○ | untested |
 | ui.GeoWebView._on_project_saved | ui_control | - | ○ | pass |
 | ui.GeoWebView.handle_request_origin_changed | ui_control | - | ○ | pass |
+| ui.GeoWebView.on_ai_workspace_toggled | ui_control | - | ○ | untested |
 | ui.GeoWebView.on_basemap_groups_changed | ui_control | - | ○ | pass |
 | ui.GeoWebView.on_check_access_clicked | ui_control | - | ○ | pass |
 | ui.GeoWebView.on_copy_clicked_panel | ui_control | - | ○ | pass |
 | ui.GeoWebView.on_engine_combo_changed | ui_control | - | ○ | pass |
+| ui.GeoWebView.on_engine_distribution_toggled | ui_control | - | ○ | untested |
 | ui.GeoWebView.on_generate_clicked_panel | ui_control | - | ○ | pass |
 | ui.GeoWebView.on_hosted_browse_clicked | ui_control | - | ○ | pass |
 | ui.GeoWebView.on_hosted_combo_changed | ui_control | - | ○ | pass |
@@ -4465,6 +4829,7 @@ flowchart LR
 | ui.GeoWebViewPanel._on_kasugai_layer_item_changed | ui_control | - | ○ | pass |
 | ui.GeoWebViewPanel._on_kasugai_view_item_checked | ui_control | - | ○ | pass |
 | ui.GeoWebViewPanel._on_live_add_clicked | ui_control | - | ○ | pass |
+| ui.GeoWebViewPanel._on_live_cdn_browse | ui_control | - | ○ | untested |
 | ui.GeoWebViewPanel._on_live_open_clicked | ui_control | - | ○ | pass |
 | ui.GeoWebViewPanel._on_main_tab_changed | ui_control | - | ○ | pass |
 | ui.GeoWebViewPanel._on_paste_from_clipboard | ui_control | - | ○ | pass |
@@ -4538,37 +4903,37 @@ flowchart LR
 | bridge.xyzExport | bridge_method | - | ○ | pass |
 | registry.kasugai_export.py:register_kasugai_project | registry | - | ○ | pass |
 | registry.reearth_cms.py:register_layer | registry | - | ○ | pass |
-| integration.bridge.py:1894 | integration | - | ○ | untested |
-| integration.bridge.py:510 | integration | - | ○ | untested |
-| integration.bridge.py:512 | integration | - | ○ | untested |
+| integration.bridge.py:1930 | integration | - | ○ | untested |
+| integration.bridge.py:520 | integration | - | ○ | untested |
+| integration.bridge.py:522 | integration | - | ○ | untested |
 | integration.canvas_embedded.py:172 | integration | - | ○ | untested |
-| integration.kasugai_export.py:6255 | integration | - | ○ | untested |
-| integration.kasugai_export.py:6492 | integration | - | ○ | untested |
-| integration.plugin.py:1187 | integration | - | ○ | untested |
-| integration.plugin.py:1214 | integration | - | ○ | untested |
-| integration.plugin.py:2141 | integration | - | ○ | untested |
-| integration.plugin.py:2305 | integration | - | ○ | untested |
-| integration.plugin.py:2320 | integration | - | ○ | untested |
-| integration.plugin.py:2365 | integration | - | ○ | untested |
-| integration.plugin.py:2662 | integration | - | ○ | untested |
-| integration.plugin.py:3031 | integration | - | ○ | untested |
-| integration.server_manager.py:1290 | integration | - | ○ | untested |
-| integration.server_manager.py:1319 | integration | - | ○ | untested |
-| integration.server_manager.py:1323 | integration | - | ○ | untested |
-| integration.server_manager.py:1327 | integration | - | ○ | untested |
-| integration.server_manager.py:3378 | integration | - | ○ | untested |
-| integration.server_manager.py:3424 | integration | - | ○ | untested |
-| integration.server_manager.py:349 | integration | - | ○ | untested |
-| integration.server_manager.py:3502 | integration | - | ○ | untested |
-| integration.server_manager.py:3506 | integration | - | ○ | untested |
-| integration.server_manager.py:352 | integration | - | ○ | skip |
-| integration.server_manager.py:353 | integration | - | ○ | skip |
-| integration.server_manager.py:3535 | integration | - | ○ | untested |
+| integration.kasugai_export.py:7980 | integration | - | ○ | untested |
+| integration.kasugai_export.py:8217 | integration | - | ○ | untested |
+| integration.plugin.py:1287 | integration | - | ○ | untested |
+| integration.plugin.py:1314 | integration | - | ○ | untested |
+| integration.plugin.py:2241 | integration | - | ○ | untested |
+| integration.plugin.py:2413 | integration | - | ○ | untested |
+| integration.plugin.py:2428 | integration | - | ○ | untested |
+| integration.plugin.py:2473 | integration | - | ○ | untested |
+| integration.plugin.py:2845 | integration | - | ○ | untested |
+| integration.plugin.py:3214 | integration | - | ○ | untested |
+| integration.server_manager.py:1293 | integration | - | ○ | untested |
+| integration.server_manager.py:1322 | integration | - | ○ | untested |
+| integration.server_manager.py:1326 | integration | - | ○ | untested |
+| integration.server_manager.py:1330 | integration | - | ○ | untested |
+| integration.server_manager.py:3412 | integration | - | ○ | untested |
+| integration.server_manager.py:3458 | integration | - | ○ | untested |
+| integration.server_manager.py:351 | integration | - | ○ | untested |
+| integration.server_manager.py:3536 | integration | - | ○ | untested |
 | integration.server_manager.py:354 | integration | - | ○ | untested |
-| integration.server_manager.py:3611 | integration | - | ○ | untested |
-| integration.server_manager.py:3727 | integration | - | ○ | untested |
-| integration.server_manager.py:3782 | integration | - | ○ | untested |
-| integration.server_manager.py:3795 | integration | - | ○ | untested |
+| integration.server_manager.py:3540 | integration | - | ○ | untested |
+| integration.server_manager.py:355 | integration | - | ○ | untested |
+| integration.server_manager.py:356 | integration | - | ○ | untested |
+| integration.server_manager.py:3569 | integration | - | ○ | untested |
+| integration.server_manager.py:3645 | integration | - | ○ | untested |
+| integration.server_manager.py:3761 | integration | - | ○ | untested |
+| integration.server_manager.py:3816 | integration | - | ○ | untested |
+| integration.server_manager.py:3829 | integration | - | ○ | untested |
 | ai.bridge_route | ai_integration | - | ○ | pass |
 | ai.catalog | ai_integration | - | ○ | pass |
 | ai.pluginInfo | ai_integration | - | ○ | pass |
@@ -4590,18 +4955,29 @@ flowchart LR
 | logic_fn.kasugai_export.py:build_hosted_view_url | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:build_kasugai_url | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:build_local_view_url | logic_fn | - | ○ | pass |
+| logic_fn.kasugai_export.py:canvas_engine_zip_url | logic_fn | - | ○ | untested |
+| logic_fn.kasugai_export.py:canvas_ui_config_sample_url | logic_fn | - | ○ | untested |
+| logic_fn.kasugai_export.py:copy_canvas_server_exe | logic_fn | - | ○ | untested |
+| logic_fn.kasugai_export.py:copy_developer_workspace | logic_fn | - | ○ | untested |
 | logic_fn.kasugai_export.py:default_install_dir | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:default_output_dir | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:detect_kasugai | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:detect_kasugai_install_dir | logic_fn | - | ○ | pass |
+| logic_fn.kasugai_export.py:effective_output_dir | logic_fn | - | ○ | untested |
+| logic_fn.kasugai_export.py:ensure_canvas_server_exe | logic_fn | - | ○ | untested |
 | logic_fn.kasugai_export.py:ensure_kasugai_running | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:existing_export | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:export_kasugai_project | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:export_layers_xyz | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:export_zip_name | logic_fn | - | ○ | pass |
+| logic_fn.kasugai_export.py:find_adjacent_kasugai_canvas_web_dir | logic_fn | - | ○ | untested |
+| logic_fn.kasugai_export.py:find_canvas_server_exe | logic_fn | - | ○ | untested |
+| logic_fn.kasugai_export.py:find_developer_workspace_template_dir | logic_fn | - | ○ | untested |
 | logic_fn.kasugai_export.py:find_kasugai_engine_dir | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:find_kasugai_exe | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:find_kasugai_web_dir | logic_fn | - | ○ | pass |
+| logic_fn.kasugai_export.py:get_developer_workspace_enabled | logic_fn | - | ○ | untested |
+| logic_fn.kasugai_export.py:get_engine_distribution_enabled | logic_fn | - | ○ | untested |
 | logic_fn.kasugai_export.py:get_hosted_channel | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:get_hosted_value | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:get_kasugai_install_dir | logic_fn | - | ○ | pass |
@@ -4613,8 +4989,10 @@ flowchart LR
 | logic_fn.kasugai_export.py:get_xyz_tiles_enabled | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:get_xyz_zooms | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:hosted_engine_base | logic_fn | - | ○ | pass |
+| logic_fn.kasugai_export.py:install_engine_distribution | logic_fn | - | ○ | untested |
 | logic_fn.kasugai_export.py:install_kasugai | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:install_kasugai_setup | logic_fn | - | ○ | pass |
+| logic_fn.kasugai_export.py:install_ui_config_sample | logic_fn | - | ○ | untested |
 | logic_fn.kasugai_export.py:is_hosted_channel | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:kasugai_command | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:kasugai_download_url | logic_fn | - | ○ | pass |
@@ -4628,6 +5006,8 @@ flowchart LR
 | logic_fn.kasugai_export.py:open_kasc_with_association | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:preferred_output_dir | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:project_dir_slug | logic_fn | - | ○ | pass |
+| logic_fn.kasugai_export.py:set_developer_workspace_enabled | logic_fn | - | ○ | untested |
+| logic_fn.kasugai_export.py:set_engine_distribution_enabled | logic_fn | - | ○ | untested |
 | logic_fn.kasugai_export.py:set_filter_panel_state | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:set_output_dir | logic_fn | - | ○ | pass |
 | logic_fn.kasugai_export.py:set_site_control | logic_fn | - | ○ | pass |

@@ -279,7 +279,13 @@ class GeoWebViewBridge:
                 "としてレイヤ行へ付与し、custom-layer プラグイン"
                 "(canvas_data/custom-layer.js)によるグループごとの"
                 "一括制御タブを Canvas へ追加する(既定=QSettings "
-                "kasugai_site_control/パネルのチェック)。",
+                "kasugai_site_control/パネルのチェック)。"
+                "emit_developer_workspace=False で AI開発ワークスペースの"
+                "Export時即時配置・ZIP同梱を抑制。index.html の後取得ボタンは残す"
+                "(既定=QSettings kasugai_developer_workspace/パネルのチェック)。"
+                "emit_engine_distribution=False でエンジン本体のExport時即時配置・"
+                "ZIP同梱を抑制。index.html の一括後取得ボタンは残す(既定=QSettings "
+                "kasugai_engine_distribution/パネルのチェック)。",
             "example": {"method": "kasugaiExport", "args": []},
         },
         "xyzExport": {
@@ -1166,7 +1172,8 @@ class GeoWebViewBridge:
                       fields=None, where=None, limit=None,
                       link_files=False, vector_format=None,
                       visible_data_only=None, progress_cb=None,
-                      site_control=None):
+                      site_control=None, emit_developer_workspace=None,
+                      emit_engine_distribution=None):
         """表示中レイヤをKASUGAI Canvasプロジェクトとして出力・連携する。
 
         表示中のベクターレイヤを canvas_data/ へ出力し、.kasc(geojson:/gpkg:/
@@ -1247,6 +1254,17 @@ class GeoWebViewBridge:
         一括制御タブを Canvas へ追加する(既定=QSettings
         kasugai_site_control。レイヤ customProperty kasugai_site/
         kasugai_order で個別上書き可)。
+        emit_developer_workspace=False で AI開発ワークスペースの Export時即時
+        配置・ZIP同梱を抑制する。index.html の AGENTS 後取得ボタンは OFF でも残る。
+        True なら Export 時点で AGENTS.md/.agents/skills/ を配置し、取得失敗時も
+        利用者が canvas-server.exe 経由の後取得ボタンを使える。None(既定)は
+        QSettings kasugai_developer_workspace(パネルのチェック、初期値 ON)。
+        emit_engine_distribution=False でエンジン本体の Export時即時配置・
+        ZIP同梱を抑制する。index.html の canvas-engine.zip 一括後取得ボタンは
+        OFF でも残る。True なら Export 時点で canvas-engine.zip 相当を配置し、
+        取得失敗時も後取得ボタンを使える。OFF でも既存エンジンは削除せず、
+        CDNホスト版リンクは残る。None(既定)は QSettings
+        kasugai_engine_distribution(パネルのチェック、初期値 ON)。
         GUIスレッドで全レイヤを逐次エクスポートするため、大量レイヤでは
         数秒ブロックする場合がある。
         """
@@ -1304,6 +1322,12 @@ class GeoWebViewBridge:
                     site_control=(
                         None if site_control is None
                         else bool(site_control)),
+                    emit_developer_workspace=(
+                        None if emit_developer_workspace is None
+                        else bool(emit_developer_workspace)),
+                    emit_engine_distribution=(
+                        None if emit_engine_distribution is None
+                        else bool(emit_engine_distribution)),
                     progress_cb=progress_cb)
         except kasugai_export.ExportCancelled:
             return json.dumps({

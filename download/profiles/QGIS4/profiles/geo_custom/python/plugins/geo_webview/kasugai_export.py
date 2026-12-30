@@ -29,6 +29,7 @@ EPSG:4326 で変換する。
 """
 
 import functools
+import hashlib
 import json
 import math
 import os
@@ -101,6 +102,14 @@ SETTINGS_KEY_BASEMAP_GROUPS = 'kasugai_basemap_groups'
 SETTINGS_KEY_VECTOR_FORMAT = 'kasugai_vector_format'
 VECTOR_EXPORT_MODES = ('native', 'qgis', 'recommended', 'geojson')
 SETTINGS_KEY_VISIBLE_DATA_ONLY = 'kasugai_visible_data_only'
+# AI 開発ワークスペース(AGENTS.md/.agents/skills)をエクスポート物へ
+# 同梱するか。既定 True。パネルのチェックと全エクスポート経路で共有する
+SETTINGS_KEY_DEVELOPER_WORKSPACE = 'kasugai_developer_workspace'
+# Canvas エンジン(canvas-engine.zip 相当)のローカル配布を有効にするか。
+# 既定 True。True なら Export 時にエンジンを即時配置して ZIP へ含める。
+# index.html の canvas-engine.zip 一括後取得ボタンは ON/OFF に関係なく残り、
+# False でも既存ファイルは削除しない
+SETTINGS_KEY_ENGINE_DISTRIBUTION = 'kasugai_engine_distribution'
 # カスタムレイヤタブ(custom-layer)の有効化設定。
 # ON のとき、レイヤツリーのグループをグループ名として ``site=<グループ>``
 # をレイヤ行へ付け、custom-layer プラグインJSを canvas_data/ へ複製して
@@ -139,6 +148,12 @@ def set_filter_panel_state(state):
 # 自動探索し、見つからなければHTML内の CANVAS_BASE を編集してもらう
 _LAUNCHER_ENGINES = (
     'cesium', 'maplibre', 'openlayers', 'leaflet', 'gsimaps', 'navara')
+
+# canvas-engine.zip を展開したときに export root へ出るエンジン本体。
+# root の index.html は export ランチャーなので配布エンジン判定へ含めない。
+_ENGINE_DISTRIBUTION_DIRS = _LAUNCHER_ENGINES + ('shared',)
+_ENGINE_DISTRIBUTION_FILES = (
+    'favicon.ico', 'sw-duckdb.js', 'vendor-proxy-sw.js')
 
 # 起動HTML内の __T_*__ トークン→英語ソースの対応表。
 # i18n/<lang>.json の geo_webview.page コンテキストから
@@ -273,6 +288,15 @@ _PAGE_STRINGS = {
         'folder. When publishing to general viewers, you can simply omit '
         'or delete this index.html — the engine launcher pages '
         '(cesium.html etc.) keep working.',
+    '__T_AIWORK_TITLE__':
+        'Develop extensions with AI',
+    '__T_AIWORK_NOTE__':
+        'Download <code>AGENTS.md</code> and <code>.agents/skills/</code> '
+        'into this folder to use it as an AI development workspace. After '
+        'downloading, open the folder root in your AI coding agent. The '
+        'agent can help you create Canvas plugins in '
+        '<code>canvas_data/plugins/</code>. GIS data and styles remain '
+        'authored in QGIS; do not treat exported data as the master copy.',
     '__T_UICONF_TITLE__':
         'Customize the interface',
     '__T_UICONF_NOTE__':
@@ -282,6 +306,19 @@ _PAGE_STRINGS = {
         'applies to every engine, whether bundled locally or loaded from '
         'the hosted CDN (the page must be served over http, e.g. via '
         'canvas-server.exe). No coding required.',
+    '__T_AIWORK_SETUP_BTN__':
+        'Download the AI workspace here',
+    '__T_UICONF_SETUP_BTN__':
+        'Download the ui.config sample here',
+    '__T_ASSET_SETUP_RUNNING__':
+        'Downloading...',
+    '__T_ASSET_SETUP_DONE__':
+        'Installed. Reloading this page...',
+    '__T_ASSET_SETUP_ERROR__':
+        'Download failed:',
+    '__T_ASSET_SETUP_NOAPI__':
+        'One-click download requires the latest canvas-server.exe. '
+        'Use the manual download link, or replace canvas-server.exe.',
     '__T_OPEN_LOCAL__':
         'Open with the engine in this folder',
     '__T_OPEN_CDN__':
@@ -544,7 +581,7 @@ _ENGINE_LAUNCHER_HTML = '''<!DOCTYPE html>
       // API が無い配信(プラグインサーバー・公開ホスト)では手動案内へ誘導する
       var btn = document.getElementById("setup-engine-btn");
       var st = document.getElementById("setup-engine-status");
-      btn.onclick = function () {
+      if (btn && st) btn.onclick = function () {
         btn.disabled = true;
         st.textContent = "__T_NF_SETUP_RUNNING__";
         fetch("/api/setup-engine", { method: "POST" })
@@ -584,7 +621,8 @@ _ENGINE_LAUNCHER_HTML = '''<!DOCTYPE html>
     var a = document.createElement("a");
     a.href = target(base); a.textContent = probe;
     li.appendChild(a);
-    document.getElementById("tried").appendChild(li);
+    var tried = document.getElementById("tried");
+    if (tried) tried.appendChild(li);
     fetch(probe, { method: "HEAD", cache: "no-store" })
       .then(function (r) { if (r.ok) location.replace(target(base)); else next(); })
       .catch(function () { next(); });
@@ -595,110 +633,6 @@ _ENGINE_LAUNCHER_HTML = '''<!DOCTYPE html>
 </body>
 </html>
 '''
-
-_UI_CONFIG_SAMPLE_JSON = r'''{
-  // ================================================================
-  // KASUGAI Canvas — UI カスタマイズ設定 (サンプル)
-  //
-  // このファイルを `ui.config.json` にリネームしてこのフォルダ
-  // (.kasc と同じ場所)に置くと、内包エンジンでも CDN ホスト版でも
-  // 全エンジンへまとめて適用されます(エンジンを起動するこのフォルダの
-  // http 配信が前提。file:// 直開きでは読み込めません)。
-  // // ・/* */ コメント記法が使えます。
-  // なお管理画面の「ブラウザに保存」による localStorage 設定は
-  // このファイルより優先して適用されます(CDN でも修正可)。
-  // ================================================================
-
-  // ---- hide: 機能の非表示 ----
-  // 機能名または CSS セレクタで指定。タブを隠すと対応パネルも隠れ、
-  // 非表示タブがアクティブだった場合は先頭の表示タブへ繰り上がる。
-  //
-  // パネルタブ(名前のみ):  layers legend search attr camera display info
-  // ツールドック:          tools:measure tools:spatial tools:draw
-  //                        tools:profile tools:los tools:export
-  //                        tools:print tools:time
-  // 表示タブ内サブタブ:     display:terrain display:drape display:tiles
-  //                        display:effects display:general
-  // 管理ウィンドウ:         manage:project manage:ai manage:gmaps
-  //                        manage:app manage:other
-  // 管理内サブタブ:         managesub:gemini managesub:datasource
-  //                        managesub:plugin managesub:ai-install 等
-  // 固定名:                chat(AIチャット) portal(ポータル) engines(エンジン切替)
-  // エンジン切替個別:       engine:navara 等(engine:<名> でバー内のそのリンクだけ隠す)
-  // 要素id/CSSセレクタ:    time-bar tools-dock share-copy screenshot-button
-  //                        manage-open help-open project-select
-  //                        "#search-provider" ".control-panel" 等
-  //
-  "hide": [
-    // "attr",
-    // "tools:los",
-    // "manage:gmaps",
-    // "chat",
-    // "#help-open"
-  ],
-
-  // ---- defaults: コントロールの初期値 ----
-  // 要素 id → 値。checkbox は true/false、select・テキスト・数値・
-  // スライダーはその値。設定した値はユーザー操作と同じイベントで
-  // 適用される(内部状態・再描画へ反映される)。
-  //
-  "defaults": {
-    // "terrain-toggle": false,          // 地形(DEM表示)の初期ON/OFF
-    // "dem-source": "gsi5m",            // DEM ソース
-    // "terrain-exaggeration": 1,        // 地形の誇張
-    // "effect-fog": false,              // 霧
-    // "effect-sky-atmosphere": true,    // 大気
-    // "effect-shadows": true,           // 影
-    // "effect-depth-test": true,        // 地形深度テスト
-    // "effect-terrain-lighting": true,  // 地形照明
-    // "effect-translucency": false,     // 地下透過
-    // "underground-dive-toggle": true,  // 地下移動
-    // "effect-ground-atmosphere": true, // 地表大気
-    // "effect-fxaa": true,              // FXAA(エイリアス除去)
-    // "effect-ao": true,                // 環境光遮蔽(AO)
-    // "effect-bloom": true,             // ブルーム
-    // "effect-bw": false,               // モノクロ
-    // "effect-edge": false,             // エッジ検出
-    // "effect-nightvision": false,      // 暗視
-    // "effect-lensflare": false,        // レンズフレア
-    // "effect-dof": false,              // 被写界深度
-    // "effect-tonemap": "ACES",         // トーンマップ(PBR_NEUTRAL/ACES/FILMIC/REINHARD/MODIFIED_REINHARD)
-    // "effect-globe-material": "ElevationContour", // 地表マテリアル(Water/ElevationContour/...)
-    // "cesium-sse": 16,                 // Maximum Screen Space Error
-    // "cesium-max-memory": 2048,        // Maximum Memory Usage (MB)
-    // "cesium-dynamic-sse": true,
-    // "cesium-cull-children": true,
-    // "cesium-prefer-leaves": false,
-    // "cesium-skip-lod": true,
-    // "vector-entity-limit": 20000,     // ベクター描画件数の上限
-    // "basemap-drape-dem": true,        // ドレープ: ベースマップ→DEM
-    // "basemap-drape-3dtiles": true,    // ドレープ: ベースマップ→3D Tiles
-    // "drape-xyz-dem": true,
-    // "drape-xyz-tiles3d": true,
-    // "drape-geojson-dem": true,
-    // "drape-geojson-tiles3d": true,
-    // "drape-geojson-primitive-dem": false,
-    // "drape-geojson-primitive-tiles3d": false,
-    // "display-basemap-opacity": 1,     // ベースマップ透過度 (0-1)
-    // "display-layer-opacity": 1,       // レイヤー透過度 (0-1)
-    // "display-scalebar": true,         // スケールバー
-    // "display-coords": true,           // カーソル座標
-    // "coords-format": "deg",           // 座標形式 deg/dms/utm/jpx/local
-    // "coords-datum": "jgd2024",        // 測地系
-    // "display-graticule": false,       // 緯度経度グリッド
-    // "display-minimap": false,         // ミニマップ
-    // "search-provider": "gsi",         // 住所検索プロバイダ gsi/google/yahoo
-    // "streetview-coverage": false      // Street View 候補ライン
-  },
-
-  // ---- open: 起動時に開くタブ(省略時は従来の既定タブ) ----
-  // "open": "layers",
-
-  // ---- helpUrl: ?(ヘルプ)ボタンのリンク先(省略時は公式ヘルプ) ----
-  // "helpUrl": "https://example.com/help/"
-}
-'''
-
 
 _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
 <html lang="__LANG__">
@@ -743,6 +677,10 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
   .engine-open a.open-cdn { background:#fff; color:var(--accent); }
   .engine-open a.open-cdn.disabled { opacity:.45; pointer-events:none; }
   .engine-open a:hover { filter:brightness(1.08); }
+  .asset-setup-btn { padding:6px 12px; border:1px solid var(--accent); border-radius:7px;
+    background:var(--accent); color:#fff; cursor:pointer; font-size:.86rem; font-weight:600; }
+  .asset-setup-btn:disabled { opacity:.55; cursor:default; }
+  .asset-manual-link { margin-left:8px; font-size:.86rem; }
   .quickstart { border:2px solid var(--accent); border-radius:12px; padding:14px 18px; margin:4px 0 10px;
     background:linear-gradient(145deg,#eafaf6,#fff); font-size:1.02rem; }
   .quickstart strong { color:var(--accent); }
@@ -768,6 +706,28 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
 
 <div id="quickstart" class="quickstart" hidden></div>
 
+<section>
+  <h2>__T_AIWORK_TITLE__</h2>
+  <p class="note">__T_AIWORK_NOTE__</p>
+  <p>
+    <a id="agents-file-link" href="AGENTS.md" target="_blank" rel="noopener" hidden>AGENTS.md</a>
+    <button id="setup-aiws-btn" class="asset-setup-btn" type="button" hidden>__T_AIWORK_SETUP_BTN__</button>
+    <a id="aiws-manual-link" class="asset-manual-link" href="https://yamamoto-ryuzo.github.io/kasugai-canvas-web/stable/download/canvas-developer-workspace.zip" hidden>canvas-developer-workspace.zip</a>
+    <span id="setup-aiws-status" class="note"></span>
+  </p>
+</section>
+
+<section>
+  <h2>__T_NF_SETUP_TITLE__</h2>
+  <p class="note">__T_NF_SETUP_NOTE__</p>
+  <p>
+    <a id="engine-file-link" href="cesium.html" hidden>cesium.html</a>
+    <button id="setup-engine-btn" class="asset-setup-btn" type="button" hidden>__T_NF_SETUP_BTN__</button>
+    <a id="engine-manual-link" class="asset-manual-link" href="https://yamamoto-ryuzo.github.io/kasugai-canvas-web/stable/download/canvas-engine.zip" hidden>canvas-engine.zip</a>
+    <span id="setup-engine-status" class="note"></span>
+  </p>
+</section>
+
 <section class="engine-picker" aria-labelledby="engine-picker-title">
   <h2 id="engine-picker-title">__T_ENGINE_PICKER__</h2>
   <p class="note">__T_ENGINE_INTRO__</p>
@@ -785,6 +745,8 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
   <ul id="canvas-links"><li>__T_CONNECTING__</li></ul>
 </section>
 
+
+
 <details class="admin-block">
   <summary>__T_ADMIN_SECTION__</summary>
 <section>
@@ -797,10 +759,17 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
     __T_CANVASBASE2__</p>
 </section>
 
+
+
 <section>
   <h2>__T_UICONF_TITLE__</h2>
   <p class="note">__T_UICONF_NOTE__</p>
-  <p><a href="ui.config.sample.json" target="_blank" rel="noopener">ui.config.sample.json</a></p>
+  <p>
+    <a id="uiconf-file-link" href="ui.config.sample.json" target="_blank" rel="noopener" hidden>ui.config.sample.json</a>
+    <button id="setup-uiconf-btn" class="asset-setup-btn" type="button" hidden>__T_UICONF_SETUP_BTN__</button>
+    <a id="uiconf-manual-link" class="asset-manual-link" href="https://yamamoto-ryuzo.github.io/kasugai-canvas-web/stable/download/ui.config.sample.json" hidden>ui.config.sample.json</a>
+    <span id="setup-uiconf-status" class="note"></span>
+  </p>
 </section>
 
 <section>
@@ -925,6 +894,94 @@ _LAUNCHER_INDEX_HTML = '''<!DOCTYPE html>
     .catch(function () {
       cl.innerHTML = "__T_NOCONN__";
     });
+  // Optional assets (AI workspace / ui.config sample) are downloaded on
+  // demand through canvas-server.exe. They are intentionally not part of
+  // the initial export ZIP; once downloaded, later ZIP generation picks
+  // them up as normal files in this folder.
+  function wireAssetSetup(fileLinkId, buttonId, manualId, statusId, fileName, apiName, useApiDownload) {
+    var fileLink = document.getElementById(fileLinkId);
+    var btn = document.getElementById(buttonId);
+    var manual = document.getElementById(manualId);
+    var st = document.getElementById(statusId);
+    if (useApiDownload === undefined) useApiDownload = true;
+    if (!fileLink && !btn) return;
+    if (!isHttp) {
+      // file:// では存在確認 API を使えない。従来どおりファイルリンクを示し、
+      // 未配置なら手動 ZIP/JSON を取得してもらう。実際の自動配置は
+      // canvas-server.exe 経由の http で開いたときに行う。
+      if (fileLink) fileLink.hidden = false;
+      if (manual) manual.hidden = false;
+      return;
+    }
+    if (manual && useApiDownload) {
+      // canvas-server 経由では、公開 CDN 未同期でも exe 埋め込みへ
+      // フォールバックするローカル download endpoint を手動リンクへ使う。
+      // 通常の静的 HTTP 配信では status API が無いので CDN リンクのまま残す。
+      fetch("/api/" + apiName + "/status", { cache: "no-store" })
+        .then(function (r) {
+          if (!r.ok) throw new Error("no api");
+          return r.json();
+        })
+        .then(function () {
+          manual.href = "/api/" + apiName + "/download";
+        })
+        .catch(function () {});
+    }
+    fetch(fileName, { method: "HEAD", cache: "no-store" })
+      .then(function (r) {
+        if (r.ok) {
+          if (fileLink) fileLink.hidden = false;
+          return;
+        }
+        if (btn) btn.hidden = false;
+        if (manual) manual.hidden = false;
+      })
+      .catch(function () {
+        if (btn) btn.hidden = false;
+        if (manual) manual.hidden = false;
+      });
+    if (!btn) return;
+    btn.onclick = function () {
+      btn.disabled = true;
+      if (st) st.textContent = "__T_ASSET_SETUP_RUNNING__";
+      fetch("/api/" + apiName, { method: "POST" })
+        .then(function (r) {
+          if (!r.ok && r.status !== 202) throw new Error("no api");
+          var timer = setInterval(function () {
+            fetch("/api/" + apiName + "/status")
+              .then(function (r2) { return r2.json(); })
+              .then(function (j) {
+                var v = String(j.status || "");
+                if (v.indexOf("done:") === 0) {
+                  clearInterval(timer);
+                  if (st) st.textContent = "__T_ASSET_SETUP_DONE__";
+                  setTimeout(function () { location.reload(); }, 900);
+                } else if (v.indexOf("error:") === 0) {
+                  clearInterval(timer);
+                  if (st) st.textContent = "__T_ASSET_SETUP_ERROR__ " + v.slice(6);
+                  btn.disabled = false;
+                }
+              })
+              .catch(function () {});
+          }, 1000);
+        })
+        .catch(function () {
+          if (st) st.textContent = "__T_ASSET_SETUP_NOAPI__";
+          if (manual) manual.hidden = false;
+          btn.disabled = false;
+        });
+    };
+  }
+  wireAssetSetup(
+    "agents-file-link", "setup-aiws-btn", "aiws-manual-link",
+    "setup-aiws-status", "AGENTS.md", "setup-developer-workspace");
+  wireAssetSetup(
+    "engine-file-link", "setup-engine-btn", "engine-manual-link",
+    "setup-engine-status", "cesium/index.html", "setup-engine", false);
+  wireAssetSetup(
+    "uiconf-file-link", "setup-uiconf-btn", "uiconf-manual-link",
+    "setup-uiconf-status", "ui.config.sample.json", "setup-ui-config");
+
   // Context-aware quick start banner: file:// needs canvas-server.exe,
   // http(s) means the page is already served and the engine cards work.
   var qs = document.getElementById("quickstart");
@@ -1258,6 +1315,57 @@ def set_visible_data_only(on):
         SETTINGS_KEY_VISIBLE_DATA_ONLY, '1' if on else '0')
 
 
+# ---- AI 開発ワークスペース同梱 ----
+
+def get_developer_workspace_enabled():
+    """QSettings の kasugai_developer_workspace(未設定は True)を返す。
+
+    True なら Export 時に AGENTS.md/.agents/skills/ を即時配置し、
+    ZIP へ含める。index.html の AGENTS 後取得ボタンは ON/OFF に関係なく残り、
+    False でも既存ファイルは削除しない。
+    """
+    try:
+        v = _qsettings().value(SETTINGS_KEY_DEVELOPER_WORKSPACE, None)
+        if v is not None and str(v).strip() != '':
+            return str(v).strip().lower() not in (
+                '0', 'false', 'off', 'no')
+    except Exception:  # nosec B110  # 設計上の許容
+        pass
+    return True
+
+
+def set_developer_workspace_enabled(on):
+    """AI 開発ワークスペース同梱の有効/無効を QSettings へ保存する。"""
+    _qsettings().setValue(
+        SETTINGS_KEY_DEVELOPER_WORKSPACE, '1' if on else '0')
+
+
+# ---- Canvas エンジン配布 ----
+
+def get_engine_distribution_enabled():
+    """QSettings の kasugai_engine_distribution(未設定は True)を返す。
+
+    True なら Export 時に canvas-engine.zip 相当のエンジン本体を即時配置し、
+    ZIP へ含める。index.html の canvas-engine.zip 一括後取得ボタンは
+    ON/OFF に関係なく残る。False でも既存ファイルは削除せず、配置済み
+    エンジンがあればローカル起動はできる。
+    """
+    try:
+        v = _qsettings().value(SETTINGS_KEY_ENGINE_DISTRIBUTION, None)
+        if v is not None and str(v).strip() != '':
+            return str(v).strip().lower() not in (
+                '0', 'false', 'off', 'no')
+    except Exception:  # nosec B110  # 設計上の許容
+        pass
+    return True
+
+
+def set_engine_distribution_enabled(on):
+    """Canvas エンジン配布の有効/無効を QSettings へ保存する。"""
+    _qsettings().setValue(
+        SETTINGS_KEY_ENGINE_DISTRIBUTION, '1' if on else '0')
+
+
 # ---- ベクター→XYZ タイル焼き付け(高速表示モード) ----
 
 def get_xyz_tiles_enabled():
@@ -1411,6 +1519,33 @@ def _canvas_layer_opts(layer, groups, bm_idx, site_control):
         if tok and ('=' in tok or tok in ('on', 'off')):
             res['opts'].append(tok)
     return res
+
+
+def _canvas_layer_has_opt(layer, name):
+    """customProperty ``kasugai_opts`` に指定済みのオプション名があるか。"""
+    try:
+        extra = layer.customProperty('kasugai_opts', None)
+    except Exception:  # nosec B110  # 設計上の許容
+        extra = None
+    needle = str(name).lower() + '='
+    return any(str(tok).lower().startswith(needle)
+               for tok in re.split(r'[|\s]+', str(extra or '')))
+
+
+def _lizmap_tile_proxy_opt(layer, url):
+    """Lizmap/QGIS Server の WMS/WMTS 行へ付ける既定 proxy=on。
+
+    Lizmap は CORS ヘッダを返さない構成が多く、ブラウザからの画像タイル
+    直接取得が失敗する。Canvas 側は proxy=on をローカル /api/fetch 経由の
+    明示 opt-in として解釈し、CDN/サーバーレスでは自動的に direct fallback
+    する。import 済み行に proxy=off 等が保持されている場合はそちらを優先
+    するため既定値を重ねない。
+    """
+    if not url or 'lizmap' not in str(url).lower():
+        return ''
+    if _canvas_layer_has_opt(layer, 'proxy'):
+        return ''
+    return ' | proxy=on'
 
 
 def _copy_site_control_plugin(data_dir, warnings):
@@ -1627,6 +1762,30 @@ def _slugify(name, used):
 def _kasc_escape(text):
     """.kasc 行の | 区切り・改行を壊さないようサニタイズする。"""
     return re.sub(r'[|\r\n]+', ' ', str(text or '')).strip()
+
+
+def _kasc_free_value(text):
+    """``var:`` 値用のサニタイズ。値中の ``|`` は残し改行だけ除去する。"""
+    return re.sub(r'[\r\n]+', ' ', str(text or '')).strip()
+
+
+def _project_variable_lines(project):
+    """QgsProject のカスタム変数を ``var:`` 行へ変換する。
+
+    値に ``|`` を含められるため行形式は「最初の | のみ区切り」とし、
+    パース側(kasc.js/kasc_import.py)も同じ規則で復元する。
+    """
+    try:
+        project_vars = project.customVariables() or {}
+    except Exception:  # nosec B110  # QGIS 版差異の許容
+        project_vars = {}
+    lines = []
+    for name in sorted(project_vars):
+        if not str(name).strip():
+            continue
+        lines.append('var: {0} | {1}'.format(
+            _kasc_escape(name), _kasc_free_value(project_vars.get(name))))
+    return lines
 
 
 def _tree_node_parent_exclusive(tnode):
@@ -5373,7 +5532,39 @@ def _attribution(layer):
         return ''
 
 
-def _write_engine_launchers(out_dir, kasc_name):
+def _launcher_index_html(include_ai_workspace=True,
+                         include_engine_distribution=True):
+    """index.html ランチャー HTML。
+
+    include_ai_workspace / include_engine_distribution は Export 時の即時配置と
+    ZIP 同梱だけを制御し、index.html の後取得案内は無効化しない。
+    チェックOFF時でも canvas-server.exe 経由の一括ダウンロードで修復・後取得
+    できるよう、AI workspace とエンジン配布の両セクションを常に残す。
+    引数は呼出し互換のために残す。
+    """
+    return _LAUNCHER_INDEX_HTML
+
+
+def _engine_launcher_html(include_engine_distribution=True):
+    """エンジン個別ランチャー HTML。配布無効時は後取得案内を除く。"""
+    html = _ENGINE_LAUNCHER_HTML
+    if include_engine_distribution:
+        return html
+    marker = ('  <section class="box">' + chr(10)
+              + '    <h2>__T_NF_SETUP_TITLE__</h2>')
+    start = html.find(marker)
+    if start < 0:
+        return html
+    closer = chr(10) + '  </section>' + chr(10) + '</div>'
+    end = html.find(closer, start)
+    if end < 0:
+        return html
+    end += len(chr(10) + '  </section>')
+    return html[:start] + html[end:]
+
+
+def _write_engine_launchers(out_dir, kasc_name, include_ai_workspace=None,
+                            include_engine_distribution=None):
     """.kasc と同じ場所に <engine>.html 起動ページ一式を出力する。
 
     生成物:
@@ -5390,9 +5581,12 @@ def _write_engine_launchers(out_dir, kasc_name):
     出力フォルダとエンジンを同じ静的 Web サーバーへアップするだけで
     動く、サーバレス配布のための部品。
     """
+    if include_engine_distribution is None:
+        include_engine_distribution = get_engine_distribution_enabled()
+    launcher_html = _engine_launcher_html(include_engine_distribution)
     written = []
     for engine in _LAUNCHER_ENGINES:
-        html = (_localize_page(_ENGINE_LAUNCHER_HTML)
+        html = (_localize_page(launcher_html)
                 .replace('__ENGINE__', engine)
                 .replace('__HOSTED_BASE__', hosted_engine_base())
                 .replace('__KASC__', kasc_name))
@@ -5400,20 +5594,19 @@ def _write_engine_launchers(out_dir, kasc_name):
         with open(path, 'w', encoding='utf-8') as f:
             f.write(html)
         written.append(path)
+    if include_ai_workspace is None:
+        include_ai_workspace = get_developer_workspace_enabled()
     idx_path = os.path.join(out_dir, 'index.html')
     with open(idx_path, 'w', encoding='utf-8') as f:
-        f.write(_localize_page(_LAUNCHER_INDEX_HTML)
+        f.write(_localize_page(
+            _launcher_index_html(include_ai_workspace,
+                                 include_engine_distribution))
                 .replace('__KASC__', kasc_name)
                 .replace('__ZIP_NAME__', export_zip_name())
                 .replace('__HOSTED_BASE__', hosted_engine_base()))
     written.append(idx_path)
-    # UI カスタマイズの雛形。ui.config.json にリネームしてこのフォルダに
-    # 置くと、内包/CDN どちらのエンジンにも効く(エンジン側 ui-config.js が
-    # ?kasc= のベース dir を追加探索する)
-    uic_path = os.path.join(out_dir, 'ui.config.sample.json')
-    with open(uic_path, 'w', encoding='utf-8') as f:
-        f.write(_UI_CONFIG_SAMPLE_JSON)
-    written.append(uic_path)
+    # ui.config.sample.json は export 本体側で未取得時だけ配置する。
+    # ここでは既存ファイルを残し、ランチャー生成だけを行う。
     return written
 
 
@@ -5503,21 +5696,670 @@ def copy_canvas_server_exe(out_dir):
         return None
 
 
-def _ensure_engine_launchers(out_dir, kasc_name='kasugai_canvas.kasc'):
-    """ZIP化前にルートのランチャーHTML群が揃っていることを確認する。"""
-    expected = ['{0}.html'.format(e) for e in _LAUNCHER_ENGINES]
-    expected.append('index.html')
-    if all(os.path.isfile(os.path.join(out_dir, name))
-           for name in expected):
-        return []
-    return _write_engine_launchers(out_dir, kasc_name)
+# AI 開発ワークスペースのテンプレート正本は kasugai_canvas/web/developer-workspace/。
+# geo_webview は export 時にこれを出力ルートへ展開し、展開済みフォルダや
+# 既存 ZIP を AI エージェントのワークスペースとして直接開けるようにする。
+DEVELOPER_WORKSPACE_DIRNAME = 'developer-workspace'
+DEVELOPER_WORKSPACE_STATE_REL = '.agents/kasugai-template-state.json'
+DEVELOPER_WORKSPACE_MAX_FILE_BYTES = 2 * 1024 * 1024
+
+
+def _developer_workspace_safe_relpath(rel):
+    """テンプレート内相対パスを検証し、安全な POSIX 形式で返す。"""
+    raw = str(rel or '').replace('\\', '/')
+    if (not raw or raw.startswith('/') or raw.endswith('/')
+            or re.match(r'^[A-Za-z]:', raw)):
+        return None
+    parts = raw.split('/')
+    if any(part in ('', '.', '..') for part in parts):
+        return None
+    return raw
+
+
+def _developer_workspace_allowed_relpath(rel):
+    """テンプレートが配置してよい export 内の名前空間か判定する。
+
+    外部 manifest/ローカルテンプレートの事故や改ざんで、ランチャー HTML・
+    .kasc・エクスポートデータ本体を上書きしないように、AI ワークスペース
+    専用の AGENTS.md/.agents/ とプラグイン README だけに限定する。
+    """
+    return (rel == 'AGENTS.md'
+            or rel.startswith('.agents/')
+            or rel == 'canvas_data/plugins/README.md')
+
+
+def _developer_workspace_state_path(out_dir):
+    return os.path.join(
+        out_dir, *DEVELOPER_WORKSPACE_STATE_REL.split('/'))
+
+
+def _sha256_bytes(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _read_developer_workspace_template(template_dir):
+    """ローカル developer-workspace テンプレートを {相対パス: bytes} で読む。"""
+    root = os.path.abspath(str(template_dir or ''))
+    if not os.path.isfile(os.path.join(root, 'AGENTS.md')):
+        raise ValueError('developer-workspace テンプレートに AGENTS.md がありません')
+    files = {}
+    for r, dirs, names in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in ('.git', '__pycache__')]
+        for name in names:
+            full = os.path.join(r, name)
+            rel = os.path.relpath(full, root).replace(os.sep, '/')
+            rel = _developer_workspace_safe_relpath(rel)
+            if (not rel or rel == DEVELOPER_WORKSPACE_STATE_REL
+                    or not _developer_workspace_allowed_relpath(rel)):
+                continue
+            if os.path.getsize(full) > DEVELOPER_WORKSPACE_MAX_FILE_BYTES:
+                raise ValueError(
+                    'developer-workspace テンプレートが大きすぎます: {0}'.format(rel))
+            with open(full, 'rb') as f:
+                files[rel] = f.read()
+    if '.agents/manifest.json' not in files:
+        raise ValueError(
+            'developer-workspace テンプレートに .agents/manifest.json がありません')
+    return files
+
+
+def _valid_developer_workspace_template_dir(path):
+    """developer-workspace 候補が必須ファイルを持つなら絶対パスで返す。"""
+    if not path:
+        return None
+    manifest = os.path.join(path, '.agents', 'manifest.json')
+    if (os.path.isfile(os.path.join(path, 'AGENTS.md'))
+            and os.path.isfile(manifest)):
+        return os.path.abspath(path)
+    return None
+
+
+def find_developer_workspace_template_dir():
+    """利用可能な developer-workspace テンプレートのローカルパスを返す。
+
+    探索順はインストール/指定済み Canvas web/ → プラグイン同梱
+    (将来の配布ZIP用) → Harness 開発リポジトリ隣の kasugai_canvas。
+    見つからない場合は CDN manifest 経路へフォールバックする。
+    """
+    candidates = []
+    try:
+        web = find_kasugai_web_dir()
+    except Exception:  # nosec B110  # 探索失敗時は他候補/CDNへ進む
+        web = None
+    if web:
+        candidates.append(os.path.join(web, DEVELOPER_WORKSPACE_DIRNAME))
+
+    # deploy が junction の環境では abspath だけでは qgis_live_harness 側へ
+    # 辿れないため realpath でリンク先を解決する
+    plugin_dir = os.path.dirname(os.path.realpath(os.path.abspath(__file__)))
+    candidates.append(os.path.join(plugin_dir, DEVELOPER_WORKSPACE_DIRNAME))
+
+    # 開発環境(qgis_live_harness/qgis-plugin/geo_webview)では、
+    # インストール済み Canvas が古くても正本リポジトリ
+    # C:/devin/kasugai_canvas/web/developer-workspace を直接使える。
+    # 親方向に kasugai_canvas/web/... を探し、最初に見つかった物を使う。
+    cur = os.path.abspath(plugin_dir)
+    while True:
+        parent = os.path.dirname(cur)
+        if parent == cur:
+            break
+        candidates.append(os.path.join(
+            parent, 'kasugai_canvas', 'web', DEVELOPER_WORKSPACE_DIRNAME))
+        cur = parent
+
+    seen = set()
+    for cand in candidates:
+        norm = os.path.normcase(os.path.abspath(cand))
+        if norm in seen:
+            continue
+        seen.add(norm)
+        valid = _valid_developer_workspace_template_dir(cand)
+        if valid:
+            return valid
+    return None
+
+
+def _download_url_bytes(
+        url, timeout=10, max_bytes=DEVELOPER_WORKSPACE_MAX_FILE_BYTES):
+    """小さなテンプレートファイルを byte 列として取得する。"""
+    req = urllib.request.Request(url, headers={'User-Agent': 'geo_webview'})
+    # hosted_engine_base 由来の http/https URL のみを想定する
+    with urllib.request.urlopen(req, timeout=timeout) as res:  # nosec B310
+        data = res.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError('ダウンロードファイルが大きすぎます: {0}'.format(url))
+    return data
+
+
+def _download_developer_workspace_template(base_url=None):
+    """CDN/ホスト版 Canvas の developer-workspace を manifest 経由で読む。"""
+    base = str(base_url or hosted_engine_base())
+    if not base.endswith('/'):
+        base += '/'
+    root = urllib.parse.urljoin(base, DEVELOPER_WORKSPACE_DIRNAME + '/')
+    manifest_rel = '.agents/manifest.json'
+    manifest_url = urllib.parse.urljoin(root, urllib.parse.quote(
+        manifest_rel, safe='/._-'))
+    manifest = json.loads(
+        _download_url_bytes(manifest_url).decode('utf-8'))
+    rels = manifest.get('files')
+    if not isinstance(rels, list) or not rels:
+        raise ValueError('developer-workspace manifest の files が不正です')
+    files = {}
+    for item in rels:
+        rel = _developer_workspace_safe_relpath(item)
+        if not rel:
+            raise ValueError(
+                'developer-workspace manifest に不正なパスがあります: {0}'.format(item))
+        if (rel == DEVELOPER_WORKSPACE_STATE_REL
+                or not _developer_workspace_allowed_relpath(rel)):
+            continue
+        url = urllib.parse.urljoin(root, urllib.parse.quote(rel, safe='/._-'))
+        files[rel] = _download_url_bytes(url)
+    if 'AGENTS.md' not in files:
+        raise ValueError('developer-workspace manifest に AGENTS.md がありません')
+    if '.agents/manifest.json' not in files:
+        raise ValueError(
+            'developer-workspace manifest の files に .agents/manifest.json がありません')
+    return files
+
+
+def _install_developer_workspace_files(files, out_dir):
+    """テンプレートファイルを上書き保護付きで出力ルートへ展開する。
+
+    初回配置後にユーザーが編集したファイルは保持する。前回配置時の
+    sha256 を .agents/kasugai-template-state.json に記録し、現在ファイルが
+    前回配置物のままならテンプレート更新へ追従して上書きする。
+    """
+    copied = []
+    updated = []
+    unchanged = []
+    preserved = []
+    state_path = _developer_workspace_state_path(out_dir)
+    prior = {}
+    try:
+        with open(state_path, 'r', encoding='utf-8') as f:
+            state = json.load(f)
+        if isinstance(state, dict) and isinstance(state.get('files'), dict):
+            prior = {str(k): str(v) for k, v in state['files'].items()}
+    except Exception:  # nosec B110  # state 未作成/破損時は全て初回扱い
+        prior = {}
+
+    new_state = {}
+    for rel in sorted(files):
+        safe = _developer_workspace_safe_relpath(rel)
+        if not safe:
+            continue
+        data = files[rel]
+        digest = _sha256_bytes(data)
+        dst = os.path.join(out_dir, *safe.split('/'))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if not os.path.exists(dst):
+            if prior.get(safe):
+                # 前回配置済みのファイルが無い場合はユーザーが意図的に
+                # 削除した可能性が高い。再エクスポートで黙って復活させず、
+                # 旧テンプレートのハッシュだけを保持する。
+                preserved.append(safe)
+                new_state[safe] = prior[safe]
+                continue
+            with open(dst, 'wb') as f:
+                f.write(data)
+            copied.append(safe)
+            new_state[safe] = digest
+            continue
+        with open(dst, 'rb') as f:
+            current = f.read()
+        current_digest = _sha256_bytes(current)
+        if current == data:
+            unchanged.append(safe)
+            new_state[safe] = digest
+        elif prior.get(safe) and current_digest == prior.get(safe):
+            with open(dst, 'wb') as f:
+                f.write(data)
+            updated.append(safe)
+            new_state[safe] = digest
+        else:
+            preserved.append(safe)
+            # 旧テンプレート由来と分かっている場合だけ旧ハッシュを残し、
+            # ユーザーが旧テンプレートへ戻した場合に将来の更新へ追従できるようにする。
+            if prior.get(safe):
+                new_state[safe] = prior[safe]
+
+    os.makedirs(os.path.dirname(state_path), exist_ok=True)
+    state = {
+        'name': 'kasugai-canvas-developer-workspace',
+        'version': 1,
+        'files': new_state,
+    }
+    with open(state_path, 'w', encoding='utf-8') as f:
+        json.dump(state, f, ensure_ascii=False, indent=2, sort_keys=True)
+        f.write('\n')
+    return {
+        'copied': copied, 'updated': updated, 'unchanged': unchanged,
+        'preserved': preserved, 'state': state_path,
+    }
+
+
+def _plugin_bin_asset(name):
+    """プラグイン同梱 bin/ 内の配布アセットパスを返す。"""
+    plugin_dir = os.path.dirname(os.path.realpath(os.path.abspath(__file__)))
+    return os.path.join(plugin_dir, 'bin', name)
+
+
+def _read_developer_workspace_zip(zip_path):
+    """canvas-developer-workspace.zip を {相対パス: bytes} で読む。"""
+    import zipfile
+
+    files = {}
+    with zipfile.ZipFile(zip_path) as zf:
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            rel = _developer_workspace_safe_relpath(info.filename)
+            if (not rel or rel == DEVELOPER_WORKSPACE_STATE_REL
+                    or not _developer_workspace_allowed_relpath(rel)):
+                continue
+            if info.file_size > DEVELOPER_WORKSPACE_MAX_FILE_BYTES:
+                raise ValueError(
+                    'developer-workspace ZIP ファイルが大きすぎます: {0}'.format(rel))
+            files[rel] = zf.read(info)
+    if 'AGENTS.md' not in files or '.agents/manifest.json' not in files:
+        raise ValueError(
+            'developer-workspace ZIP に AGENTS.md/.agents/manifest.json がありません')
+    return files
+
+
+def copy_developer_workspace(out_dir, template_dir=None, allow_remote=True):
+    """AI開発ワークスペースのテンプレートを export フォルダへ展開する。
+
+    正本は KASUGAI Canvas 側 ``web/developer-workspace/``。まず
+    インストール/FILEチャンネルで指定された Canvas web/ から読み、
+    見つからない場合はプラグイン同梱 ``bin/canvas-developer-workspace.zip``
+    を使う。同梱 ZIP が無い場合だけホスト版 CDN の
+    ``developer-workspace/`` を manifest 経由で取得する。戻り値は処理結果 dict。
+    """
+    errors = []
+    files = None
+    source = None
+    if template_dir:
+        files = _read_developer_workspace_template(template_dir)
+        source = os.path.abspath(str(template_dir))
+    else:
+        local_dir = find_developer_workspace_template_dir()
+        if local_dir:
+            try:
+                files = _read_developer_workspace_template(local_dir)
+                source = local_dir
+            except Exception as e:  # nosec B110  # CDN 側へフォールバック
+                errors.append('local: {0}'.format(e))
+        if files is None:
+            bundled_zip = _plugin_bin_asset('canvas-developer-workspace.zip')
+            if os.path.isfile(bundled_zip):
+                try:
+                    files = _read_developer_workspace_zip(bundled_zip)
+                    source = bundled_zip
+                except Exception as e:  # nosec B110  # CDN 側へフォールバック
+                    errors.append('bundled zip: {0}'.format(e))
+        if files is None and allow_remote:
+            try:
+                files = _download_developer_workspace_template()
+                source = (hosted_engine_base()
+                          + DEVELOPER_WORKSPACE_DIRNAME + '/')
+            except Exception as e:  # nosec B110  # オフライン時は添付なしで継続
+                errors.append('cdn: {0}'.format(e))
+    if files is None:
+        return {
+            'ok': False,
+            'error': '; '.join(errors) or 'developer-workspace テンプレートが見つかりません',
+            'copied': [], 'updated': [], 'unchanged': [], 'preserved': [],
+        }
+    result = _install_developer_workspace_files(files, out_dir)
+    result.update({'ok': True, 'source': source, 'files': len(files)})
+    return result
+
+
+def _copy_file_bytes_with_status(src, dst):
+    """ファイルをコピーし、copied/updated/unchanged の状態を返す。"""
+    with open(src, 'rb') as f:
+        data = f.read()
+    existed = os.path.exists(dst)
+    if existed:
+        with open(dst, 'rb') as f:
+            if f.read() == data:
+                return 'unchanged'
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    with open(dst, 'wb') as f:
+        f.write(data)
+    return 'updated' if existed else 'copied'
+
+
+def _engine_distribution_complete(out_dir):
+    """export root に6エンジン・shared/・補助ファイルが揃っているか。"""
+    if not os.path.isdir(os.path.join(out_dir, 'shared')):
+        return False
+    if not all(os.path.isfile(os.path.join(out_dir, name))
+               for name in _ENGINE_DISTRIBUTION_FILES):
+        return False
+    return all(
+        os.path.isfile(os.path.join(out_dir, engine, 'index.html'))
+        for engine in _LAUNCHER_ENGINES)
+
+
+def _engine_distribution_safe_relpath(rel):
+    """canvas-engine.zip 内相対パスを検証し、安全な POSIX 形式で返す。"""
+    raw = str(rel or '').replace('\\', '/')
+    if (not raw or raw.startswith('/') or raw.endswith('/')
+            or re.match(r'^[A-Za-z]:', raw)):
+        return None
+    parts = raw.split('/')
+    if any(part in ('', '.', '..') for part in parts):
+        return None
+    return raw
+
+
+def _copy_engine_distribution_from_web(web_dir, out_dir):
+    """ローカル Canvas web/ からエンジン実行ファイルを上書きコピーする。"""
+    web_dir = os.path.abspath(str(web_dir or ''))
+    result = {
+        'ok': False, 'copied': [], 'updated': [], 'unchanged': [],
+        'missing': [], 'preserved_root_index': False,
+    }
+    engines_found = []
+    for dirname in _ENGINE_DISTRIBUTION_DIRS:
+        src_dir = os.path.join(web_dir, dirname)
+        if not os.path.isdir(src_dir):
+            result['missing'].append(dirname + '/')
+            continue
+        if dirname in _LAUNCHER_ENGINES:
+            engines_found.append(dirname)
+        for r, _dirs, names in os.walk(src_dir):
+            for name in names:
+                src = os.path.join(r, name)
+                rel = os.path.relpath(src, web_dir).replace(os.sep, '/')
+                if not _is_engine_distribution_relpath(rel):
+                    continue
+                dst = os.path.join(out_dir, *rel.split('/'))
+                status = _copy_file_bytes_with_status(src, dst)
+                result[status].append(rel)
+    for name in _ENGINE_DISTRIBUTION_FILES:
+        src = os.path.join(web_dir, name)
+        if not os.path.isfile(src):
+            result['missing'].append(name)
+            continue
+        dst = os.path.join(out_dir, name)
+        status = _copy_file_bytes_with_status(src, dst)
+        result[status].append(name)
+    # root index.html は export ランチャー専用。engine portal で
+    # 上書き/新規生成しない
+    result['preserved_root_index'] = os.path.exists(
+        os.path.join(out_dir, 'index.html'))
+    # 一部のエンジンだけが見つかった候補を成功扱いしない。
+    # 既存ファイルと今回のコピーを合わせて完全な配布構成になった時だけ
+    # 成功とし、不足時は次の ZIP/CDN 候補で補完できるようにする。
+    result['ok'] = _engine_distribution_complete(out_dir)
+    result['engines'] = engines_found
+    return result
+
+
+def _extract_engine_distribution_zip_bytes(data, out_dir):
+    """canvas-engine.zip bytes を安全フィルタ付きで export root へ展開する。"""
+    import io
+    import zipfile
+
+    result = {
+        'ok': False, 'copied': [], 'updated': [], 'unchanged': [],
+        'skipped': [], 'preserved_root_index': False,
+    }
+    preserve_root_index = os.path.exists(os.path.join(out_dir, 'index.html'))
+    with zipfile.ZipFile(io.BytesIO(data)) as zf:
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            rel = _engine_distribution_safe_relpath(info.filename)
+            if not rel:
+                result['skipped'].append(info.filename)
+                continue
+            if rel == 'index.html':
+                # root index.html は export ランチャー専用。engine portal は
+                # export フォルダへ展開しない
+                result['preserved_root_index'] = preserve_root_index
+                continue
+            if not _is_engine_distribution_relpath(rel):
+                result['skipped'].append(rel)
+                continue
+            dst = os.path.join(out_dir, *rel.split('/'))
+            os.makedirs(os.path.dirname(dst) or out_dir, exist_ok=True)
+            payload = zf.read(info)
+            existed = os.path.exists(dst)
+            if existed:
+                with open(dst, 'rb') as f:
+                    if f.read() == payload:
+                        result['unchanged'].append(rel)
+                        continue
+            with open(dst, 'wb') as f:
+                f.write(payload)
+            result['updated' if existed else 'copied'].append(rel)
+    # 1エンジンだけ・shared だけの不完全 ZIP を成功扱いしない。
+    # 既存ファイルと今回の展開を合わせて完全な配布構成になった時だけ
+    # 成功とし、不足時は次候補で補完できるようにする。
+    result['ok'] = _engine_distribution_complete(out_dir)
+    return result
+
+
+def find_adjacent_kasugai_canvas_web_dir():
+    """開発 checkout 隣の kasugai_canvas/web/ を返す。無ければ None。"""
+    plugin_dir = os.path.dirname(os.path.realpath(os.path.abspath(__file__)))
+    cur = os.path.abspath(plugin_dir)
+    while True:
+        parent = os.path.dirname(cur)
+        if parent == cur:
+            break
+        cand = os.path.join(parent, 'kasugai_canvas', 'web')
+        if os.path.isdir(cand):
+            return os.path.abspath(cand)
+        cur = parent
+    return None
+
+
+def _engine_distribution_web_candidates():
+    """エンジン即時配置に使うローカル Canvas web/ 候補を優先順で返す。"""
+    candidates = []
+    adjacent = find_adjacent_kasugai_canvas_web_dir()
+    if adjacent:
+        candidates.append(adjacent)
+    try:
+        installed = find_kasugai_web_dir()
+    except Exception:  # nosec B110  # 探索失敗時は ZIP/CDN 経路へ進む
+        installed = None
+    if installed:
+        candidates.append(installed)
+    unique = []
+    seen = set()
+    for cand in candidates:
+        norm = os.path.normcase(os.path.abspath(cand))
+        if norm not in seen:
+            seen.add(norm)
+            unique.append(cand)
+    return unique
+
+
+def _local_engine_zip_candidates():
+    """ローカルに配布済みの canvas-engine.zip 候補を返す。"""
+    candidates = []
+    try:
+        web = find_kasugai_web_dir()
+    except Exception:  # nosec B110  # 探索失敗時は次候補へ
+        web = None
+    if web:
+        candidates.append(os.path.join(web, 'download', 'canvas-engine.zip'))
+    adjacent = find_adjacent_kasugai_canvas_web_dir()
+    if adjacent:
+        candidates.append(os.path.join(
+            adjacent, 'download', 'canvas-engine.zip'))
+    try:
+        install = detect_kasugai_install_dir()
+    except Exception:  # nosec B110  # 探索失敗時は次候補へ
+        install = None
+    if install:
+        candidates.append(os.path.join(install, 'download', 'canvas-engine.zip'))
+    return candidates
+
+
+def canvas_engine_zip_url(channel=None):
+    """ホスト版/ミラー配布の canvas-engine.zip URL を返す。"""
+    return urllib.parse.urljoin(
+        hosted_engine_base(channel), 'download/canvas-engine.zip')
+
+
+def install_engine_distribution(out_dir, allow_remote=True):
+    """エンジン実行ファイルを export フォルダへ即時配置する。
+
+    既に6エンジン+shared/+補助ファイルが揃っている場合は再取得しない。
+    未取得/不足時はインストール済み Canvas web/ → ローカル canvas-engine.zip → ホスト版
+    canvas-engine.zip の順に取得する。root index.html は export
+    ランチャー専用なので engine ZIP/web/ 側の index.html は展開しない。
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    if _engine_distribution_complete(out_dir):
+        return {
+            'ok': True, 'source': 'existing', 'copied': [], 'updated': [],
+            'unchanged': ['<complete>'], 'missing': [],
+        }
+    errors = []
+    for web in _engine_distribution_web_candidates():
+        try:
+            result = _copy_engine_distribution_from_web(web, out_dir)
+            if result.get('ok'):
+                result['source'] = web
+                return result
+            errors.append('{0}: incomplete'.format(web))
+        except Exception as e:  # nosec B110  # ZIP/CDN 経路へ進む
+            errors.append('{0}: {1}'.format(web, e))
+    for zip_path in _local_engine_zip_candidates():
+        if not os.path.isfile(zip_path):
+            continue
+        try:
+            with open(zip_path, 'rb') as f:
+                result = _extract_engine_distribution_zip_bytes(
+                    f.read(), out_dir)
+            if result.get('ok'):
+                result['source'] = zip_path
+                return result
+            errors.append('{0}: engine entries not found'.format(zip_path))
+        except Exception as e:  # nosec B110  # 次候補/CDN 経路へ進む
+            errors.append('{0}: {1}'.format(zip_path, e))
+    if allow_remote:
+        url = canvas_engine_zip_url()
+        try:
+            data = _download_url_bytes(
+                url, timeout=60, max_bytes=80 * 1024 * 1024)
+            result = _extract_engine_distribution_zip_bytes(data, out_dir)
+            if result.get('ok'):
+                result['source'] = url
+                return result
+            errors.append('{0}: engine entries not found'.format(url))
+        except Exception as e:  # nosec B110  # 最終的に warning 化する
+            errors.append('{0}: {1}'.format(url, e))
+    return {
+        'ok': False,
+        'error': '; '.join(errors) or 'canvas-engine.zip が見つかりません',
+        'copied': [], 'updated': [], 'unchanged': [], 'missing': [],
+    }
+
+
+def canvas_ui_config_sample_url(channel=None):
+    """ホスト版/ミラー配布の ui.config.sample.json URL を返す。"""
+    return urllib.parse.urljoin(
+        hosted_engine_base(channel), 'download/ui.config.sample.json')
+
+
+def _local_ui_config_sample_candidates():
+    """ローカル配布済み ui.config.sample.json 候補を返す。"""
+    candidates = []
+    try:
+        web = find_kasugai_web_dir()
+    except Exception:  # nosec B110  # 探索失敗時は次候補へ
+        web = None
+    if web:
+        candidates.append(os.path.join(web, 'download', 'ui.config.sample.json'))
+    adjacent = find_adjacent_kasugai_canvas_web_dir()
+    if adjacent:
+        candidates.append(os.path.join(
+            adjacent, 'download', 'ui.config.sample.json'))
+    try:
+        install = detect_kasugai_install_dir()
+    except Exception:  # nosec B110  # 探索失敗時は次候補へ
+        install = None
+    if install:
+        candidates.append(os.path.join(install, 'download', 'ui.config.sample.json'))
+    return candidates
+
+
+def install_ui_config_sample(out_dir, allow_remote=True):
+    """ui.config.sample.json を未取得時だけ export フォルダへ配置する。"""
+    dst = os.path.join(out_dir, 'ui.config.sample.json')
+    if os.path.isfile(dst):
+        return {'ok': True, 'source': 'existing', 'unchanged': [
+            'ui.config.sample.json'], 'copied': []}
+    errors = []
+    candidates = _local_ui_config_sample_candidates()
+    bundled = _plugin_bin_asset('ui.config.sample.json')
+    if os.path.isfile(bundled):
+        candidates.append(bundled)
+    for src in candidates:
+        if not os.path.isfile(src):
+            continue
+        try:
+            shutil.copyfile(src, dst)
+            return {'ok': True, 'source': src,
+                    'copied': ['ui.config.sample.json'], 'unchanged': []}
+        except OSError as e:
+            errors.append('{0}: {1}'.format(src, e))
+    if allow_remote:
+        url = canvas_ui_config_sample_url()
+        try:
+            data = _download_url_bytes(
+                url, timeout=20, max_bytes=2 * 1024 * 1024)
+            with open(dst, 'wb') as f:
+                f.write(data)
+            return {'ok': True, 'source': url,
+                    'copied': ['ui.config.sample.json'], 'unchanged': []}
+        except Exception as e:  # nosec B110  # 最終的に warning 化する
+            errors.append('{0}: {1}'.format(url, e))
+    return {
+        'ok': False,
+        'error': '; '.join(errors) or 'ui.config.sample.json が見つかりません',
+        'copied': [], 'unchanged': [],
+    }
+
+
+def _ensure_engine_launchers(out_dir, kasc_name='kasugai_canvas.kasc',
+                             include_ai_workspace=None,
+                             include_engine_distribution=None):
+    """ZIP化前にルートのランチャーHTML群を最新の生成状態へ揃える。
+
+    既存ファイルが揃っていても、旧版で生成された index.html には後取得
+    案内が無いことがあるため再生成する。index.html の AI workspace と
+    エンジン一括取得ボタンはチェック状態に関係なく残す。ランチャーは
+    エクスポート生成物であり、ユーザー編集保護の対象外。
+    include_ai_workspace / include_engine_distribution は export 呼出しごとの
+    明示指定を優先し、None なら QSettings の現在値を使う。
+    """
+    if include_ai_workspace is None:
+        include_ai_workspace = get_developer_workspace_enabled()
+    if include_engine_distribution is None:
+        include_engine_distribution = get_engine_distribution_enabled()
+    return _write_engine_launchers(
+        out_dir, kasc_name,
+        include_ai_workspace=bool(include_ai_workspace),
+        include_engine_distribution=bool(include_engine_distribution))
 
 
 # QGIS 状態(cam/theme/group/legendnode/bookmark/3Dビュー/アトラス)から
 # 再導出できるメタ行タイプ。kasc/meta 保持分の再送出では除外する
 _REDERIVED_META_TYPES = frozenset([
     'cam', 'bookmark', 'theme', 'group', 'legendnode', 'terrain',
-    'scene3d', 'light', 'base', 'fly_geojson',
+    'scene3d', 'light', 'base', 'fly_geojson', 'var', 'projectvar',
 ])
 
 
@@ -5626,7 +6468,8 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                            fields=None, where=None, limit=None,
                            link_files=False, vector_format=None,
                            visible_data_only=None, progress_cb=None,
-                           site_control=None):
+                           site_control=None, emit_developer_workspace=None,
+                           emit_engine_distribution=None):
     """レイヤツリーを KASUGAI Canvas プロジェクトとして出力する。
 
     引数:
@@ -5678,6 +6521,24 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
             追加される。レイヤ customProperty ``kasugai_site`` /
             ``kasugai_order`` で個別上書き可)。None(既定)は
             QSettings ``kasugai_site_control``(パネルのチェック)に従う。
+        emit_developer_workspace: True なら Export 時点で
+            ``AGENTS.md``/``.agents/skills/``/``canvas_data/plugins/README.md``
+            を即時配置し、後続 ZIP へ含める。ローカル Canvas テンプレートを
+            優先し、無ければホスト版配布物から取得する。取得失敗時は
+            ランチャー ``index.html`` の後取得ボタンを fallback として残す。
+            False なら即時配置・ZIP 同梱を抑制するが、``index.html`` の
+            AGENTS 後取得ボタンは残し、既存ファイルも削除しない。None(既定)は
+            QSettings ``kasugai_developer_workspace``(パネルの
+            「AI workspace」チェック、初期値 ON)に従う。
+        emit_engine_distribution: True なら Export 時点で canvas-engine.zip
+            相当のエンジン本体を即時配置し、後続 ZIP へ含める。ローカル
+            Canvas web/・canvas-engine.zip を優先し、無ければホスト版 ZIP から
+            取得する。取得失敗時は ``index.html``/``<engine>.html`` の後取得
+            ボタンを fallback として残す。False なら即時配置・ZIP 同梱を
+            抑制するが、``index.html`` の canvas-engine.zip 一括後取得ボタンは
+            残し、既存ファイルも削除しない。None(既定)は QSettings
+            ``kasugai_engine_distribution``(パネルの
+            「Engine distribution」チェック、初期値 ON)に従う。
         emit_themes: True ならプロジェクトのマップテーマを ``theme:`` 行
             (Canvas の可視性プリセット)として出力する(既定)。
             テーマが存在する場合、非表示レイヤも ``| off`` で出力しないと
@@ -5828,6 +6689,15 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
     # custom-layer プラグインを canvas_data/ へ複製して plugin: 行を出す
     if site_control is None:
         site_control = get_site_control()
+    # AI 開発ワークスペース同梱: None は QSettings(パネルのチェック、
+    # 初期値 ON)を解決する。OFF 時は新規コピーと ZIP 補完を行わないが、
+    # index.html の後取得ボタンは残し、出力先に既に存在する
+    # ユーザー編集済みファイルは削除しない
+    if emit_developer_workspace is None:
+        emit_developer_workspace = get_developer_workspace_enabled()
+    # Canvas エンジン配布: None は QSettings(パネルのチェック、初期値 ON)
+    if emit_engine_distribution is None:
+        emit_engine_distribution = get_engine_distribution_enabled()
     # 差分エクスポート: {layer.id(): {'data':bool,'style':bool}}。
     # changed 指定時は未変更レイヤのデータ/スタイル書き出しを
     # 既存ファイルがある場合に限りスキップする
@@ -6363,6 +7233,7 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                             _kasc_escape(w_fmt))
                     if w_tilesize in (256, 512):
                         line += ' | tilesize={0}'.format(w_tilesize)
+                    line += _lizmap_tile_proxy_opt(layer, url)
                     opacity = _maplayer_opacity(layer)
                     bbox = _layer_extent_bbox(layer)
                     if opacity is not None:
@@ -6396,6 +7267,7 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
                     if wms_ver:
                         line += ' | version={0}'.format(
                             _kasc_escape(wms_ver))
+                    line += _lizmap_tile_proxy_opt(layer, url)
                     opacity = _maplayer_opacity(layer)
                     bbox = _layer_extent_bbox(layer)
                     if opacity is not None:
@@ -6548,8 +7420,16 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
         else ['base: ベースマップなし | none']
     bases = no_base + ([detected_base] if detected_base else []) + \
         ordered_group_bases + default_bases
+    # title: 行 — QGIS プロジェクトタイトル(未設定時はファイル名)を
+    # .kasc ヘッダへ。Live KASC(live_kasc.py)と同じ解決順に揃え、
+    # KASC Import ではプロジェクトタイトルへ書き戻される
+    try:
+        ptitle = project.title() or project_title
+    except Exception:  # nosec B110  # 設計上の許容
+        ptitle = project_title
     header = [
         '# Exported from QGIS geo_webview -> KASUGAI Canvas',
+        'title: {0}'.format(_kasc_escape(ptitle)),
     ] + bases
     if cam:
         header.append(cam)
@@ -6557,6 +7437,11 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
     # Canvas 側が XML を読み込んでカメラプリセットへ展開する
     if bookmark_count:
         header.append('bookmark: bookmarks.xml')
+
+    # QGIS プロジェクトカスタム変数 → var: 行。Canvas では QML 式の
+    # @<name> 変数として解決し、KASC Import では QgsProject.customVariables
+    # へ書き戻す
+    header.extend(_project_variable_lines(project))
 
     # Canvas 側の既定は折りたたみのため、展開状態は明示的に受け渡す
     for gname, gstate in group_states.items():
@@ -6676,11 +7561,35 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
               encoding='utf-8') as f:
         json.dump({'title': project_title}, f, ensure_ascii=False)
 
+    # AI開発ワークスペース(AGENTS.md/.agents/skills)とエンジン配布の
+    # 結果コンテナを初期化する。実際の即時取得は canvas-server.exe 添付後に
+    # 行い、失敗時は index.html / <engine>.html の後取得ボタンを fallback
+    # として残す。設定値は即時配置と ZIP 同梱を制御し、index.html の
+    # AI/workspace とエンジン一括後取得ボタンは OFF でも残す。
+    developer_workspace = {
+        'ok': True,
+        'immediate_download': bool(emit_developer_workspace),
+        'copied': [], 'updated': [], 'unchanged': [], 'preserved': [],
+    }
+    if not emit_developer_workspace:
+        developer_workspace['skipped'] = True
+
+    engine_distribution = {
+        'ok': True,
+        'immediate_download': bool(emit_engine_distribution),
+        'zip_include': bool(emit_engine_distribution),
+        'copied': [], 'updated': [], 'unchanged': [], 'missing': [],
+    }
+    if not emit_engine_distribution:
+        engine_distribution['skipped'] = True
+
     launchers = []
     if emit_launchers:
         try:
             launchers = _write_engine_launchers(
-                out_dir, os.path.basename(kasc_path))
+                out_dir, os.path.basename(kasc_path),
+                include_ai_workspace=bool(emit_developer_workspace),
+                include_engine_distribution=bool(emit_engine_distribution))
         except Exception as e:
             warnings.append('engine launcher html 生成失敗: {0}'.format(e))
 
@@ -6695,10 +7604,61 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
     except Exception as e:
         warnings.append('canvas-server.exe 添付失敗: {0}'.format(e))
 
+    # 配布対象の任意資産は Export 時点で即時取得する。ローカル Canvas
+    # インストールを優先し、無ければホスト版配布物から取得する。取得に
+    # 失敗しても出力自体は成功扱いとし、index.html / <engine>.html の
+    # 後取得ボタンを fallback として残す。
+    if emit_developer_workspace:
+        try:
+            developer_workspace = copy_developer_workspace(
+                out_dir, allow_remote=True)
+        except Exception as e:
+            developer_workspace = {
+                'ok': False, 'error': str(e),
+                'copied': [], 'updated': [], 'unchanged': [],
+                'preserved': [],
+            }
+        if not developer_workspace.get('ok'):
+            warnings.append(
+                'AI workspace を即時取得できませんでした: {0}'.format(
+                    developer_workspace.get('error', 'unknown error')))
+
+    if emit_engine_distribution:
+        try:
+            engine_distribution = install_engine_distribution(
+                out_dir, allow_remote=True)
+            engine_distribution['immediate_download'] = True
+            engine_distribution['zip_include'] = True
+        except Exception as e:
+            engine_distribution = {
+                'ok': False, 'error': str(e), 'immediate_download': True,
+                'zip_include': True, 'copied': [], 'updated': [],
+                'unchanged': [], 'missing': [],
+            }
+        if not engine_distribution.get('ok'):
+            warnings.append(
+                'エンジンを即時取得できませんでした: {0}'.format(
+                    engine_distribution.get('error', 'unknown error')))
+
+    ui_config_sample = {'ok': True, 'skipped': True}
+    if emit_launchers:
+        try:
+            ui_config_sample = install_ui_config_sample(
+                out_dir, allow_remote=True)
+        except Exception as e:
+            ui_config_sample = {'ok': False, 'error': str(e)}
+        if not ui_config_sample.get('ok'):
+            warnings.append(
+                'ui.config.sample.json を即時取得できませんでした: {0}'.format(
+                    ui_config_sample.get('error', 'unknown error')))
+
     zip_path = None
     if emit_zip:
         try:
-            zip_path = _write_export_zip(out_dir)
+            zip_path = _write_export_zip(
+                out_dir,
+                include_developer_workspace=emit_developer_workspace,
+                include_engine_distribution=emit_engine_distribution)
         except Exception as e:
             warnings.append('zip 生成失敗: {0}'.format(e))
 
@@ -6711,25 +7671,76 @@ def export_kasugai_project(iface, out_dir=None, visible_only=True,
         'zip': zip_path, 'atlases': atlases,
         'vector_format': vector_format,
         'preserved_meta': preserved_meta,
+        'developer_workspace': developer_workspace,
+        'engine_distribution': engine_distribution,
+        'ui_config_sample': ui_config_sample,
     }
 
 
-def _iter_export_files(root):
+def _is_workspace_template_plugins_readme(root):
+    """canvas_data/plugins/README.md が未編集の workspace テンプレート由来か。
+
+    AI workspace OFF でも、ユーザーが後から編集した plugins README は
+    プロジェクト側のファイルとして ZIP に残す。判定は workspace 配置時の
+    sha256 state と現在内容の一致だけをテンプレート由来とみなす。
+    state が無い・読めない場合はユーザー由来の可能性があるため False。
+    """
+    rel = 'canvas_data/plugins/README.md'
+    path = os.path.join(root, 'canvas_data', 'plugins', 'README.md')
+    if not os.path.isfile(path):
+        return False
+    try:
+        with open(_developer_workspace_state_path(root), 'r', encoding='utf-8') as f:
+            state = json.load(f)
+        expected = str(state.get('files', {}).get(rel) or '')
+        if not expected:
+            return False
+        with open(path, 'rb') as f:
+            return _sha256_bytes(f.read()) == expected
+    except Exception:  # nosec B110  # 判定できない場合はユーザー文件を残す
+        return False
+
+
+def _is_engine_distribution_relpath(arc):
+    """ZIP 内相対パスが canvas-engine.zip 展開後のエンジン本体か。"""
+    parts = str(arc or '').split('/')
+    if not parts or not parts[0]:
+        return False
+    if parts[0] in _ENGINE_DISTRIBUTION_DIRS:
+        return True
+    return len(parts) == 1 and parts[0] in _ENGINE_DISTRIBUTION_FILES
+
+
+def _iter_export_files(root, include_developer_workspace=True,
+                       include_engine_distribution=True):
     """out_dir 配下の ZIP 格納対象を (実パス, zip内相対パス) で列挙する。
 
-    ルートの kasugai_canvas*.zip 自身は除外する。
+    ルートの kasugai_canvas*.zip 自身は除外する。AI workspace 無効時は
+    既に出力先へ残っている AGENTS.md/.agents/ も ZIP から除く。エンジン
+    配布無効時は canvas-engine.zip 展開後のエンジン本体を ZIP から除く
+    (いずれもファイル自体はユーザー編集保護のため削除しない)。
     """
     for r, _dirs, names in os.walk(root):
         for name in names:
-            if os.path.abspath(r) == os.path.abspath(root) \
-                    and _is_export_zip_name(name):
+            if (os.path.abspath(r) == os.path.abspath(root)
+                    and _is_export_zip_name(name)):
                 continue
             full = os.path.join(r, name)
             arc = os.path.relpath(full, root).replace(os.sep, '/')
+            if not include_developer_workspace:
+                if arc == 'AGENTS.md' or arc.startswith('.agents/'):
+                    continue
+                if (arc == 'canvas_data/plugins/README.md'
+                        and _is_workspace_template_plugins_readme(root)):
+                    continue
+            if (not include_engine_distribution
+                    and _is_engine_distribution_relpath(arc)):
+                continue
             yield full, arc
 
 
-def _write_export_zip(out_dir):
+def _write_export_zip(out_dir, include_developer_workspace=None,
+                      include_engine_distribution=None):
     """出力フォルダ一式を kasugai_canvas_<tag>.zip として固める。
 
     ファイル名は CDN チャンネルを反映(export_zip_name)。
@@ -6740,9 +7751,19 @@ def _write_export_zip(out_dir):
     import zipfile
     zip_path = os.path.join(out_dir, export_zip_name())
     with _EXPORT_LOCK:
-        _ensure_engine_launchers(out_dir)
+        include_ws = (get_developer_workspace_enabled()
+                      if include_developer_workspace is None
+                      else bool(include_developer_workspace))
+        include_engine = (get_engine_distribution_enabled()
+                          if include_engine_distribution is None
+                          else bool(include_engine_distribution))
+        _ensure_engine_launchers(
+            out_dir, include_ai_workspace=include_ws,
+            include_engine_distribution=include_engine)
         with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf:
-            for full, arc in _iter_export_files(out_dir):
+            for full, arc in _iter_export_files(
+                    out_dir, include_developer_workspace=include_ws,
+                    include_engine_distribution=include_engine):
                 zf.write(full, arc)
     return zip_path
 
@@ -6759,9 +7780,15 @@ def build_export_zip(out_dir=None):
     root = os.path.abspath(out_dir or last_export_dir())
     buf = io.BytesIO()
     with _EXPORT_LOCK:
-        _ensure_engine_launchers(root)
+        include_ws = get_developer_workspace_enabled()
+        include_engine = get_engine_distribution_enabled()
+        _ensure_engine_launchers(
+            root, include_ai_workspace=include_ws,
+            include_engine_distribution=include_engine)
         with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
-            for full, arc in _iter_export_files(root):
+            for full, arc in _iter_export_files(
+                    root, include_developer_workspace=include_ws,
+                    include_engine_distribution=include_engine):
                 zf.write(full, arc)
     return buf.getvalue()
 

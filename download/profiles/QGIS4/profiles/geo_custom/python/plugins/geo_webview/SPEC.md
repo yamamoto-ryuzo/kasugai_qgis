@@ -37,7 +37,7 @@ Panel tab layout (`panel_base.ui` `tabWidget_main`, tabs on the bottom edge; the
 
 The Web tab contains two groups:
 
-- **Web Distribution (Serverless)** (`groupBox_webdist`) — `?` help, `Export` (files only), `ZIP` (download the export package), output-dir select/reset/open, **Format:** combo (native/recommended/geojson), **Visible data only** checkbox, **CDN:** combo (stable/unstable/canvas/custom) + custom (URL/FILE) field + `…` browse, **Engine:** combo (6 engines), `▶ WebView` (export→launch in browser), `Install KASUGAI Canvas`, `Canvas Customize` (the app's `/admin/` UI settings screen).
+- **Web Distribution (Serverless)** (`groupBox_webdist`) — `?` help, `Export` (files only), `ZIP` (download the export package), output-dir select/reset/open, **Format:** combo (native/recommended/geojson), **Visible data only** checkbox, **AI workspace** checkbox, **Engine distribution** checkbox, **CDN:** combo (stable/unstable/canvas/custom) + custom (URL/FILE) field + `…` browse, **Engine:** combo (6 engines), `▶ WebView` (export→launch in browser), `Install KASUGAI Canvas`, `Canvas Customize` (the app's `/admin/` UI settings screen).
 - **HTTP Server** (`groupBox_server`) — server status, `Enable` toggle, port spinbox (default 8089), `:80`/`:443` presets, `Check` (reachability diagnostics + firewall rule).
 
 Launch routes: panel (`Export` = files only / `▶ WebView` = export→resolve CDN mode→launch, following the `CDN:` combo: `stable`/`unstable` = hosted kasugai-canvas-web engine, `canvas` = running Canvas app :8510, `custom` = custom http(s) URL or local web/ folder served at `/<engine>/`), `GET /kasugai`, and bridge `kasugaiExport`, with the `via` fallback chain (Canvas registration → `qgis-http` static serving → `hosted` → output only). Details: JA mirror §1 below.
@@ -48,7 +48,11 @@ Launch routes: panel (`Export` = files only / `▶ WebView` = export→resolve C
 
 Any server that hosts the export (public web server or local) **must support HTTP byte Range requests (`206 Partial Content`)**. FlatGeobuf / GeoParquet / PMTiles / COG read only the needed byte ranges; on a non-Range server they fall back to full-file downloads, which is slow for large data and strains browser memory. Production servers/CDNs (nginx, Apache, IIS, GitHub Pages, Cloudflare Pages) support it; simple dev servers such as `python -m http.server` often do not. Check with `curl -r 0-99 -D - -o /dev/null <URL>` — `206` + `Content-Range` means supported, `200` full-body means not.
 
-Every export automatically bundles **`canvas-server.exe`** (~2.9 MB, standalone) in the output folder — a minimal static server with byte Range / HEAD / OPTIONS / CORS / Private Network Access support. Double-clicking it serves its own folder with `index.html` as the default document and opens that page in a **WebView2 window**; closing the window exits the process and releases the port, so it works like a small local app (when the engine is not present in the folder, launchers redirect to the hosted CDN engine while data is served locally). Default port 8090 (auto-increments when busy); options `--port N` / `--root <dir>` / `--headless` (server only, no window). It is independent of the full KASUGAI Canvas app and can be redistributed with the export package. The binary is located from the plugin bundle, an installed Canvas, or a download cache in that order; if none is available the export still succeeds with a warning.
+Every export automatically bundles **`canvas-server.exe`** (~6.8 MB, standalone) in the output folder — a minimal static server with byte Range / HEAD / OPTIONS / CORS / Private Network Access support. Textual responses such as Markdown are served with an explicit UTF-8 charset so files like AGENTS.md do not mojibake in WebView2 or Japanese-locale browsers. Double-clicking it serves its own folder with `index.html` as the default document and opens that page in a **WebView2 window**; closing the window exits the process and releases the port, so it works like a small local app (when the engine is not present in the folder, launchers redirect to the hosted CDN engine while data is served locally). Default port 8090 (auto-increments when busy); options `--port N` / `--root <dir>` / `--headless` (server only, no window). It is independent of the full KASUGAI Canvas app and can be redistributed with the export package. The binary is located from the plugin bundle, an installed Canvas, or a download cache in that order; if none is available the export still succeeds with a warning.
+
+When the Web tab **AI workspace** checkbox is enabled (QSettings `kasugai_developer_workspace`, default ON; bridge override `emit_developer_workspace`), the export copies the AI development workspace immediately: `AGENTS.md`, files under `.agents/` (skills, manifest, and template-state metadata), and `canvas_data/plugins/README.md`. The template source is an installed/development Canvas `web/developer-workspace/` first, then the plugin-bundled `bin/canvas-developer-workspace.zip`, with the hosted distribution as an additional fallback. Template-state sha256 tracking updates files the user has not edited while preserving user edits and deletions. When launchers are emitted, `ui.config.sample.json` is also copied at export time if absent, from the local Canvas distribution, the plugin-bundled copy, or the hosted distribution. Acquisition failure does not fail the export; it is reported in `warnings`, and the launcher keeps fallback download buttons. `index.html` has two primary fallback buttons, one for the engine and one for the AGENTS workspace, plus a UI-config sample button in the administrator section. When served by the bundled `canvas-server.exe`, those buttons use `POST /api/setup-engine`, `POST /api/setup-developer-workspace`, and `POST /api/setup-ui-config`; the small workspace/UI-config assets also have embedded fallbacks in the server, and manual links use the local `GET /api/.../download` endpoints. The workspace API remains whitelist-only and never overwrites existing files. Because immediate acquisition is the default, newly generated export ZIPs normally contain these files while the option is enabled. When disabled, immediate acquisition and ZIP inclusion are suppressed, but `index.html` still keeps the AGENTS fallback download section so the workspace can be installed later; existing files in the output folder are not deleted.
+
+The Web tab **Engine distribution (canvas-engine.zip)** checkbox (QSettings `kasugai_engine_distribution`, default ON; bridge override `emit_engine_distribution`) controls immediate local engine distribution. When enabled, the export copies the engine runtime before ZIP packaging: `cesium/`, `maplibre/`, `openlayers/`, `leaflet/`, `gsimaps/`, `navara/`, `shared/`, and the service-worker/favicon support files. The source is a local Canvas `web/` tree or `canvas-engine.zip` first, then the hosted `canvas-engine.zip`. The export-root `index.html` is owned by the project launcher, so the engine ZIP/web portal page is never extracted over it during export. If acquisition fails, the export still succeeds with a warning and both `index.html` and `<engine>.html` retain canvas-server `/api/setup-engine` fallback buttons/manual ZIP links. When disabled, immediate acquisition and ZIP inclusion are suppressed. `index.html` still keeps one batch `canvas-engine.zip` fallback button (not per-engine buttons), while individual `<engine>.html` setup sections are omitted; existing files are not deleted, a previously downloaded engine can still be used locally, and hosted-CDN engine links remain available. This is a distribution/packaging switch, not a switch that disables engine playback. `web/developer-workspace/` is excluded from `canvas-engine.zip`, so AI workspace distribution remains controlled independently by its own checkbox/API.
 
 ## 2. Integration tab — Canvas Live View and KASC reverse import
 
@@ -102,7 +106,7 @@ Three groups:
 
 - `GET /kasugai` — `.kasc`+`canvas_data/` export + Canvas registration. Accepts `engine=` (cesium|maplibre|openlayers|leaflet|gsimaps|navara, default cesium) and `install=1` (fetch distribution ZIP when not found). JSON response `{ok,url,via,dir,layers,tiles,engine}` (§1).
 - `GET /live/*` — Live View API (`/live/kasc` `/live/features` `/live/file/` `/live/style` `/live/render` `/live/live.json` `/live/state` `/live/controls` `/live/camera` `/live/selection` `/live/writeback` `/live/mcp-discover` `/live/mcp`; §2).
-- `GET /export-data/<rel>` — serves files under the latest export directory (.kasc/canvas_data/, launcher HTMLs, xyz_tiles/). ZIP responses always include `index.html` plus the six `<engine>.html` launchers (backfilled when missing) and are serialized against running exports.
+- `GET /export-data/<rel>` — serves files under the latest export directory (.kasc/canvas_data/, launcher HTMLs, xyz_tiles/). ZIP responses always include `index.html` and the six `<engine>.html` launchers (backfilled when missing). If the optional AI development workspace (`AGENTS.md` + `.agents/`) and engine runtime were already placed by immediate export acquisition or a later canvas-server download, they are included as ordinary existing files while their respective options are enabled; ZIP generation does not fetch or copy those assets by itself. ZIP generation is serialized against running exports.
 - `GET /<engine>/...` — statically serves the installed KASUGAI Canvas `web/` (fallback resolution for non-endpoint paths).
 - `GET /present` `/present/state` `/screenshot` — window-share page, canvas state JSON, canvas PNG (§6).
 - `GET /layouts` — project print layout list JSON `{ok,layouts:[{name,pages,w_mm,h_mm}]}` (used by the KASUGAI Canvas print dialog).
@@ -190,13 +194,13 @@ QGIS プロジェクトのレイヤツリーを、KASUGAI Canvas のプロジェ
 | パネルボタン | `Export` ボタン (`plugin.py: on_kasugai_export_clicked`) | 人手操作（ファイル出力のみ。Canvas 起動・登録はしない。ZIP は生成しない） |
 | パネルボタン | `ZIP` ボタン (`plugin.py: on_kasugai_zip_clicked`) | エクスポート物一式を `kasugai_canvas_<チャンネル>.zip` としてブラウザダウンロード。`/export-data/` がオンデマンドで ZIP を生成して返す（要 HTTP サーバー稼働）。CDN コンボのチャンネルがファイル名に反映される |
 | HTTP | `GET http://localhost:8089/kasugai` (server_manager._handle_kasugai) | 外部アプリ・AI からの一発起動。`?engine=` で起動エンジン指定可。応答は `{ok,url,via,dir,layers,tiles,engine}` JSON |
-| Bridge | `bridge_call` の `kasugaiExport(output_dir, open_app, native_formats, hidden_as_off, emit_themes, emit_bookmarks, emit_launchers, engine, install, route, use_existing, emit_atlas, link_files, vector_format, visible_data_only, progress_cb, site_control)` | Live Driver 経由の AI 制御（MCP `qgis_bridge_call` / REST `/api/cmd` / JSONL）。`use_existing=True` で再エクスポートせず既存の `.kasc` のみ使用（未出力なら `code=not_exported`） |
+| Bridge | `bridge_call` の `kasugaiExport(output_dir, open_app, native_formats, hidden_as_off, emit_themes, emit_bookmarks, emit_launchers, engine, install, route, use_existing, emit_atlas, link_files, vector_format, visible_data_only, progress_cb, site_control, emit_developer_workspace, emit_engine_distribution)` | Live Driver 経由の AI 制御（MCP `qgis_bridge_call` / REST `/api/cmd` / JSONL）。`use_existing=True` で再エクスポートせず既存の `.kasc` のみ使用（未出力なら `code=not_exported`） |
 
 ### .kasc 逆取り込み（Canvas タブ）
 
 パネルには Web タブの直後へ動的挿入される **Canvas** タブがあり、Canvas Live グループに続いてコード生成の **KASC Import (.kasc → QGIS)** グループ（`groupBox_kasc_import`）を持つ。`.kasc` パス/URL 入力・`…` 参照・`Inspect`（プロジェクト非変更の dry run）・`Import`（QGIS プロジェクトへの再構成）・`Replace previous import`（同じ source の前回取込分を除去。既定 ON）・`Visible rows only`（`| off` 行を除外）・`Apply camera`（`cam:` 行をキャンバスへ適用。既定 ON）・ステータス表示で構成する。
 
-UI は入力とオプション指定だけを担い、実処理は Python/backend の `kasc_import.py` へ委譲する（WebView/JS 側には実装しない）。AI/API からは同じ backend を使う bridge `kascInspect`/`kascImport` が正規経路。復元対象は `xyz:`/`base:`/`wms:`/`geojson:`/`gpkg:`/`geoparquet:`/`flatgeobuf:`/`duckdb:`/`mvt:`/`3dtiles:`/`geotiff:` 等のレイヤ行、`style=` の QML、`minScale=`/`maxScale=`、`opacity=`、`where=`、`attr=`、タイトル `/` のグループ、`group:`、`theme:`、`bookmark:`、`cam:`、`terrain:`、`scene3d:`、`light:`、`legendnode:`。`base:` 行は正規グループ「背景図」へ集約し、タイトル由来のサブグループを保ったまま各グループを排他選択(mutually exclusive)として復元する（複数の表示候補があっても最初に読み込めた表示候補だけを ON）。レイヤタイトル中の `//` は排他グループ指定として扱い、同名の通常グループとは別の QGIS グループノードへ復元する（例: `A/B/レイヤ` の `B` と `A/B//レイヤ` の `B` は同居する別ノード）。`base:`/`DEM` の固定グループも regular/exclusive 種別を区別して再利用し、レイヤツリー末尾の固定順は上から `背景図` → `DEM`（末尾から見て `DEM` → `背景図`）として base/DEM グループの作成・再利用時に正規化する。ルート `DEM` グループは terrain ソース専用の特別グループで、内部の quantized-mesh は通常表示レイヤではなく地形ソースとして扱う。
+UI は入力とオプション指定だけを担い、実処理は Python/backend の `kasc_import.py` へ委譲する（WebView/JS 側には実装しない）。AI/API からは同じ backend を使う bridge `kascInspect`/`kascImport` が正規経路。復元対象は `xyz:`/`base:`/`wms:`/`geojson:`/`gpkg:`/`geoparquet:`/`flatgeobuf:`/`duckdb:`/`mvt:`/`3dtiles:`/`geotiff:` 等のレイヤ行、`style=` の QML、`minScale=`/`maxScale=`、`opacity=`、`where=`、`attr=`、タイトル `/` のグループ、`group:`、`theme:`、`bookmark:`、`cam:`、`terrain:`、`scene3d:`、`light:`、`legendnode:`、プロジェクトタイトルの `title:`、プロジェクトカスタム変数の `var:`。`base:` 行は正規グループ「背景図」へ集約し、タイトル由来のサブグループを保ったまま各グループを排他選択(mutually exclusive)として復元する（複数の表示候補があっても最初に読み込めた表示候補だけを ON）。レイヤタイトル中の `//` は排他グループ指定として扱い、同名の通常グループとは別の QGIS グループノードへ復元する（例: `A/B/レイヤ` の `B` と `A/B//レイヤ` の `B` は同居する別ノード）。`base:`/`DEM` の固定グループも regular/exclusive 種別を区別して再利用し、レイヤツリー末尾の固定順は上から `背景図` → `DEM`（末尾から見て `DEM` → `背景図`）として base/DEM グループの作成・再利用時に正規化する。ルート `DEM` グループは terrain ソース専用の特別グループで、内部の quantized-mesh は通常表示レイヤではなく地形ソースとして扱う。
 
 `pmtiles:` 行は PMTiles v3 header の tileType/compression を先読みして Canvas と同じ分類で振り分ける。MVT アーカイブは QGIS vector tile provider ではなく GDAL/OGR PMTiles driver の通常ベクターレイヤ(タイル地物展開・EPSG:3857)として開き、`|option:ZOOM_LEVEL_AUTO=YES` を使う。`layers=` の先頭または metadata の先頭 source layer を `|layername=` で選択し、複数 source layer の1レイヤ化は未対応として警告する。raster PMTiles(PNG/JPEG/WebP)は GDAL 3.14+ の raster PMTiles driver で開き、GDAL が古い場合・AVIF raster・MLT・brotli 圧縮は未対応として明示警告する。
 
@@ -221,6 +225,11 @@ Import では既定で、Canvas の地形設定にある公開 DEM プリセッ�
 ├─ project.json               # {"title": ...}
 ├─ index.html + <engine>.html # 起動ランチャ(emit_launchers 時)
 ├─ bookmarks.xml              # qgis_bookmarks 形式(emit_bookmarks 時)
+├─ ui.config.sample.json      # 任意: Export時に配置する UI 設定サンプル
+├─ AGENTS.md                  # 任意: Export時に配置する AI 開発ワークスペース指示書
+├─ .agents/                   # 任意: Export時に配置する AI 開発スキル
+   ├─ manifest.json           # テンプレートの file list
+   └─ skills/                 # canvas-plugin-development / verification / distribution
 └─ canvas_data/
    ├─ *.geojson               # geojson モード変換 / 変換失敗時の最終フォールバック(EPSG:4326)
    ├─ *.fgb                   # recommended 変換 / ネイティブ参照の FGB(複製)
@@ -237,8 +246,55 @@ Import では既定で、Canvas の地形設定にある公開 DEM プリセッ�
    ├─ atlas_*.geojson         # アトラス巡回パス(fly_geojson: 行)
    ├─ *.qml                   # 各ベクターの QGIS スタイル(<slug>__<theme>.qml = テーマ別名付きスタイル)
    ├─ *.svg / *.png 等        # .qml が参照するシンボル画像(QGIS 内蔵SVG・ローカル画像の複製)
+   ├─ plugins/README.md       # ユーザー作成プラグインの推奨配置の説明
    └─ custom-layer.js         # site= 出力時の custom-layer プラグイン JS(§3)
 ```
+
+AI 開発ワークスペース（`AGENTS.md`+`.agents/skills/`）は、Web タブの
+**AI workspace** チェック（QSettings `kasugai_developer_workspace`、既定 ON。
+bridge では `emit_developer_workspace` で呼出し上書き）が有効なら Export 時点で
+即時配置する。正本は Canvas 側 `web/developer-workspace/` で、インストール済み/
+開発用 Canvas のテンプレートを優先し、無ければプラグイン同梱
+`bin/canvas-developer-workspace.zip` を使う。ホスト版配布は追加 fallback である。コピーはテンプレート状態の sha256
+を使い、ユーザーが編集・削除したファイルを保護しながら未編集ファイルだけを
+テンプレート更新へ追従させる。`ui.config.sample.json` もランチャー出力時の
+Export で未存在の場合だけ配置する。取得に失敗しても Export 自体は成功させ、
+`warnings` に残す。失敗時・再取得時の fallback として、ランチャー `index.html`
+にはエンジン取得と AGENTS 取得の2つのボタンを用意し、管理者向け節には
+`ui.config.sample.json` 取得ボタンも残す。これらのボタンは同梱
+`canvas-server.exe` 経由で `POST /api/setup-engine` /
+`POST /api/setup-developer-workspace` / `POST /api/setup-ui-config` を呼ぶ。
+小型アセットは canvas-server.exe 埋め込みフォールバックもあり、CDN 未同期・
+オフライン・到達不能でも workspace/UI 設定サンプルは後取得できる。canvas-server
+経由の手動リンクも `GET /api/.../download` を使う（通常の静的 HTTP 配信では
+CDN リンク）。AI workspace の ZIP 展開は `AGENTS.md`・`.agents/`・
+`canvas_data/plugins/README.md` のホワイトリスト限定で、既存ファイルは上書きしない。
+`ui.config.sample.json` も既存時は上書きしない。Export 時に配置済みなら、生成 ZIP
+には有効時は通常ファイルとして同梱される。OFF 時は即時配置と ZIP 同梱だけを
+抑制し、`index.html` の AGENTS 後取得ボタンは残す。新規 ZIP からは
+`AGENTS.md`/`.agents/`/テンプレート由来の
+`canvas_data/plugins/README.md` を除くが、既に出力先にあるファイル自体は削除しない。
+GIS データとスタイルの正本は QGIS プロジェクトなので、AI には生成物の直接編集ではなく
+`canvas_data/plugins/` でのプラグイン開発を指示させる構成である。
+
+エンジン配布は Web タブの **Engine distribution (canvas-engine.zip)**
+チェック（QSettings `kasugai_engine_distribution`、既定 ON。bridge では
+`emit_engine_distribution` で呼出し上書き）で制御する。有効なら Export 時点で
+エンジン本体（`cesium/`・`maplibre/`・`openlayers/`・`leaflet/`・`gsimaps/`・
+`navara/`・`shared/` と service-worker/favicon 補助ファイル）を即時配置し、
+後続 ZIP へ含める。取得元はローカル Canvas `web/`・ローカル `canvas-engine.zip`
+を優先し、無ければホスト版 `canvas-engine.zip` から取得する。Export 側の root
+`index.html` はプロジェクトランチャー専用なので、engine ZIP/web/ に入っている
+エンジン単独利用向け portal の root `index.html` は Export 配置へ展開しない。
+取得失敗時は Export を成功扱いのまま `warnings` に記録し、`index.html` と
+`<engine>.html` の両方に canvas-server `/api/setup-engine` を呼ぶ後取得ボタンと
+手動 ZIP リンクを残す。OFF 時は即時配置と ZIP 同梱を抑制するが、
+`index.html` にはエンジン個別ではなく `canvas-engine.zip` 一括の後取得ボタンを残す。
+個別 `<engine>.html` の setup 節だけは省略する。既存ファイルは削除せず、配置済み
+エンジンのローカル再生と CDN ホスト版エンジンへのリンクは残る。つまりエンジン
+再生を禁止するスイッチではなく、配布・同梱を制御するスイッチである。
+`web/developer-workspace/` は engine ZIP に含めず、AI workspace は独立した
+チェック/API で配布する。
 
 qgis-native（内部値 `qgis`）では上記のうち原本参照できるローカルデータは
 canvas_data/ へ複製せず、`.kasc` から見た `../…` を含む相対パスで参照する。
@@ -263,7 +319,7 @@ canvas_data/ へ複製せず、`.kasc` から見た `../…` を含む相対パ�
 | 3D Tiles レイヤ(QgsTiledSceneLayer) | `3dtiles: グループ/名 | <tileset.json URL or canvas_data/x/tileset.json> | on` | http(s) は URL 参照、ローカルはディレクトリごと canvas_data/ へ複製(1GiB 上限・超過は skipped)。例外としてルート `DEM` グループ内の quantized-mesh は terrain ソース専用のため `3dtiles:` 行へ出さず、後述の `terrain:` 行へ集約する |
 | XYZ タイルラスタ | `xyz:` 行。表示中の**最下段**のみ `base:` 行（既定ベースマップとして既定群の先頭に置く）。「背景図」「ベースマップ」「basemap」名のグループ内にある XYZ は位置・表示状態に関わらず全て `base:` 行（ベースマップ候補）として登録し、グループ名はタイトルから外す（配下のサブグループは残し、Canvas のベースマップ選択でグループ化表示される）。非表示の候補は `| off` 付きで出力。グループ名は XYZ タブの Basemap Groups（QSettings `kasugai_basemap_groups`・カンマ区切り、§5）で追加可能 | zmin/zmax → minZoom=/maxZoom=。不透明度は opacity=、限定範囲は bbox=西経,南緯,東経,北緯。縮尺表示は minScale=/maxScale= |
 | XYZ ローカルテンプレート | `xyz:` 行(canvas_data/<dir>/{z}/{x}/{y}.png) | `file:///…/{z}/{x}/{y}.png` はタイルツリーごと canvas_data/ へ複製(1GiB 上限・超過は skipped) |
-| WMS ラスタ(type=xyz 以外) | `wms: グループ/名 | <エンドポイントURL> | on | layers=, styles=, format=` | QGIS の WMS 接続 URI から url=/layers=/styles=/format= を抽出。Canvas 側が GetMap を 256px タイルへ分解して要求 |
+| WMS/WMTS ラスタ(type=xyz 以外) | `wms:`/`wmts: グループ/名 | <エンドポイントURL> | on | layers= or layer=, styles=/style=, format=` | QGIS の WMS 接続 URI から url=/layers=/styles=/format= を抽出。Canvas 側が GetMap/GetTile を 256px タイルへ分解して要求。Lizmap/QGIS Server の URL では CORS 非対応でも Canvas ローカルアプリの /api/fetch 経由で表示できるよう既定 `proxy=on` を付け、import 済み行の `proxy=off` 等は customProperty 側を優先する |
 | その他ベクター(SHP/PostGIS/WFS/メモリ等)・非地理座標系 | FlatGeobuf(EPSG:4326・空間インデックス付き)へ変換して canvas_data/ へ `flatgeobuf:` 行 | ドライバ非搭載時は Parquet、変換失敗時は GeoJSON へフォールバック。再投影は warnings に記録 |
 | 属性テーブルのみ(NoGeometry)・ローカルラスタ・ベクタータイル・メッシュ・点群・アノテーション等 | 出力せず `skipped` に種別/理由付きで記録 | |
 | 非表示レイヤ | `hidden_as_off=True` またはマップテーマ存在時に `| off` 付きで出力。`visible_data_only=True`（QSettings `kasugai_visible_data_only`、既定 ON）ではレイヤ行を一切出力せず skipped（背景図グループの `base:` 候補のみ従来通り出力・高速化）。`visible_data_only=False` で `| off` 行として全データを変換・複製する従来動作 | 既定(visible_only=True)では除外 |
@@ -272,6 +328,8 @@ canvas_data/ へ複製せず、`.kasc` から見た `../…` を含む相対パ�
 | 3Dビューのアニメーション(`<animation3d>`キーフレーム) | `fly_geojson: QGIS3D <名> | canvas_data/anim3d_<slug>.geojson | speed=<m/s> | view=camera | step=<m>` 行 + カメラ軌道の LineString GeoJSON | 各キーフレーム(注視点+dist/pitch/yaw+時刻)のカメラ位置を計算してカメラ軌道にする。speed=軌道3D総延長÷アニメ時間。キーフレーム2個未満は出力しない |
 | ベクターの3Dレンダラ(立ち上げ) | ベクター行へ `| extrude=<m>`(立ち上げ高さ)・`| z=<m>`(基準高さオフセット) を付与 | QgsVectorLayer3DRenderer のポリゴン/ラインシンボル。Canvas(Cesium)側で polygon の height/extrudedHeight へ反映 |
 | ブックマーク | `bookmarks.xml`(qgis_bookmarks形式・EPSG:4326正規化) + `bookmark:` 行(プロジェクト+アプリケーション両方) | `emit_bookmarks=False` で抑制。Canvas 側が XML を読み込みカメラプリセットへ展開する |
+| プロジェクトタイトル | `title: <タイトル>` 行(ヘッダ部) | `QgsProject.title()` を優先し、未設定時はプロジェクトファイル名。Canvas のパネル/ブラウザタブ表示名になり、KASC Import ではプロジェクトタイトル未設定時のみ `QgsProject.setTitle()` へ書き戻す |
+| プロジェクトカスタム変数 | `var: <名前> \| <値>` 行(ヘッダ部・名順) | Canvas では QML 式の `@<名前>`・`var('<名前>')` として解決。KASC Import では QgsProject customVariables へ書き戻す(既存変数は残し同名のみ上書き)。値に `\|` を含められる |
 | アトラス有効な印刷レイアウト | `fly_geojson: Atlas: <レイアウト名> | canvas_data/atlas_<slug>.geojson | speed= | pitch=-85 | height=0 | view=camera | step=` 行 | `emit_atlas=False` で抑制(v4.8.0〜)。各アトラスページの表示範囲(参照地図 extent)を巡回するプレゼン用フライパス。座標Z値にページを収めるカメラ高(楕円体高)を焼き込み、`properties.heightReference="MSL"` で地形加算を抑止、ページ名一覧は `properties.pages` へ。地図回転付きは warnings に記録のみ |
 
 その他: `attr=` に QGIS レイヤの出典(attribution)を引き継ぐ。
@@ -283,6 +341,7 @@ where-eval.js は `||` 連結に対応済み(単独 `|`・`%` は非対応)。
 全レイヤ行で `minScale=`/`maxScale=` に QGIS の「縮尺による表示」
 (minimumScale=引き側限界・maximumScale=寄り側限界)を出力する。
 Canvas 側は同じ範囲で表示/非表示を切り替える。
+`.qml` のフィールド設定は Canvas 側の属性表示へも反映される。`configurationFlags` の `HideFromWms`/`HideFromWfs`（旧 `<excludeAttributesWMS/WFS>` を含む）は、クリック地物識別(WMS 相当)・属性テーブル/データ公開面(WFS 相当)でそれぞれ列を除外し、aliases・列順・hidden・previewExpression・mapTip と併用される。
 `.qml` 書き出し後、シンボルレイヤが参照する画像(SvgMarker/RasterMarker/
 SVGFill/RasterFill 等の `name`/`imageFile`/`svgFile`/`file`)を実ファイルへ
 解決して canvas_data/ へ複製し、.qml 内の参照を canvas_data/ 内のファイル名へ書き換える

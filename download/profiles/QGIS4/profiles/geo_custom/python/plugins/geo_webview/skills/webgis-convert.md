@@ -8,6 +8,8 @@ use_when: ユーザーがデータ形式の変換・レイヤ追加・WebGIS/Can
 - **変換サーバーを立てない**。変換は QGIS 内の processing(GDAL/ネイティブ)で完結させ、出力は「静的ホスティング+ブラウザ内デコード」できる形式を選ぶ
 - KASUGAI Canvas はエンジン本体を CDN(kasugai-canvas-web)からも読めるため、**データ側も静的ファイルだけで配信できる**のが理想形
 - 変換後のレイヤ追加までは `qgis_pyeval`、WebGIS への送出・起動は `qgis_bridge_call` → geo_webview `kasugaiExport` を使う
+- Web タブの **AI workspace** チェック（既定 ON。bridge では `emit_developer_workspace`）が有効なら、Export 時点で AI 開発ワークスペース（`AGENTS.md`+`.agents/skills/`+`canvas_data/plugins/README.md`）を即時配置する。取得失敗時やチェック OFF 時はランチャー `index.html` の AGENTS 取得ボタンから同梱 `canvas-server.exe` 経由で後取得する。ZIP 展開ルートまたは出力フォルダを AI ワークスペースとして開くよう案内する。`.kasc`/`canvas_data/` の GIS データは QGIS プロジェクトの写像なので、拡張は `canvas_data/plugins/` のプラグインとして行う
+- エンジン本体のローカル配布は Web タブの **Engine distribution (canvas-engine.zip)** チェック（既定 ON。bridge では `emit_engine_distribution`）で制御する。有効時は Export 時点で canvas-engine.zip 相当のエンジンを即時配置し ZIP 同梱する。取得失敗時は `index.html` と `<engine>.html` のエンジン取得ボタンが canvas-server 経由の後取得経路になる。チェック OFF 時も `index.html` の canvas-engine.zip 一括取得ボタンは残る。オフライン配布を意図しない場合やデータのみ配布したい場合は OFF にし、CDN ホスト版エンジンへ任せる。OFF でも既存ファイルは削除されず、ローカル配置済みエンジンや CDN エンジンは利用できる
 
 ## 形式選定表
 
@@ -50,7 +52,7 @@ native/recommended/geojson は Canvas インストール先の
 | 正データ管理・複数テーブル共有 | GeoPackage(.gpkg) | `gpkg:`+`table=` | sql.js Worker が直接読む。**地理座標系(EPSG:4326等)必須** |
 | CSV/TSV(緯度経度/WKT列) | そのまま or .csv複製 | `duckdb:`+`lon=`/`lat=`/`geom=` | delimitedtext の xField/yField/wktField を継承 |
 | ローカルラスタ(DEM/オルソ等) | XYZタイル か COG | `xyz:`/`geotiff:` | **エクスポートはローカルラスタを skipped する**ので事前にタイル化/COG化が必要 |
-| WMSラスタ | そのまま(URL) | `wms:` | 接続URIから自動で行生成 |
+| WMS/WMTSラスタ | そのまま(URL) | `wms:`/`wmts:` | 接続URIから自動で行生成。Lizmap/QGIS Server の URL では CORS 非対応でも Canvas ローカルアプリの /api/fetch 経由で表示できるよう既定 `proxy=on` を付ける(CDN/プロキシ不在では direct fallback・`proxy=off` で直接接続へ戻せる)。Canvas 側の wms: 追加オプションは `bgcolor=`/`time=`/`elevation=`/`dim_<名前>=`/`exceptions=`/`sld=`/`sld_body=`/`featurecount=`/`legendformat=`(QGIS Import では描画へ適用せず再送出用に保持) |
 | 3Dモデル/点群/建物 | 3D Tiles | `3dtiles:` | http(s)はURL参照、ローカルはcanvas_data/へ複製(1GiB上限)。quantized-mesh 地形タイルは `provider=quantizedmesh` を出力し、QGIS では `generator=quantizedmesh` の terrain surface として 2D レイヤードレープに使える。ただしルート `DEM` グループにある quantized-mesh は terrain ソース専用なので、通常の `3dtiles:` 行ではなく `terrain:` 行へ集約される |
 | フィルタ(subsetString)付き | 形式ごとに維持 | `where=`(gpkg/duckdbはSQL実行、geojson/geoparquet/flatgeobufはCanvas側where-eval.jsのOGR SQL WHERE句評価) / `duckdb:`(ローカルparquet) / `ogrsql:`(WHERE句に留まらずSELECT全文が必要な場合。QGIS検出時はGDAL本体のogr.ExecuteSQLで実行) / FlatGeobuf変換(where-eval非対応式のみ・フォールバック時GeoJSON) | フィルタを変質させない経路を選ぶ。`where=` は全ベクター行で利用可(式は OGR SQL WHERE 句)。**where= は行の最終オプションで値は改行まで**(式中の `|`・`||` 可。off や他 key=value は where= の前に置く)。`||` 連結は where-eval 対応済みで geojson/fgb/geoparquet でもそのまま送出。単独 `|`(ビット演算)・`%` は where-eval 非対応のため FlatGeobuf 変換へ回る |
 | 非地理座標系(平面直角等) | **EPSG:4326へ必ず再投影** | — | `gpkg:`ネイティブ参照もGeoJSON変換も地理座標系が前提 |
@@ -93,6 +95,7 @@ QgsProject.instance().addMapLayer(lyr)
 
 Canvas の .qml コンパイラ(web/shared/qml-style.js)の対応範囲。**再現したい表現がこの範囲を外れるなら、QGIS 側で単純化してからエクスポートする**:
 
+- **プロジェクトカスタム変数**: QgsProject customVariables は `var: 名前 | 値` 行としてエクスポート/Live KASC へ出力され、Canvas の QML 式では `@名前`・`var('名前')` として解決される。KASC Import でも同名変数のみ QgsProject customVariables へ書き戻される
 - **レンダラ**: 単一/分類(categorized)/段階(graduated)/ルールベースは対応。`invertedPolygon`は近似、`heatmap`は対応エンジンのみ、`pointDisplacement`は中心点近似、その他(25d等)は既定スタイルへフォールバック
 - **シンボル**: SvgMarker 等の画像は canvas_data/ へ複製されるが、パス解釈不能なものはフォールバック。`AnimatedMarker`=先頭フレーム静止画。`GeometryGenerator` は常用関数(buffer/translate/centroid/exterior_ring/boundary/convex_hull/envelope)のみ近似、それ以外はスキップ
 - **ラベル**: 配置は重心/周囲の近似。`mergeLines`・未配置表示・HTML書式・タブストップ・縦書き(水平代替)・fontSizeMapUnitScale(固定値近似)・ラベル背景画像(矩形代替)・ブレンドモードは未対応/近似。**複雑な注記は QGIS 側で単純化するか、文字列入れ替え前に確定させる**

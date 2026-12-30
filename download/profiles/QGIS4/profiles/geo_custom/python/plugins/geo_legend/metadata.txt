@@ -7,7 +7,7 @@ name=geo_legend
 qgisMinimumVersion=4.0
 qgisMaximumVersion=4.99
 description=Display only the necessary legends in a clear, easy-to-understand manner with Qt6 compatibility
-version=2.10.2
+version=2.10.3
 author=yamamoto-ryuzo
 email=ryu@yamakun.net
 supportsQt6=True
@@ -24,6 +24,10 @@ hasProcessingProvider=no
 
 # Changelog for version 2.0.2
 changelog=
+    Version 2.10.3:
+    - 凡例対象レイヤのコンボボックスが最長レイヤ名に合わせて
+      ドック幅を押し広げないよう sizeAdjustPolicy を修正し、
+      minimumContentsLength=12 で最小幅を確保
     Version 2.10.0:
     - AIアシスタント向け同梱リソースを追加。geo_driver の
       プラグイン別集約に対応したおすすめプロンプト

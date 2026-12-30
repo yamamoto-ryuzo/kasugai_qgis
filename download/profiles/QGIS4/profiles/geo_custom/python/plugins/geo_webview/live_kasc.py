@@ -446,6 +446,7 @@ def build_live_kasc(iface, base_url, warnings=None):
                     line += ' | format={0}'.format(ex._kasc_escape(w_fmt))
                 if w_tilesize in (256, 512):
                     line += ' | tilesize={0}'.format(w_tilesize)
+                line += ex._lizmap_tile_proxy_opt(layer, url)
                 opacity = ex._maplayer_opacity(layer)
                 if opacity is not None:
                     line += ' | opacity={0}'.format(opacity)
@@ -475,6 +476,7 @@ def build_live_kasc(iface, base_url, warnings=None):
                 if wms_ver:
                     line += ' | version={0}'.format(
                         ex._kasc_escape(wms_ver))
+                line += ex._lizmap_tile_proxy_opt(layer, url)
                 opacity = ex._maplayer_opacity(layer)
                 if opacity is not None:
                     line += ' | opacity={0}'.format(opacity)
@@ -582,6 +584,9 @@ def build_live_kasc(iface, base_url, warnings=None):
     except Exception:  # nosec B110  # 設計上の許容
         ptitle = 'QGIS live'
     header.append('title: {0}'.format(ex._kasc_escape(ptitle)))
+    # QGIS プロジェクトカスタム変数 → var: 行。エクスポート経路と同じく
+    # Canvas の QML 式 @<name>/var('<name>') 解決・KASC Import 往復へ渡す
+    header.extend(ex._project_variable_lines(project))
     if detected_base:
         header.append(detected_base)
     ordered_group_bases = [line for vis, line in group_bases if vis] + \

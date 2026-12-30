@@ -39,7 +39,7 @@ _LAYER_TYPES = frozenset([
 # 解析はするが QGIS レイヤ化しないメタ行(報告用)
 _META_TYPES = frozenset([
     "cam", "background", "info", "legend", "theme", "legendnode",
-    "bookmark", "cloud", "plugin", "yahooappid", "title",
+    "bookmark", "cloud", "plugin", "yahooappid", "title", "var", "projectvar",
     "group", "terrain", "scene3d", "light", "live",
     "default_style", "defaultstyle",
     "view", "html", "portal", "link",
@@ -147,7 +147,8 @@ def parse_kasc(text):
            "background": None, "info": None, "legends": [],
            "live": None, "terrain": None, "scene3d": None,
            "lights": [], "default_styles": {}, "legendnodes": [],
-           "plugins": [], "unsupported": [], "meta_lines": []}
+           "plugins": [], "unsupported": [], "meta_lines": [],
+           "project_variables": {}}
     order = 0
     for raw in str(text or "").splitlines():
         line = raw.strip()
@@ -222,6 +223,16 @@ def parse_kasc(text):
             continue
         if ltype == "title":
             doc["title"] = line[sep + 1:].strip() or None
+            continue
+        if ltype in ("var", "projectvar"):
+            # var: 変数名 | 値 — QGIS プロジェクトカスタム変数。
+            # 値に | を含められるため最初の区切りだけで分解する
+            rest = line[sep + 1:]
+            vsep = rest.find("|")
+            name = (rest if vsep < 0 else rest[:vsep]).strip()
+            value = "" if vsep < 0 else rest[vsep + 1:].strip()
+            if name:
+                doc["project_variables"][name] = value
             continue
         if ltype == "live":
             doc["live"] = {"url": parts[0] if parts else "",
@@ -501,6 +512,7 @@ def inspect_kasc(source, timeout=15):
         "themes": [{"name": t["name"], "layers": t["layers"]}
                    for t in doc["themes"]],
         "bookmarks": [b["url"] for b in doc["bookmarks"]],
+        "project_variables": dict(doc.get("project_variables") or {}),
         "unsupported": [{"type": it["type"], "title": it["title"],
                          "reason": it.get("reason", "")}
                         for it in doc["unsupported"]],
@@ -1209,9 +1221,15 @@ def _apply_common(layer, item, base, warnings, tmp_files):
         # fly_geojson: の飛行パス設定
         "speed", "s", "step", "loop", "l", "view", "v",
         # WMS/WMTS/タイル系 (GetMap 透過・RESTfulテンプレート・
-        # minzoom/maxzoom・bbox の別綴り)
+        # minzoom/maxzoom・bbox の別綴り)。
+        # WMS 任意パラメータ系(bgcolor/time/elevation/exceptions/SLD/
+        # FEATURE_COUNT/GetFeatureInfo 由来の querylayers・凡例画像書式)は
+        # QGIS の WMS プロバイダURIへは対応キーが無い/未確認のため、
+        # ここでは再送出用に保持する(dim_<名前>= は下記プレフィックス走査)
         "infoformat", "transparent", "matrixset", "matrixprefix",
         "maximumlevel", "minimumlevel", "bounds", "extent",
+        "querylayers", "featurecount", "feature_count", "legendformat",
+        "bgcolor", "elevation", "exceptions", "sld", "sld_body", "sldbody",
         # プラグイン向け汎用オプション(sql:/ogrsql: 末尾等。
         # filter_<名前>= は下記プレフィックス走査で別途保持)
         "legend_order",
@@ -1315,10 +1333,10 @@ def _apply_common(layer, item, base, warnings, tmp_files):
                   "maximumlevel": "maximumLevel"}
         keep = ["{0}={1}".format(_canon.get(k, k), o[k])
                 for k in _keep_keys if o.get(k) is not None]
-        # sql:/ogrsql: 等の filter_<名前>= 汎用オプションも保持
-        # (名前は可変なので固定一覧ではなくプレフィックスで拾う)
+        # sql:/ogrsql: 等の filter_<名前>= 汎用オプションと、WMS 拡張次元
+        # dim_<名前>= も保持(名前は可変なので固定一覧ではなくプレフィックスで拾う)
         keep += ["{0}={1}".format(k, o[k]) for k in o
-                 if k.startswith("filter_")]
+                 if k.startswith("filter_") or k.startswith("dim_")]
         if keep:
             layer.setCustomProperty("kasugai_opts", " ".join(keep))
     except Exception:  # nosec B110  # 設計上の許容
@@ -1330,7 +1348,7 @@ def _apply_common(layer, item, base, warnings, tmp_files):
             warnings.append(
                 "{0}: {1}= はCanvas専用(未適用)".format(leaf, k))
     for k in o:
-        if k.startswith("filter_"):
+        if k.startswith("filter_") or k.startswith("dim_"):
             warnings.append(
                 "{0}: {1}= はCanvas専用(未適用)".format(leaf, k))
 
@@ -2324,6 +2342,26 @@ def import_kasc(source, iface=None, add_to_project=True,
     skey = _source_key(source)
     if add_to_project:
         _stop_map_rendering(iface, warnings)
+        # title: 行 → プロジェクトタイトル。既にタイトルがある
+        # プロジェクトは上書きしない(往復で正本を荒らさない)
+        if doc.get("title"):
+            try:
+                if not (proj.title() or '').strip():
+                    proj.setTitle(doc["title"])
+                    report["project_title_set"] = doc["title"]
+            except Exception:  # nosec B110  # 設計上の許容
+                pass
+        # var: 行 → QgsProject のカスタム変数。既存値は残し同名のみ上書き
+        # (replace=True でもプロジェクト変数全体は消さない)
+        if doc.get("project_variables"):
+            try:
+                current = dict(proj.customVariables() or {})
+                current.update(doc["project_variables"])
+                proj.setCustomVariables(current)
+                report["project_variables"] = sorted(doc["project_variables"])
+            except Exception as e:
+                warnings.append(
+                    "プロジェクト変数を設定できません: {0}".format(e))
     if replace and add_to_project:
         report["replaced"] = _remove_previous(
             proj, proj.layerTreeRoot(), skey, iface=iface,

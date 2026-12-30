@@ -15,6 +15,9 @@
 <header class="hero"><h1>geo_webview — QGIS ⇄ KASUGAI Canvas 連携プラグイン
 <span class="version-badge" data-plugin-version hidden></span></h1>
 <p>QGIS と KASUGAI Canvas をつなぐ連携プラグインの公式ドキュメントです。2本柱は <strong>Canvas Live View</strong>（<code>/live/*</code> 双方向連携・エクスポート不要の常駐 live ビュー）と<strong>サーバレス Web 配信</strong>（開いている QGIS プロジェクトを <code>.kasc</code>+<code>canvas_data/</code> パッケージに出力 → 静的ホスト配信）。再生は KASUGAI Canvas のマルチエンジン（Cesium / MapLibre / OpenLayers / Leaflet / GSI Maps / Navara）で行います。</p></header>
+<section class="core-policy">
+<p><strong>コア方針 — QGIS プロジェクトを唯一の正本とし、Web 側はその写像(mapping)とする</strong>。編集・生成は QGIS、表示・配布は Canvas が担い、Web 側に編集機能を再実装しません。<code>.kasc</code>+<code>canvas_data/</code> はエンジン非依存の写像形式であり、これがマルチエンジンと配布形態(ローカルアプリ・canvas-server.exe 同梱エクスポート・静的ホスト・CDN)の交換可能性の根拠です。逆方向(Canvas→QGIS)は再編集ではなく <code>.kasc</code> 書き戻し(KASC Import)の往復に限定し、live 連携でも正本は常に QGIS 側1つ(<code>/live/kasc</code> はオンデマンド生成)です。連携の完成度は<strong>写像の忠実度(QML 再現率) × 制御の到達度(AI 検証カバレッジ)</strong>で測ります。この思想の正本はワークスペース整備指針の「コア方針 — QGIS↔Web 連携思想」です。</p>
+</section>
 <figure class="shot">
 <img src="images/overview.webp"
 alt="QGISを即座にWebGISへ変換 — geo_webview 連携・機能ガイド。.kasc+canvas_data/ のエクスポート・静的ホスト配信、エクスポート／ZIP出力／▶WebView（CDN・ローカルFILE・アプリの4供給元モード）の出力系統、共有コア4エンジン（Cesium・MapLibre・OpenLayers・Leaflet）＋vendored 2系統（GSI Maps・Navara）を KASUGAI Canvas に一本化して再生">

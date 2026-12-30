@@ -2,11 +2,17 @@
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-30
+
 ### Added
 - 外部 AI 制御用 MCP サーバー (`POST /mcp`) を追加。`initialize` / `tools/list` / `tools/call`、ランチャー操作ツール、将来の REST 追加に追従する loopback 限定 `rest_request` を提供
 - MCP `tools/list` の公開名を `qgis_<操作>` 規約へ統一し、既存の接頭辞なし呼び出しも継続対応
 - `POST /launch` に `keep_server` を追加。`true` の場合は QGIS 起動後もランチャー API を維持し、MCP `qgis_launch_qgis` では省略時 `true` を補う
 - MCP 実サーバー疎通テスト `scripts/test_mcp.py` を追加
+
+### Changed
+- 同梱 geo_custom プロファイルのプラグイン群を更新（フルアップデート）。geo_webview を 6.0.0 → 6.2.0 へ更新し、AI ワークスペース/エンジンランタイムの Export 時即時配置、`index.html` からの AGENTS workspace・canvas-engine 一括後取得、Markdown の UTF-8 charset 配信、Canvas 7.4.7 同梱ランタイムを反映。geo_legend を 2.10.2 → 2.10.3 へ更新し、geo_driver 1.0.9 のドキュメント差分も再同期
+- プロファイル同梱物の更新のため本リリースは full update（update.json `full=true`）
 
 ## [2.9.16] - 2026-12-25
 

@@ -5,6 +5,16 @@ All notable changes to the QGIS Legend View plugin will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.10.3] - 2026-12-26
+
+### Fixed
+
+- 凡例対象レイヤのコンボボックスが最長レイヤ名に合わせてドック幅を
+  押し広げないよう、`sizeAdjustPolicy` を
+  `AdjustToMinimumContentsLengthWithIcon` に変更し、
+  `minimumContentsLength=12` で最小幅だけは確保。長いレイヤ名でも
+  凡例表示ドックの幅は維持し、コンボ表示側で省略する
+
 ## [2.10.2] - 2026-12-03
 
 ### Fixed

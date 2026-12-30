@@ -12,6 +12,17 @@ tools, etc.) remotely operate a running QGIS process. It exposes QGIS
 internals (`iface`, `QgsProject`, map canvas) as automation primitives
 over file-JSONL, REST (`/api/*`) and MCP (`/mcp`).
 
+**Design core — self-description is what makes AI control work.** Raw
+execution power (`pyeval` can run arbitrary Python inside QGIS) is only a
+master key; AI agents cannot use it unless they can *discover* what each
+plugin does. That is why every managed plugin must publish a standard
+`pluginInfo()` schema surfaced through `describe_plugins`, plus a
+`bridge` of callable methods — so an AI can find, invoke and verify
+features with no human intermediary. Keeping this self-description
+accurate is the top-priority invariant when adding or changing plugins
+(part of the workspace-wide core policy: see `C:\devin\AGENTS.md`
+"コア方針 — QGIS↔Web 連携思想").
+
 ## Features
 
 - `pyeval` / `eval` / `screenshot` / `devreload` / `bridge_call` /

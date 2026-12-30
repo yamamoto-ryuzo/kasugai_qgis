@@ -255,6 +255,40 @@
            </layout>
           </item>
           <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_kasugai_ai_workspace">
+            <item>
+             <widget class="QCheckBox" name="checkBox_ai_workspace">
+              <property name="text">
+               <string>AI workspace (AGENTS.md/skills)</string>
+              </property>
+              <property name="toolTip">
+               <string>Copy AGENTS.md, .agents/skills/ and the plugin template README immediately during export so the output folder and ZIP can be opened as an AI coding-agent workspace. The exported index.html keeps an on-demand download button for repair or later setup through canvas-server.exe. If unchecked, template files are not copied and are excluded from newly generated ZIPs; existing user-edited files are not deleted.</string>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_kasugai_engine_distribution">
+            <item>
+             <widget class="QCheckBox" name="checkBox_engine_distribution">
+              <property name="text">
+               <string>Engine distribution (canvas-engine.zip)</string>
+              </property>
+              <property name="toolTip">
+               <string>Copy the local Canvas engine runtime immediately during export and include it in newly generated ZIPs. The exported index.html always keeps a batch canvas-server.exe download button for repair or later setup. If unchecked, engine runtime folders/files are not copied or zipped; existing files are not deleted. CDN-hosted engine links remain available.</string>
+              </property>
+              <property name="checked">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
            <layout class="QHBoxLayout" name="horizontalLayout_kasugai_hosted">
             <item>
              <widget class="QLabel" name="label_hosted">

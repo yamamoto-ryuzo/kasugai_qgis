@@ -31,6 +31,12 @@ HTTP REST <code>/api/*</code> / MCP Streamable HTTP <code>/mcp</code> / MCP stdi
 </ul>
 <p><strong>詳細ドキュメント(コマンド一覧・制御範囲・RESTエンドポイント等):</strong>
 <a href="https://yamamoto-ryuzo.github.io/qgis_live_harness/driver.html">https://yamamoto-ryuzo.github.io/qgis_live_harness/driver.html</a></p>
+<h2 id="設計コア">設計コア — 自己記述性</h2>
+<p><code>pyeval</code>(QGIS内任意Python)は万能鍵だが、それだけでは AI は動かない。
+AI 操作を成立させている本質は<strong>自己記述性</strong>: 各管理プラグインが標準スキーマの <code>pluginInfo()</code> を実装し、
+<code>describe_plugins</code> カタログと bridge(<code>bridge_call</code>)を通じて自らの機能を機械可読に公開するため、
+AI は人間の仲介なしに機能を発見・呼出・検証できる。プラグイン追加・変更時はこの自己記述の正確性を最優先で維持する
+(ワークスペース連携思想「コア方針 — QGIS↔Web 連携思想」の一部).</p>
 <h2 id="有効化">有効化</h2>
 <pre><code class="language-powershell"># このリポジトリから(全プラグイン一括deploy)
 powershell -ExecutionPolicy Bypass -File scripts/deploy-plugin.ps1 -Install

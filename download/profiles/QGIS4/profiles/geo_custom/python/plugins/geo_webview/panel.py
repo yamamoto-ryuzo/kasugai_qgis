@@ -129,6 +129,12 @@ class GeoWebViewPanel(QDockWidget):
         # 非表示レイヤのデータ変換スキップ(高速化)チェック
         self.checkBox_visible_only = getattr(
             self.ui, 'checkBox_visible_only', None)
+        # AI開発ワークスペース(AGENTS.md/.agents/skills)同梱チェック
+        self.checkBox_ai_workspace = getattr(
+            self.ui, 'checkBox_ai_workspace', None)
+        # Canvas エンジン(canvas-engine.zip)配布チェック
+        self.checkBox_engine_distribution = getattr(
+            self.ui, 'checkBox_engine_distribution', None)
         # ベクター→XYZ タイル焼き付け(高速表示)チェック+ズーム範囲
         # (XYZ タブ内)
         self.checkBox_xyz_tiles = getattr(
@@ -577,6 +583,18 @@ class GeoWebViewPanel(QDockWidget):
             self.ui.checkBox_visible_only.setToolTip(QCoreApplication.translate(
                 'geo_webview',
                 "Only output visible layers — hidden layers are not written to the .kasc at all (basemap-group XYZ candidates keep their base: rows for the background selector, as before). Skipped layers cannot be turned on in Canvas. Uncheck to emit hidden layers as | off rows with all data converted (whole-project migration)"))
+        if hasattr(self.ui, 'checkBox_ai_workspace'):
+            self.ui.checkBox_ai_workspace.setText(QCoreApplication.translate(
+                'geo_webview', "AI workspace (AGENTS.md/skills)"))
+            self.ui.checkBox_ai_workspace.setToolTip(QCoreApplication.translate(
+                'geo_webview',
+                "Copy AGENTS.md, .agents/skills/ and the plugin template README immediately during export so the output folder and ZIP can be opened as an AI coding-agent workspace. The exported index.html keeps an on-demand download button for repair or later setup through canvas-server.exe. If unchecked, template files are not copied and are excluded from newly generated ZIPs; existing user-edited files are not deleted."))
+        if hasattr(self.ui, 'checkBox_engine_distribution'):
+            self.ui.checkBox_engine_distribution.setText(QCoreApplication.translate(
+                'geo_webview', "Engine distribution (canvas-engine.zip)"))
+            self.ui.checkBox_engine_distribution.setToolTip(QCoreApplication.translate(
+                'geo_webview',
+                "Copy the local Canvas engine runtime immediately during export and include it in newly generated ZIPs. The exported index.html always keeps a batch canvas-server.exe download button for repair or later setup. If unchecked, engine runtime folders/files are not copied or zipped; existing files are not deleted. CDN-hosted engine links remain available."))
         if hasattr(self.ui, 'checkBox_site_control'):
             self.ui.checkBox_site_control.setText(QCoreApplication.translate(
                 'geo_webview', "Custom layers tab"))

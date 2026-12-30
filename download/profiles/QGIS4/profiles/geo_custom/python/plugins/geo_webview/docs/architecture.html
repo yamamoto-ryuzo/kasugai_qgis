@@ -17,6 +17,11 @@
 ことです。 GIS データの編集・スタイル設定は QGIS
 が最適な環境であり、このプラグインは その成果をそのまま Web
 へ持ち出します。</p>
+<p><strong>コア方針</strong>: この構成は「QGIS プロジェクトを唯一の正本とし、Web 側はその写像(mapping)とする」
+という連携思想の実装です。<code>.kasc</code>+<code>canvas_data/</code> がエンジン非依存の写像形式であるため、
+エンジン(6種)と配布形態(静的ホスト/ローカルアプリ/canvas-server.exe 同梱/CDN)は交換可能であり、
+逆方向(Canvas→QGIS)は再編集ではなく <code>.kasc</code> 書き戻しの往復に限定されます。
+正本はワークスペース整備指針の「コア方針 — QGIS↔Web 連携思想」です。</p>
 <pre><code>[QGIS プロジェクト]  レイヤ・スタイル(.qml)・レイヤツリー・視点・テーマ
         │  geo_webview が .kasc + canvas_data/ へエクスポート
         ▼

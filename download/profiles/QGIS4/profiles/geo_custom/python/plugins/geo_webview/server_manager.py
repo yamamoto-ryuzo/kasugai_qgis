@@ -2848,6 +2848,8 @@ html,body{margin:0;padding:0;height:100%;background:#111;color:#eee;font-family:
         '.csv': 'text/csv; charset=utf-8',
         '.tsv': 'text/tab-separated-values; charset=utf-8',
         '.txt': 'text/plain; charset=utf-8',
+        '.md': 'text/markdown; charset=utf-8',
+        '.markdown': 'text/markdown; charset=utf-8',
         '.svg': 'image/svg+xml',
         '.png': 'image/png',
         '.jpg': 'image/jpeg',

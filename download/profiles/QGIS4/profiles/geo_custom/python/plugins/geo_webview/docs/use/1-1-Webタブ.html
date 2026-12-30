@@ -25,10 +25,12 @@
 <h3 id="エクスポート">エクスポート・出力設定</h3>
 <ul>
 <li><code>Export</code> — 出力先へ <code>.kasc</code>+<code>canvas_data/</code>+通常は <code>&lt;engine&gt;.html</code>+<code>index.html</code> を書き出す（起動・登録・ZIP 生成はしない。qgis-native/明示ファイル参照モードではランチャーHTMLを既定生成しない）</li>
-<li><code>ZIP</code> — エクスポート一式を <code>kasugai_canvas_&lt;チャンネル&gt;.zip</code> としてブラウザダウンロード（要 HTTP サーバー稼働）。ZIP には <code>index.html</code> と6エンジンの <code>&lt;engine&gt;.html</code> を必ず含める</li>
+<li><code>ZIP</code> — エクスポート一式を <code>kasugai_canvas_&lt;チャンネル&gt;.zip</code> としてブラウザダウンロード（要 HTTP サーバー稼働）。ZIP には <code>index.html</code>・6エンジンの <code>&lt;engine&gt;.html</code> を必ず含める。AI workspace とエンジン配信が有効な場合は、Export 時に即時配置された <code>AGENTS.md</code>+<code>.agents/</code> とエンジン実行ファイルも含める</li>
 <li>出力先 — フォルダ名ボタン（クリックで選択、<code>↺</code> で既定リセット、<code>📁</code> で開く）。qgis-native では保存済みプロジェクトファイルの場所、native/recommended/geojson では Canvas インストール先の <code>&lt;install&gt;/QGIS_projects/&lt;project&gt;</code>（またはカスタム保存先）が既定表示になる</li>
 <li><strong>Format:</strong> — ベクター出力形式 <code>native</code>/<code>qgis-native</code>/<code>recommended</code>/<code>geojson</code></li>
 <li><strong>Visible data only</strong> — チェック時は現在の表示範囲の地物のみ出力</li>
+<li><strong>AI workspace (AGENTS.md/skills)</strong> — チェック時は Export 時点で <code>AGENTS.md</code>・<code>.agents/skills/</code>・<code>canvas_data/plugins/README.md</code> を即時配置し ZIP にも同梱する（既定 ON）。取得失敗時はランチャー <code>index.html</code> の AGENTS 取得ボタンから同梱 <code>canvas-server.exe</code> 経由で後取得できる。OFF 時は即時配置と ZIP 同梱だけをしない。<code>index.html</code> の AGENTS 後取得ボタンは残り、既存ファイルは削除しない</li>
+<li><strong>Engine distribution (canvas-engine.zip)</strong> — チェック時は Export 時点で canvas-engine.zip 相当のエンジン実行ファイルを即時配置し ZIP にも同梱する（既定 ON）。取得失敗時は <code>index.html</code> と <code>&lt;engine&gt;.html</code> のエンジン取得ボタンから canvas-server 経由で後取得できる。OFF 時は即時配置と ZIP 同梱だけをしない。<code>index.html</code> にはエンジン個別ではなく canvas-engine.zip 一括の後取得ボタンが残り、既存ファイルは削除せず、CDN ホスト版エンジンへのリンクは残る</li>
 </ul>
 <h3 id="起動webview">起動（CDN・Engine）</h3>
 <ul>
@@ -55,7 +57,7 @@
 （<code>groupBox_webdist</code>）— <code>?</code> ヘルプ、<code>Export</code>（ファイル出力のみ）、
 <code>ZIP</code>（エクスポート一式のダウンロード）、出力先フォルダ選択/リセット/開く、
 <strong>Format:</strong> コンボ（native/qgis-native/recommended/geojson）、<strong>Visible data only</strong>
-チェック、<strong>CDN:</strong> コンボ（stable/unstable/canvas/custom）＋カスタム（URL/FILE）欄＋<code>…</code> 参照、
+チェック、<strong>AI workspace</strong> チェック、<strong>Engine distribution</strong> チェック、<strong>CDN:</strong> コンボ（stable/unstable/canvas/custom）＋カスタム（URL/FILE）欄＋<code>…</code> 参照、
 <strong>Engine:</strong> コンボ（4エンジン＋vendored 2系統）、<code>▶ WebView</code>（エクスポート→ブラウザ起動）、
 <code>Install KASUGAI Canvas</code>、<code>Canvas Customize</code>（アプリの /admin/ UI設定画面）。</li>
 <li><strong>HTTP Server</strong> グループ（<code>groupBox_server</code>）—
@@ -86,7 +88,7 @@
 <tr>
   <td>パネルボタン</td>
   <td><code>ZIP</code> ボタン (<code>plugin.py: on_kasugai_zip_clicked</code>)</td>
-  <td>エクスポート物一式を <code>kasugai_canvas_&lt;チャンネル&gt;.zip</code> としてブラウザダウンロード。<code>/export-data/</code> がオンデマンドで ZIP を生成して返す（要 HTTP サーバー稼働）。ZIP には <code>index.html</code> と6エンジンの <code>&lt;engine&gt;.html</code> を必ず含め、エクスポート処理との競合で途中状態を固めないよう直列化する。CDN コンボのチャンネルがファイル名に反映される</td>
+  <td>エクスポート物一式を <code>kasugai_canvas_&lt;チャンネル&gt;.zip</code> としてブラウザダウンロード。<code>/export-data/</code> がオンデマンドで ZIP を生成して返す（要 HTTP サーバー稼働）。ZIP には <code>index.html</code>・6エンジンの <code>&lt;engine&gt;.html</code> を必ず含める。AI 開発ワークスペース（<code>AGENTS.md</code>+<code>.agents/</code>）はダウンロード済みかつ有効時に既存ファイルとして含め、ダウンロード済みエンジン実行ファイルはエンジン配信が有効な場合だけ含める。エクスポート処理との競合で途中状態を固めないよう直列化する。CDN コンボのチャンネルがファイル名に反映される</td>
 </tr>
 <tr>
   <td>HTTP</td>
@@ -95,7 +97,7 @@
 </tr>
 <tr>
   <td>Bridge</td>
-  <td><code>bridge_call</code> の <code>kasugaiExport(output_dir, open_app, native_formats, hidden_as_off, emit_themes, emit_bookmarks, emit_launchers, engine, install, route, use_existing, emit_atlas, link_files, vector_format, visible_data_only, progress_cb, site_control)</code></td>
+  <td><code>bridge_call</code> の <code>kasugaiExport(output_dir, open_app, native_formats, hidden_as_off, emit_themes, emit_bookmarks, emit_launchers, engine, install, route, use_existing, emit_atlas, link_files, vector_format, visible_data_only, progress_cb, site_control, emit_developer_workspace, emit_engine_distribution)</code></td>
   <td>Live Driver 経由の AI 制御（MCP <code>qgis_bridge_call</code> / REST <code>/api/cmd</code> / JSONL）。<code>use_existing=True</code> で再エクスポートせず既存の <code>.kasc</code> のみ使用（未出力なら <code>code=not_exported</code>）</td>
 </tr>
 </tbody>
@@ -183,6 +185,11 @@
 ├─ project.json               # {&quot;title&quot;: ...}
 ├─ index.html + &lt;engine&gt;.html # 起動ランチャ(emit_launchers 時。ZIP には常に同梱)
 ├─ bookmarks.xml              # qgis_bookmarks 形式(emit_bookmarks 時)
+├─ ui.config.sample.json      # 任意: Export時に配置する UI 設定サンプル
+├─ AGENTS.md                  # 任意: Export時に配置する AI 開発ワークスペース指示書
+├─ .agents/                   # 任意: Export時に配置する AI 開発スキル
+│  ├─ manifest.json           # テンプレートの file list
+│  └─ skills/                 # canvas-plugin-development / verification / distribution
 └─ canvas_data/
    ├─ *.geojson               # geojson モード変換 / 変換失敗時の最終フォールバック(EPSG:4326)
    ├─ *.fgb                   # recommended 変換 / ネイティブ参照の FGB(複製)
@@ -199,13 +206,16 @@
    ├─ atlas_*.geojson         # アトラス巡回パス(fly_geojson: 行)
    ├─ *.qml                   # 各ベクターの QGIS スタイル(&lt;slug&gt;__&lt;theme&gt;.qml = テーマ別名付きスタイル)
    ├─ *.svg / *.png 等        # .qml が参照するシンボル画像(QGIS 内蔵SVG・ローカル画像の複製)
+   ├─ plugins/README.md       # ユーザー作成プラグインの推奨配置の説明
    └─ custom-layer.js         # site= 出力時の custom-layer プラグイン JS(§3)
 </code></pre>
+<p><strong>AI 開発ワークスペースと UI 設定サンプルの即時配置:</strong> Web タブの <strong>AI workspace</strong> チェック（QSettings <code>kasugai_developer_workspace</code>、既定 ON。bridge では <code>emit_developer_workspace</code> で呼出し上書き）が有効なら、Export 時点で <code>AGENTS.md</code>・<code>.agents/skills/</code>・<code>canvas_data/plugins/README.md</code> を即時配置します。正本は KASUGAI Canvas の <code>web/developer-workspace/</code> で、インストール済み/開発用 Canvas のテンプレートを優先し、無ければプラグイン同梱 <code>bin/canvas-developer-workspace.zip</code> を使います（ホスト版配布は追加 fallback）。コピーはテンプレート状態の sha256 を使い、ユーザーが編集・削除したファイルを保護しながら未編集ファイルだけを更新へ追従させます。<code>ui.config.sample.json</code> もランチャー出力時の Export で未存在の場合だけ配置します。取得失敗時は Export 自体は成功させ、ランチャー <code>index.html</code> のエンジン選択の前にある AGENTS 取得ボタンと、管理者向け節の UI 設定サンプル取得ボタンを fallback として残します。これらのボタンは同梱 <code>canvas-server.exe</code> 経由で <code>POST /api/setup-developer-workspace</code> / <code>POST /api/setup-ui-config</code> を呼び、小型アセットは canvas-server.exe 埋め込みフォールバックも使えます。展開/API は <code>AGENTS.md</code>・<code>.agents/</code>・<code>canvas_data/plugins/README.md</code> のホワイトリスト限定で既存ファイルを上書きしません。Export 時に配置済みなら ZIP にも通常ファイルとして同梱されるため、ZIP 展開ルートを AI コーディングエージェントのワークスペースとして開けます。OFF 時は即時配置と ZIP 同梱だけを抑制します。ランチャー <code>index.html</code> の AGENTS 後取得ボタンは残り、既に出力先にあるファイル自体は削除しません。<code>.kasc</code>・<code>canvas_data/</code> の GIS データとスタイルは QGIS プロジェクトの写像なので、AI 開発では生成物を正本として編集せず、プラグインは <code>canvas_data/plugins/</code> へ作ります。</p>
+<p><strong>エンジン配布の即時配置と ZIP 同梱:</strong> Web タブの <strong>Engine distribution (canvas-engine.zip)</strong> チェック（QSettings <code>kasugai_engine_distribution</code>、既定 ON。bridge では <code>emit_engine_distribution</code> で呼出し上書き）が有効な場合、Export 時点でエンジン実行ファイル（<code>cesium/</code>・<code>maplibre/</code>・<code>openlayers/</code>・<code>leaflet/</code>・<code>gsimaps/</code>・<code>navara/</code>・<code>shared/</code> と service-worker/favicon 補助ファイル）を即時配置し、新規 ZIP に含めます。取得元はローカル Canvas <code>web/</code>・ローカル <code>canvas-engine.zip</code> を優先し、無ければホスト版 ZIP を使います。Export 側 root <code>index.html</code> はプロジェクトランチャー専用なので、engine ZIP/web/ 側の portal <code>index.html</code> で上書きしません。取得失敗時は warnings に記録し、<code>index.html</code> と <code>&lt;engine&gt;.html</code> の両方に canvas-server の <code>POST /api/setup-engine</code> による後取得ボタンと手動 ZIP リンクを残します。OFF 時は即時配置と ZIP 同梱を抑制しますが、<code>index.html</code> にはエンジン個別ではなく <code>canvas-engine.zip</code> 一括の後取得ボタンが残ります。個別 <code>&lt;engine&gt;.html</code> の setup 節だけは省略し、既存ファイルは削除しません。配置済みならローカル再生でき、CDN ホスト版エンジンへのリンクも残るため、これは配布・同梱のスイッチでありエンジン再生の禁止スイッチではありません。AI workspace は engine ZIP に含まれません。</p>
 <p>qgis-native（内部値 <code>qgis</code>）では、参照可能なローカルベクター/GeoTIFF/3D Tiles/ローカル XYZ タイルを canvas_data/ へ複製せず、<code>.kasc</code> からの深さ制限なし相対パス（<code>../…</code> を含む）で参照します。別ドライブなど相対化できない場合のみ <code>file:</code> URL になります。この出力は静的配布パッケージではなく QGIS プロジェクトのビュー定義なので、ローカル Canvas アプリで開く用途向けです（ZIP/静的ホスティングでは原本参照を解決できません）。</p>
 <p>起動 HTML（<code>index.html</code>・<code>&lt;engine&gt;.html</code>）は
 <code>?kasc=&lt;.kasc URL&gt;</code> 付きで対応エンジンへ転送し、エンジン本体を
 <code>./ ../ ../../ /</code> の順に自動探索（<code>CANVAS_BASE</code> で差し替え可。
-エンジン未検出時は <code>HOSTED_BASE</code> のホスト版エンジンへ誘導）。</p>
+エンジン未検出時は <code>HOSTED_BASE</code> のホスト版エンジンへ誘導。エンジン配信が有効な場合のみ、canvas-server 経由であればローカルへのエンジンダウンロード案内も表示）。</p>
 <h3 id="配信サーバ要件">配信サーバーの要件（byte Range 対応）と添付 canvas-server.exe</h3>
 <p>エクスポート物を公開 Web サーバー・ローカルのどちらで配信する場合も、配信サーバーには
 <strong>HTTP byte Range リクエスト対応（<code>206 Partial Content</code>）が必須</strong>です。
@@ -217,9 +227,10 @@ Range 非対応サーバーでは全件ダウンロードへフォールバッ�
 <code>206 Partial Content</code> と <code>Content-Range</code> が返るかで判定できます
 （<code>200 OK</code> で全件返る場合は非対応）。</p>
 <p>エクスポート時には、byte Range 対応のミニ静的サーバー <strong><code>canvas-server.exe</code></strong>
-（約2.9MB・単体動作）が出力フォルダへ自動で添付されます。EXE と同じフォルダを document root として
+（約6.8MB・単体動作）が出力フォルダへ自動で添付されます。EXE と同じフォルダを document root として
 <code>index.html</code> を既定表示し、byte Range / HEAD / OPTIONS / CORS / Private Network Access
-に対応します。ダブルクリックで起動すると <strong>WebView2 ウィンドウで index.html が開き</strong>、
+に対応します。Markdown などのテキスト応答には <code>charset=utf-8</code> を明示するため、
+<code>AGENTS.md</code> をブラウザ/WebView2で開いても文字化けしません。ダブルクリックで起動すると <strong>WebView2 ウィンドウで index.html が開き</strong>、
 ローカルでサーバレス配信の動作確認ができます（エンジン本体がフォルダに無い場合はホスト版 CDN の
 エンジンへ誘導され、データはこのローカルサーバーから配信されます）。<strong>ウィンドウを閉じると
 プロセスごと終了してポートも解放</strong>されるため、コンソール知識なしにローカルアプリとして使え、
@@ -242,7 +253,7 @@ Canvas・GitHub からの取得キャッシュの順に探索され、いずれ�
 | 3D Tiles レイヤ(QgsTiledSceneLayer) | <code>3dtiles: グループ/名 | &lt;tileset.json URL or canvas_data/x/tileset.json&gt; | on</code> | http(s) は URL 参照、ローカルはディレクトリごと canvas_data/ へ複製(1GiB 上限・超過は skipped)。例外としてルート <code>DEM</code> グループ内の quantized-mesh は terrain ソース専用なので <code>3dtiles:</code> 行へ出さず <code>terrain:</code> 行へ集約する |
 | XYZ タイルラスタ | <code>xyz:</code> 行。表示中の<strong>最下段</strong>のみ <code>base:</code> 行（既定ベースマップとして既定群の先頭に置く）。「背景図」「ベースマップ」「basemap」名のグループ内にある XYZ は位置・表示状態に関わらず全て <code>base:</code> 行（ベースマップ候補）として登録し、グループ名はタイトルから外す（配下のサブグループは残し、Canvas のベースマップ選択でグループ化表示される）。非表示の候補は <code>| off</code> 付きで出力。グループ名は XYZ タブの Basemap Groups（QSettings <code>kasugai_basemap_groups</code>・カンマ区切り、§5）で追加可能 | zmin/zmax → minZoom=/maxZoom=。不透明度は opacity=、限定範囲は bbox=西経,南緯,東経,北緯。縮尺表示は minScale=/maxScale= |
 | XYZ ローカルテンプレート | <code>xyz:</code> 行(canvas_data/&lt;dir&gt;/{z}/{x}/{y}.png) | <code>file:///…/{z}/{x}/{y}.png</code> はタイルツリーごと canvas_data/ へ複製(1GiB 上限・超過は skipped) |
-| WMS ラスタ(type=xyz 以外) | <code>wms: グループ/名 | &lt;エンドポイントURL&gt; | on | layers=, styles=, format=</code> | QGIS の WMS 接続 URI から url=/layers=/styles=/format= を抽出。Canvas 側が GetMap を 256px タイルへ分解して要求 |
+| WMS/WMTS ラスタ(type=xyz 以外) | <code>wms:</code>/<code>wmts:</code> 行 | QGIS の WMS 接続 URI から endpoint/layers/styles/format を抽出し、Canvas 側が GetMap/GetTile を要求。Lizmap/QGIS Server の URL では既定で <code>proxy=on</code> を付け、Canvas ローカル <code>/api/fetch</code> 経由で CORS 非対応タイルを取得する。CDN/サーバーレスでは direct fallback し、import 済み <code>proxy=off</code> は尊重 |
 | その他ベクター(SHP/PostGIS/WFS/メモリ等)・非地理座標系 | FlatGeobuf(EPSG:4326・空間インデックス付き)へ変換して canvas_data/ へ <code>flatgeobuf:</code> 行 | ドライバ非搭載時は Parquet、変換失敗時は GeoJSON へフォールバック。再投影は warnings に記録 |
 | 属性テーブルのみ(NoGeometry)・ローカルラスタ・ベクタータイル・メッシュ・点群・アノテーション等 | 出力せず <code>skipped</code> に種別/理由付きで記録 | |
 | 非表示レイヤ | <code>hidden_as_off=True</code> またはマップテーマ存在時に <code>| off</code> 付きで出力。<code>visible_data_only=True</code>(QSettings <code>kasugai_visible_data_only</code>・既定 ON)ではレイヤ行を一切出力せず skipped(背景図グループの <code>base:</code> 候補のみ従来通り出力・高速化)。<code>visible_data_only=False</code> で <code>| off</code> 行として全データを変換・複製する従来動作 | 既定(visible_only=True)では除外 |
