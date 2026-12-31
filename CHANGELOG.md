@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [2.10.3] - 2026-12-31
+
+### Changed
+- 更新通知を大きなバナーからタイトル右側のコンパクトな「今すぐ更新」ボタンへ変更。更新バージョンと notes はボタンの tooltip / 確認ダイアログへ集約し、「あとで」ボタンを廃止
+- 同梱 geo_webview を 6.2.2 → 6.3.0 へ更新。QGIS 起動時・プロジェクト読込時・新規プロジェクト作成時の DEM プリセット自動補完を廃止し、Canvas タブの **DEM / 3D Terrain** グループにある **Add DEM Presets** ボタンから必要時だけ明示登録する方式へ変更。KASC Import 時の既定 DEM 登録と bridge `demPresets(force=True)` は維持。あわせて Canvas Live / KASC Import のチェックボックスを2列化し、グループ余白と空ステータス行を削減
+- geo_webview 側の自動補完廃止に伴い、QGIS 子プロセスへの `KASUGAI_QGIS_LAUNCH=1` マーカー注入を廃止
+- プロファイル同梱物の更新のため本リリースは full update（update.json `full=true`）
+
 ## [2.10.2] - 2026-12-31
 
 ### Changed

@@ -46,10 +46,10 @@
     .modal { background: #ffffff; padding: 20px; border-radius: 8px; width: 80%; max-width: 600px; }
     #progress-bar { width: 100%; }
     #progress-messages { max-height: 200px; overflow-y: auto; font-size: 0.85em; color: #64748b; margin-top: 10px; }
-    #update-banner { display: none; margin: 12px 0; padding: 12px; border: 1px solid #f59e0b; background: #fef3c7; border-radius: 4px; }
-    #update-banner.active { display: block; }
-    #update-banner.blocked { border-color: #ef4444; background: #fee2e2; }
-    #update-banner .notes { font-size: 0.9em; color: #64748b; margin: 6px 0 0; white-space: pre-wrap; }
+    #update-apply { display: none; margin-left: 8px; padding: 3px 10px; font-size: 12px; line-height: 1.3; font-weight: normal; white-space: nowrap; vertical-align: middle; width: auto; border-radius: 999px; }
+    #update-apply.active { display: inline-block; }
+    #update-apply.blocked { background-color: #ef4444; }
+    #update-apply.blocked:hover { background-color: #dc2626; }
     #lang-select { margin-left: auto; width: auto; padding: 2px 8px; }
     .help-link { margin-left: 8px; color: #2563eb; text-decoration: none; padding: 4px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: small; align-self: center; white-space: nowrap; }
     .help-link:hover { background: #eff6ff; }
@@ -79,16 +79,7 @@
   </style>
 </head>
 <body>
-  <h1><span data-i18n="app_title">Kasugai QGIS ランチャー</span> <span id="app-version" data-i18n-title="tip_app_version" style="font-size: 0.5em; color: #64748b; margin-left: 12px; font-weight: normal; background: #ffffff; padding: 2px 8px; border-radius: 4px; vertical-align: middle;"></span></h1>
-
-  <div id="update-banner">
-    <strong id="update-title"></strong>
-    <p id="update-notes" class="notes"></p>
-    <div class="row">
-      <button id="update-apply" data-i18n="update_apply_now" data-i18n-title="tip_update_apply">今すぐ更新する</button>
-      <button id="update-dismiss" data-i18n="update_dismiss" data-i18n-title="tip_update_dismiss">あとで</button>
-    </div>
-  </div>
+  <h1><span data-i18n="app_title">Kasugai QGIS ランチャー</span> <span id="app-version" data-i18n-title="tip_app_version" style="font-size: 0.5em; color: #64748b; margin-left: 12px; font-weight: normal; background: #ffffff; padding: 2px 8px; border-radius: 4px; vertical-align: middle;"></span><button id="update-apply" type="button" data-i18n="update_apply_now" data-i18n-title="tip_update_apply">今すぐ更新</button></h1>
 
   <div class="tabs">
     <button class="tab-button active" data-tab="tab-launch" data-i18n="tab_launch" data-i18n-title="tip_tab_launch">起動</button>
@@ -794,20 +785,23 @@
       if (el) el.textContent = v ? 'v' + v : '';
     }
 
-    function showUpdateBanner(res) {
+    function showUpdateButton(res) {
       latestUpdate = res;
-      const banner = $('update-banner');
-      $('update-title').textContent = res.blocked
+      const button = $('update-apply');
+      const summary = res.blocked
         ? t('update_blocked_title', { version: res.version })
         : t('update_available_title', { version: res.version, current: res.current });
-      $('update-notes').textContent = res.blocked ? res.blocked_reason : (res.notes || '');
-      $('update-apply').textContent = res.blocked ? t('update_apply_force') : t('update_apply_now');
-      banner.classList.toggle('blocked', !!res.blocked);
-      banner.classList.add('active');
+      const detail = res.blocked ? (res.blocked_reason || '') : (res.notes || '');
+      button.textContent = res.blocked ? t('update_apply_force') : t('update_apply_now');
+      button.title = [summary, detail, t('tip_update_apply')].filter(Boolean).join(String.fromCharCode(10));
+      button.classList.toggle('blocked', !!res.blocked);
+      button.classList.add('active');
     }
 
-    function hideUpdateBanner() {
-      $('update-banner').classList.remove('active');
+    function hideUpdateButton() {
+      const button = $('update-apply');
+      button.classList.remove('active', 'blocked');
+      button.removeAttribute('title');
     }
 
     // auto=true: 起動直後の自動チェック。更新がない場合は何も表示しない。
@@ -816,11 +810,11 @@
         const res = await api('GET', '/update');
         setVersion(res.current);
         if (!res.available) {
-          hideUpdateBanner();
+          hideUpdateButton();
           if (!auto) status(res.disabled ? t('update_disabled') : t('update_none', { current: res.current }), 'ok');
           return;
         }
-        showUpdateBanner(res);
+        showUpdateButton(res);
         if (!auto) status(t('update_available_msg', { version: res.version }), 'ok');
       } catch (e) {
         if (!auto) status(t('update_check_failed', { msg: e.message }), 'err');
@@ -839,7 +833,7 @@
         const res = await api('POST', '/update/apply', { force });
         status(res.message, res.ok ? 'ok' : 'err');
         if (res.ok) {
-          hideUpdateBanner();
+          hideUpdateButton();
           closeTabAfterServerStop();
         }
       } catch (e) {
@@ -983,7 +977,6 @@
     $('check-update').addEventListener('click', () => checkUpdate(false));
     $('sync-profile-plugins').addEventListener('click', syncProfilePlugins);
     $('update-apply').addEventListener('click', applyUpdate);
-    $('update-dismiss').addEventListener('click', hideUpdateBanner);
     $('save-port').addEventListener('click', savePort);
     $('save-project-root').addEventListener('click', saveProjectRoot);
     $('stop-server').addEventListener('click', stopServer);
@@ -1006,8 +999,8 @@
     // 動的に生成される要素（data-i18n 付き）を再描画して翻訳を反映する
     window.onLanguageChanged = () => {
       renderRawForm();
-      if (latestUpdate && $('update-banner').classList.contains('active')) {
-        showUpdateBanner(latestUpdate);
+      if (latestUpdate && $('update-apply').classList.contains('active')) {
+        showUpdateButton(latestUpdate);
       }
       if (latestPluginSyncResult) {
         renderPluginSyncResult(latestPluginSyncResult);

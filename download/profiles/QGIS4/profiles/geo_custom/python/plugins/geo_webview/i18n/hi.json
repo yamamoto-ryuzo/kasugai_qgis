@@ -428,7 +428,17 @@
     "✅ Server is running on port {0}": "✅ सर्वर पोर्ट {0} पर चल रहा है",
     "🌐 Network: {0}": "🌐 नेटवर्क: {0}",
     "🏠 Local: {0}": "🏠 स्थानीय: {0}",
-    "📡 Available IPs: {0}": "📡 उपलब्ध IP: {0}"
+    "📡 Available IPs: {0}": "📡 उपलब्ध IP: {0}",
+    "DEM / 3D Terrain": "DEM / 3D Terrain",
+    "Register hidden DEM preset layers used as terrain sources in QGIS 3D and Canvas.": "QGIS 3D और Canvas में terrain sources के रूप में उपयोग होने वाली hidden DEM preset layers को register करता है।",
+    "Add DEM Presets": "DEM presets जोड़ें",
+    "Add Re:Earth Terrain and GSI reference DEM tiles as hidden layers under the DEM group. Existing layers are reused.": "Re:Earth Terrain और GSI reference DEM tiles को DEM group के अंतर्गत hidden layers के रूप में जोड़ता है। मौजूदा layers का पुनः उपयोग किया जाता है।",
+    "Adding DEM presets...": "DEM presets जोड़े जा रहे हैं...",
+    "DEM preset registration failed: {0}": "DEM preset registration failed: {0}",
+    "DEM presets added: {0} layer(s)": "DEM presets जोड़े गए: {0} layer(s)",
+    "DEM presets are already registered": "DEM presets पहले से registered हैं",
+    "No DEM preset layers could be registered": "कोई DEM preset layer register नहीं की जा सकी",
+    "{0} warning(s)": "{0} warning(s)"
   },
   "geo_webview.page": {
     "  rotation: ": "  घूर्णन: ",

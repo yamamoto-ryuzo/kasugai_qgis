@@ -212,6 +212,11 @@ class GeoWebViewPanel(QDockWidget):
         self.checkBox_kasc_import_only_visible = None
         self.checkBox_kasc_import_camera = None
         self.label_kasc_import_status = None
+        # DEM プリセット手動登録UI(動的生成)
+        self.groupBox_dem = None
+        self.label_dem_info = None
+        self.pushButton_dem_add = None
+        self.label_dem_status = None
         # 共有/プレゼンテーション/MAC認証の追加UI(動的生成)
         self.groupBox_sharing = None
         self.pushButton_present = None
@@ -247,6 +252,10 @@ class GeoWebViewPanel(QDockWidget):
         self._live_catalog_provider = None
         try:
             self._build_live_tab()
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+        try:
+            self._build_dem_group()
         except Exception:  # nosec B110  # 設計上の許容
             pass
         # Live と KASC Import を1つの「連携」タブへ集約するため、
@@ -424,6 +433,22 @@ class GeoWebViewPanel(QDockWidget):
                 'geo_webview',
                 "Browse for a local web/ folder (sets 'custom' mode with a "
                 'folder path — served at /<engine>/ by this server)'))
+
+        # DEM プリセット手動登録UI(動的生成)の文字列
+        if getattr(self, 'groupBox_dem', None) is not None:
+            self.groupBox_dem.setTitle(tr('geo_webview', 'DEM / 3D Terrain'))
+        if getattr(self, 'label_dem_info', None) is not None:
+            self.label_dem_info.setText(tr(
+                'geo_webview',
+                'Register hidden DEM preset layers used as terrain sources '
+                'in QGIS 3D and Canvas.'))
+        if getattr(self, 'pushButton_dem_add', None) is not None:
+            self.pushButton_dem_add.setText(tr(
+                'geo_webview', 'Add DEM Presets'))
+            self.pushButton_dem_add.setToolTip(tr(
+                'geo_webview',
+                'Add Re:Earth Terrain and GSI reference DEM tiles as hidden '
+                'layers under the DEM group. Existing layers are reused.'))
 
         # .kasc 逆取り込みUI(動的生成)の文字列
         if getattr(self, 'groupBox_kasc_import', None) is not None:
@@ -2032,6 +2057,83 @@ class GeoWebViewPanel(QDockWidget):
         except Exception:  # nosec B110  # 設計上の許容
             pass
 
+    def _build_dem_group(self):
+        """DEM プリセットの手動登録UIを連携タブへ追加する。"""
+        from qgis.PyQt.QtWidgets import (
+            QWidget, QGroupBox, QVBoxLayout, QHBoxLayout, QPushButton,
+            QLabel)
+        tabw = getattr(self.ui, 'tabWidget_main', None)
+        if tabw is None:
+            return
+        tr = QCoreApplication.translate
+
+        group = QGroupBox(tr('geo_webview', 'DEM / 3D Terrain'))
+        group.setObjectName('groupBox_dem')
+        vbox = QVBoxLayout(group)
+        vbox.setContentsMargins(6, 7, 6, 5)
+        vbox.setSpacing(3)
+
+        self.label_dem_info = QLabel(tr(
+            'geo_webview',
+            'Register hidden DEM preset layers used as terrain sources '
+            'in QGIS 3D and Canvas.'))
+        self.label_dem_info.setObjectName('label_dem_info')
+        self.label_dem_info.setWordWrap(True)
+        self.label_dem_info.setStyleSheet('color:#666;')
+        vbox.addWidget(self.label_dem_info)
+
+        row = QHBoxLayout()
+        self.pushButton_dem_add = QPushButton(
+            tr('geo_webview', 'Add DEM Presets'))
+        self.pushButton_dem_add.setObjectName('pushButton_dem_add')
+        self.pushButton_dem_add.setToolTip(tr(
+            'geo_webview',
+            'Add Re:Earth Terrain and GSI reference DEM tiles as hidden '
+            'layers under the DEM group. Existing layers are reused.'))
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(4)
+        row.addWidget(self.pushButton_dem_add)
+        row.addStretch(1)
+        vbox.addLayout(row)
+
+        self.label_dem_status = QLabel('')
+        self.label_dem_status.setObjectName('label_dem_status')
+        self.label_dem_status.setWordWrap(True)
+        self.label_dem_status.setStyleSheet('color:#777;font-size:0.85em;')
+        self.label_dem_status.setVisible(False)
+        vbox.addWidget(self.label_dem_status)
+
+        self.groupBox_dem = group
+        tab = (getattr(self, '_integration_tab', None) or
+               getattr(self, '_live_tab', None))
+        if tab is not None:
+            try:
+                tab_layout = tab.layout()
+                tab_layout.insertWidget(max(0, tab_layout.count() - 1), group)
+            except Exception:  # nosec B110  # 設計上の許容
+                pass
+        else:
+            tab = QWidget()
+            tab.setObjectName('tab_integration')
+            tab_layout = QVBoxLayout(tab)
+            tab_layout.addWidget(group)
+            tab_layout.addStretch(1)
+            self._integration_tab = tab
+            try:
+                tabw.insertTab(1, tab, tr('geo_webview', 'Canvas'))
+            except Exception:  # nosec B110  # 設計上の許容
+                pass
+
+    def set_dem_status(self, msg):
+        """DEM 登録UIのステータス行を更新する。"""
+        try:
+            if self.label_dem_status is not None:
+                text = str(msg or '')
+                self.label_dem_status.setText(text)
+                self.label_dem_status.setVisible(bool(text))
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+
     def _build_kasc_import_group(self):
         """.kasc → QGIS 逆取り込みの操作群を連携タブへ追加する。
 
@@ -2040,8 +2142,8 @@ class GeoWebViewPanel(QDockWidget):
         Live タブが先に生成済みなら同じタブへ追加し、無ければ連携タブを作る。
         """
         from qgis.PyQt.QtWidgets import (
-            QWidget, QGroupBox, QVBoxLayout, QHBoxLayout, QPushButton,
-            QCheckBox, QLineEdit, QLabel)
+            QWidget, QGroupBox, QVBoxLayout, QHBoxLayout, QGridLayout,
+            QPushButton, QCheckBox, QLineEdit, QLabel)
         tabw = getattr(self.ui, 'tabWidget_main', None)
         if tabw is None:
             return
@@ -2050,6 +2152,8 @@ class GeoWebViewPanel(QDockWidget):
         group = QGroupBox(tr('geo_webview', 'KASC Import (.kasc → QGIS)'))
         group.setObjectName('groupBox_kasc_import')
         vbox = QVBoxLayout(group)
+        vbox.setContentsMargins(6, 7, 6, 5)
+        vbox.setSpacing(3)
 
         self.label_kasc_import_info = QLabel(tr(
             'geo_webview',
@@ -2070,11 +2174,16 @@ class GeoWebViewPanel(QDockWidget):
             'pushButton_kasc_import_browse')
         self.pushButton_kasc_import_browse.setToolTip(tr(
             'geo_webview', 'Browse for a .kasc file'))
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(4)
         row.addWidget(self.lineEdit_kasc_import_source, 1)
         row.addWidget(self.pushButton_kasc_import_browse)
         vbox.addLayout(row)
 
-        opts = QVBoxLayout()
+        opts = QGridLayout()
+        opts.setContentsMargins(0, 0, 0, 0)
+        opts.setHorizontalSpacing(10)
+        opts.setVerticalSpacing(2)
         self.checkBox_kasc_import_replace = QCheckBox(tr(
             'geo_webview', 'Replace previous import'))
         self.checkBox_kasc_import_replace.setObjectName(
@@ -2096,9 +2205,11 @@ class GeoWebViewPanel(QDockWidget):
         self.checkBox_kasc_import_camera.setChecked(True)
         self.checkBox_kasc_import_camera.setToolTip(tr(
             'geo_webview', 'Apply the cam: row to the QGIS canvas'))
-        opts.addWidget(self.checkBox_kasc_import_replace)
-        opts.addWidget(self.checkBox_kasc_import_only_visible)
-        opts.addWidget(self.checkBox_kasc_import_camera)
+        opts.addWidget(self.checkBox_kasc_import_replace, 0, 0)
+        opts.addWidget(self.checkBox_kasc_import_only_visible, 0, 1)
+        opts.addWidget(self.checkBox_kasc_import_camera, 1, 0)
+        opts.setColumnStretch(0, 1)
+        opts.setColumnStretch(1, 1)
         vbox.addLayout(opts)
 
         btns = QHBoxLayout()
@@ -2114,6 +2225,8 @@ class GeoWebViewPanel(QDockWidget):
         self.pushButton_kasc_import.setToolTip(tr(
             'geo_webview',
             'Import the .kasc into the current QGIS project'))
+        btns.setContentsMargins(0, 0, 0, 0)
+        btns.setSpacing(4)
         btns.addWidget(self.pushButton_kasc_inspect)
         btns.addWidget(self.pushButton_kasc_import)
         btns.addStretch(1)
@@ -2124,6 +2237,7 @@ class GeoWebViewPanel(QDockWidget):
             'label_kasc_import_status')
         self.label_kasc_import_status.setWordWrap(True)
         self.label_kasc_import_status.setStyleSheet('color:#777;font-size:0.85em;')
+        self.label_kasc_import_status.setVisible(False)
         vbox.addWidget(self.label_kasc_import_status)
 
         self.groupBox_kasc_import = group
@@ -2156,7 +2270,9 @@ class GeoWebViewPanel(QDockWidget):
         """KASC 取り込みUIのステータス行を更新する。"""
         try:
             if self.label_kasc_import_status is not None:
-                self.label_kasc_import_status.setText(str(msg or ''))
+                text = str(msg or '')
+                self.label_kasc_import_status.setText(text)
+                self.label_kasc_import_status.setVisible(bool(text))
         except Exception:  # nosec B110  # 設計上の許容
             pass
 
@@ -2330,8 +2446,8 @@ class GeoWebViewPanel(QDockWidget):
         状態の正は QSettings(live_sync.live_controls/set_live_controls)。
         """
         from qgis.PyQt.QtWidgets import (
-            QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QCheckBox,
-            QPushButton, QComboBox, QLabel, QLineEdit)
+            QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QGroupBox,
+            QCheckBox, QPushButton, QComboBox, QLabel, QLineEdit)
         tabw = getattr(self.ui, 'tabWidget_main', None)
         if tabw is None:
             return
@@ -2340,10 +2456,14 @@ class GeoWebViewPanel(QDockWidget):
         tab = QWidget()
         tab.setObjectName('tab_integration')
         vbox = QVBoxLayout(tab)
+        vbox.setContentsMargins(5, 5, 5, 5)
+        vbox.setSpacing(5)
         group = QGroupBox(tr('geo_webview', 'Canvas Live'))
         group.setObjectName('groupBox_live')
         self.groupBox_live = group
         gl = QVBoxLayout(group)
+        gl.setContentsMargins(6, 7, 6, 5)
+        gl.setSpacing(3)
 
         row = QHBoxLayout()
         self.comboBox_live_engine = QComboBox()
@@ -2366,6 +2486,8 @@ class GeoWebViewPanel(QDockWidget):
                 self.pushButton_live_open.setIcon(QIcon(_icon))
         except Exception:  # nosec B110  # 設計上の許容
             pass
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(4)
         row.addWidget(self.comboBox_live_engine, 1)
         row.addWidget(self.pushButton_live_open)
         gl.addLayout(row)
@@ -2395,6 +2517,8 @@ class GeoWebViewPanel(QDockWidget):
                 self.pushButton_live_mainview.setIcon(QIcon(_icon))
         except Exception:  # nosec B110  # 設計上の許容
             pass
+        row1b.setContentsMargins(0, 0, 0, 0)
+        row1b.setSpacing(4)
         row1b.addWidget(self.comboBox_live_mainview_mode, 1)
         row1b.addWidget(self.pushButton_live_mainview)
         gl.addLayout(row1b)
@@ -2413,6 +2537,8 @@ class GeoWebViewPanel(QDockWidget):
             "'canvas' (running Canvas app :8510), a custom http(s) base URL "
             "ending with '/', or a local web/ folder path (served at /<engine>/ "
             'by this server; for development or closed networks)'))
+        rowcdn.setContentsMargins(0, 0, 0, 0)
+        rowcdn.setSpacing(4)
         rowcdn.addWidget(self.label_live_cdn)
         rowcdn.addWidget(self.comboBox_live_cdn, 1)
         gl.addLayout(rowcdn)
@@ -2432,6 +2558,8 @@ class GeoWebViewPanel(QDockWidget):
         self.pushButton_live_cdn_browse.clicked.connect(
             self._on_live_cdn_browse)
         rowcdn2 = QHBoxLayout()
+        rowcdn2.setContentsMargins(0, 0, 0, 0)
+        rowcdn2.setSpacing(4)
         rowcdn2.addWidget(self.lineEdit_live_cdn_value, 1)
         rowcdn2.addWidget(self.pushButton_live_cdn_browse)
         gl.addLayout(rowcdn2)
@@ -2451,9 +2579,16 @@ class GeoWebViewPanel(QDockWidget):
         self.checkBox_live_qgis_follow.setToolTip(tr(
             'geo_webview',
             'Make the QGIS canvas follow the Canvas view'))
-        gl.addWidget(self.checkBox_live_follow)
-        gl.addWidget(self.checkBox_live_selection)
-        gl.addWidget(self.checkBox_live_qgis_follow)
+        checks = QGridLayout()
+        checks.setContentsMargins(0, 0, 0, 0)
+        checks.setHorizontalSpacing(10)
+        checks.setVerticalSpacing(2)
+        checks.addWidget(self.checkBox_live_follow, 0, 0)
+        checks.addWidget(self.checkBox_live_selection, 0, 1)
+        checks.addWidget(self.checkBox_live_qgis_follow, 1, 0)
+        checks.setColumnStretch(0, 1)
+        checks.setColumnStretch(1, 1)
+        gl.addLayout(checks)
 
         row2 = QHBoxLayout()
         self.comboBox_live_layer = QComboBox()
@@ -2466,12 +2601,15 @@ class GeoWebViewPanel(QDockWidget):
             'geo_webview',
             'Add the selected layer to the live Canvas '
             '(features are fetched for the current view extent)'))
+        row2.setContentsMargins(0, 0, 0, 0)
+        row2.setSpacing(4)
         row2.addWidget(self.comboBox_live_layer, 1)
         row2.addWidget(self.pushButton_live_add)
         gl.addLayout(row2)
 
         self.label_live_status = QLabel('')
         self.label_live_status.setStyleSheet('color:#777;font-size:0.85em;')
+        self.label_live_status.setVisible(False)
         gl.addWidget(self.label_live_status)
 
         vbox.addWidget(group)
@@ -2588,7 +2726,9 @@ class GeoWebViewPanel(QDockWidget):
     def set_live_status(self, msg):
         try:
             if self.label_live_status is not None:
-                self.label_live_status.setText(str(msg or ''))
+                text = str(msg or '')
+                self.label_live_status.setText(text)
+                self.label_live_status.setVisible(bool(text))
         except Exception:  # nosec B110  # 設計上の許容
             pass
 

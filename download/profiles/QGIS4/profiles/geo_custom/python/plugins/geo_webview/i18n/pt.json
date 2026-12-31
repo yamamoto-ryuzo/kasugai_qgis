@@ -428,7 +428,17 @@
     "✅ Server is running on port {0}": "✅ O servidor está em execução na porta {0}",
     "🌐 Network: {0}": "🌐 Rede: {0}",
     "🏠 Local: {0}": "🏠 Local: {0}",
-    "📡 Available IPs: {0}": "📡 IPs disponíveis: {0}"
+    "📡 Available IPs: {0}": "📡 IPs disponíveis: {0}",
+    "DEM / 3D Terrain": "DEM / Terreno 3D",
+    "Register hidden DEM preset layers used as terrain sources in QGIS 3D and Canvas.": "Regista camadas DEM predefinidas ocultas usadas como fontes de terreno no QGIS 3D e no Canvas.",
+    "Add DEM Presets": "Adicionar predefinições DEM",
+    "Add Re:Earth Terrain and GSI reference DEM tiles as hidden layers under the DEM group. Existing layers are reused.": "Adiciona o Re:Earth Terrain e os tiles DEM de referência do GSI como camadas ocultas no grupo DEM. As camadas existentes são reutilizadas.",
+    "Adding DEM presets...": "A adicionar predefinições DEM...",
+    "DEM preset registration failed: {0}": "Falha ao registar as predefinições DEM: {0}",
+    "DEM presets added: {0} layer(s)": "Predefinições DEM adicionadas: {0} camada(s)",
+    "DEM presets are already registered": "As predefinições DEM já estão registadas",
+    "No DEM preset layers could be registered": "Não foi possível registar nenhuma camada DEM predefinida",
+    "{0} warning(s)": "{0} aviso(s)"
   },
   "geo_webview.page": {
     "  rotation: ": "  rotação: ",

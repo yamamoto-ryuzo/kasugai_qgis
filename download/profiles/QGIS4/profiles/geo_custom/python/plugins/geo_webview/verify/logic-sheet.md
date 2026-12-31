@@ -1,7 +1,7 @@
 # geo_webview — 完全ロジックシート
 
-- 種別: qgis_plugin / バージョン: 6.2.0
-- 生成: 2026-12-30T13:30:00+09:00 / 機能数: 265
+- 種別: qgis_plugin / バージョン: 6.3.0
+- 生成: 2026-12-31T12:51:44+09:00 / 機能数: 265
 
 ## トポロジ
 
@@ -19,7 +19,6 @@ flowchart LR
     action_GeoWebView_unload["unload<br/><i>action</i>"]
     dialog_GeoWebViewPanel["GeoWebViewPanel<br/><i>dialog</i>"]
     dialog_SettingsDialog["SettingsDialog<br/><i>dialog</i>"]
-    ui_GeoWebView__on_dem_project_event["_on_dem_project_event<br/><i>ui_control</i>"]
     ui_GeoWebView__on_hosted_browse_clicked["_on_hosted_browse_clicked<br/><i>ui_control</i>"]
     ui_GeoWebView__on_live_add_to_canvas["_on_live_add_to_canvas<br/><i>ui_control</i>"]
     ui_GeoWebView__on_live_control_changed["_on_live_control_changed<br/><i>ui_control</i>"]
@@ -30,6 +29,7 @@ flowchart LR
     ui_GeoWebView_on_basemap_groups_changed["on_basemap_groups_changed<br/><i>ui_control</i>"]
     ui_GeoWebView_on_check_access_clicked["on_check_access_clicked<br/><i>ui_control</i>"]
     ui_GeoWebView_on_copy_clicked_panel["on_copy_clicked_panel<br/><i>ui_control</i>"]
+    ui_GeoWebView_on_dem_add_clicked["on_dem_add_clicked<br/><i>ui_control</i>"]
     ui_GeoWebView_on_engine_combo_changed["on_engine_combo_changed<br/><i>ui_control</i>"]
     ui_GeoWebView_on_engine_distribution_toggled["on_engine_distribution_toggled<br/><i>ui_control</i>"]
     ui_GeoWebView_on_generate_clicked_panel["on_generate_clicked_panel<br/><i>ui_control</i>"]
@@ -144,14 +144,14 @@ flowchart LR
     integration_canvas_embedded_py_172["QProcess<br/><i>integration</i>"]
     integration_kasugai_export_py_7980["subprocess.Popen<br/><i>integration</i>"]
     integration_kasugai_export_py_8217["subprocess.Popen<br/><i>integration</i>"]
-    integration_plugin_py_1287["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_1314["subprocess.Popen<br/><i>integration</i>"]
-    integration_plugin_py_2241["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2413["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2428["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2473["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_2845["QDesktopServices.openUrl<br/><i>integration</i>"]
-    integration_plugin_py_3214["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_1213["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_1240["subprocess.Popen<br/><i>integration</i>"]
+    integration_plugin_py_2207["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_2379["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_2394["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_2439["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_2811["QDesktopServices.openUrl<br/><i>integration</i>"]
+    integration_plugin_py_3180["QDesktopServices.openUrl<br/><i>integration</i>"]
     integration_server_manager_py_1293["subprocess.check_output<br/><i>integration</i>"]
     integration_server_manager_py_1322["subprocess.check_output<br/><i>integration</i>"]
     integration_server_manager_py_1326["subprocess.check_output<br/><i>integration</i>"]
@@ -279,7 +279,7 @@ flowchart LR
     logic_fn_scale_zoom_py_estimate_zoom_from_scale_maplibre["estimate_zoom_from_scale_maplibre<br/><i>logic_fn</i>"]
   end
   AI --> bridge_addFirewallRule & bridge_applyTheme & bridge_canvasMainView & bridge_checkAccess & bridge_closePanel & bridge_cmsRegisterLayer & bridge_cmsSchema & bridge_cmsSettings …
-  UI --> action_GeoWebView_initGui & action_GeoWebView_open_dialog & action_GeoWebView_run & action_GeoWebView_unload & dialog_GeoWebViewPanel & dialog_SettingsDialog & ui_GeoWebView__on_dem_project_event & ui_GeoWebView__on_hosted_browse_clicked …
+  UI --> action_GeoWebView_initGui & action_GeoWebView_open_dialog & action_GeoWebView_run & action_GeoWebView_unload & dialog_GeoWebViewPanel & dialog_SettingsDialog & ui_GeoWebView__on_hosted_browse_clicked & ui_GeoWebView__on_live_add_to_canvas …
   LOGIC --> QGIS["QGIS API / iface / QgsProject"]
   LOGIC --> EXT["外部連携(HTTP/subprocess/ファイル)"]
 ```
@@ -304,7 +304,7 @@ flowchart LR
 
 ### action.GeoWebView.initGui — initGui
 
-- kind: `action` / source: `plugin.py:337`
+- kind: `action` / source: `plugin.py:334`
 - signature: `initGui()`
 - 要約: プラグインのGUI要素を作成（プラグイン読み込み時に呼ばれる）
 - needs_runtime=True / standalone_ok=False
@@ -321,7 +321,7 @@ flowchart LR
 
 ### action.GeoWebView.open_dialog — open_dialog
 
-- kind: `action` / source: `plugin.py:528`
+- kind: `action` / source: `plugin.py:448`
 - signature: `open_dialog()`
 - 要約: live driver の open_plugin から呼ばれる互換フック。
 - needs_runtime=True / standalone_ok=False
@@ -338,7 +338,7 @@ flowchart LR
 
 ### action.GeoWebView.run — run
 
-- kind: `action` / source: `plugin.py:538`
+- kind: `action` / source: `plugin.py:458`
 - signature: `run()`
 - 要約: run() 互換エントリ: open_dialog と同じ(パネルを開く)。
 - needs_runtime=True / standalone_ok=False
@@ -355,7 +355,7 @@ flowchart LR
 
 ### action.GeoWebView.unload — unload
 
-- kind: `action` / source: `plugin.py:1452`
+- kind: `action` / source: `plugin.py:1378`
 - signature: `unload()`
 - 要約: プラグインのアンロード時の処理
 - needs_runtime=True / standalone_ok=False
@@ -404,26 +404,9 @@ flowchart LR
 - 検証: 単独= / 連携=openDialog→screenshot→closeDialog
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
-### ui.GeoWebView._on_dem_project_event — _on_dem_project_event
-
-- kind: `ui_control` / source: `plugin.py:451`
-- signature: `_on_dem_project_event(*args)`
-- 要約: プロジェクト読込/新規作成後に DEM 補完を予約する。
-- needs_runtime=True / standalone_ok=False
-
-```mermaid
-flowchart LR
-  E_ui_GeoWebView__on_dem_project_event["UIシグナル"] --> H_ui_GeoWebView__on_dem_project_event["_on_dem_project_event"]
-  H_ui_GeoWebView__on_dem_project_event --> R_ui_GeoWebView__on_dem_project_event["QGIS/ランタイムAPI"]
-  R_ui_GeoWebView__on_dem_project_event --> OUT["結果"]
-```
-
-- 検証: 単独= / 連携=親dialog経由で操作・状態assert
-- 結果: **pass** 2026-12-12T21:11:02+09:00 — live QGIS起動時にDEMグループ自動生成を確認。QSettings無効化時0回/有効時1回呼出を確認
-
 ### ui.GeoWebView._on_hosted_browse_clicked — _on_hosted_browse_clicked
 
-- kind: `ui_control` / source: `plugin.py:2530`
+- kind: `ui_control` / source: `plugin.py:2496`
 - signature: `_on_hosted_browse_clicked(edit)`
 - 要約: CDN 値欄の参照ボタン: ローカル web/ フォルダを選び値欄へ設定する。
 - needs_runtime=True / standalone_ok=False
@@ -440,7 +423,7 @@ flowchart LR
 
 ### ui.GeoWebView._on_live_add_to_canvas — _on_live_add_to_canvas
 
-- kind: `ui_control` / source: `plugin.py:1178`
+- kind: `ui_control` / source: `plugin.py:1104`
 - signature: `_on_live_add_to_canvas(title)`
 - 要約: Live タブの「Add to Canvas」→ live.add_layers キューへ。
 - needs_runtime=True / standalone_ok=False
@@ -457,7 +440,7 @@ flowchart LR
 
 ### ui.GeoWebView._on_live_control_changed — _on_live_control_changed
 
-- kind: `ui_control` / source: `plugin.py:1165`
+- kind: `ui_control` / source: `plugin.py:1091`
 - signature: `_on_live_control_changed(name, on)`
 - 要約: Live タブのチェックボックス → QSettings(=live.controls の正)。
 - needs_runtime=True / standalone_ok=False
@@ -474,7 +457,7 @@ flowchart LR
 
 ### ui.GeoWebView._on_live_mainview_clicked — _on_live_mainview_clicked
 
-- kind: `ui_control` / source: `plugin.py:1198`
+- kind: `ui_control` / source: `plugin.py:1124`
 - signature: `_on_live_mainview_clicked(*args)`
 - 要約: Canvas タブの Main View ボタン: 選択エンジン/モードで開閉トグル。
 - needs_runtime=True / standalone_ok=False
@@ -491,7 +474,7 @@ flowchart LR
 
 ### ui.GeoWebView._on_project_saved — _on_project_saved
 
-- kind: `ui_control` / source: `plugin.py:503`
+- kind: `ui_control` / source: `plugin.py:423`
 - signature: `_on_project_saved()`
 - 要約: projectSaved フック。自動再エクスポートが有効なら再出力する。
 - needs_runtime=True / standalone_ok=False
@@ -508,7 +491,7 @@ flowchart LR
 
 ### ui.GeoWebView.handle_request_origin_changed — handle_request_origin_changed
 
-- kind: `ui_control` / source: `plugin.py:174`
+- kind: `ui_control` / source: `plugin.py:171`
 - signature: `handle_request_origin_changed(origin)`
 - 要約: サーバから受け取った完全URLをパネルのlineEdit_navigateにセットする
 - needs_runtime=True / standalone_ok=False
@@ -525,7 +508,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_ai_workspace_toggled — on_ai_workspace_toggled
 
-- kind: `ui_control` / source: `plugin.py:2695`
+- kind: `ui_control` / source: `plugin.py:2661`
 - signature: `on_ai_workspace_toggled(checked)`
 - 要約: パネルの「AI workspace」チェックを kasugai_developer_workspace
 - needs_runtime=True / standalone_ok=False
@@ -542,7 +525,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_basemap_groups_changed — on_basemap_groups_changed
 
-- kind: `ui_control` / source: `plugin.py:2764`
+- kind: `ui_control` / source: `plugin.py:2730`
 - signature: `on_basemap_groups_changed()`
 - 要約: XYZ タブのベースマップグループ追加名を QSettings へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -559,7 +542,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_check_access_clicked — on_check_access_clicked
 
-- kind: `ui_control` / source: `plugin.py:3290`
+- kind: `ui_control` / source: `plugin.py:3256`
 - signature: `on_check_access_clicked()`
 - 要約: 外部アクセス診断ボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -576,7 +559,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_copy_clicked_panel — on_copy_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:2017`
+- kind: `ui_control` / source: `plugin.py:1932`
 - signature: `on_copy_clicked_panel()`
 - 要約: パネル版：コピーボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -591,9 +574,26 @@ flowchart LR
 - 検証: 単独= / 連携=親dialog経由で操作・状態assert
 - 結果: **pass** 2026-12-01T21:52:10+09:00 — 属性/シンボル実在確認(pyeval)
 
+### ui.GeoWebView.on_dem_add_clicked — on_dem_add_clicked
+
+- kind: `ui_control` / source: `plugin.py:2035`
+- signature: `on_dem_add_clicked()`
+- 要約: DEM プリセット追加ボタン — 公開プリセットの不足分を手動補完する。
+- needs_runtime=True / standalone_ok=False
+
+```mermaid
+flowchart LR
+  E_ui_GeoWebView_on_dem_add_clicked["UIシグナル"] --> H_ui_GeoWebView_on_dem_add_clicked["on_dem_add_clicked"]
+  H_ui_GeoWebView_on_dem_add_clicked --> R_ui_GeoWebView_on_dem_add_clicked["QGIS/ランタイムAPI"]
+  R_ui_GeoWebView_on_dem_add_clicked --> OUT["結果"]
+```
+
+- 検証: 単独= / 連携=親dialog経由で操作・状態assert
+- 結果: **pass** 2026-12-31T12:38:03+09:00 — live QGIS: Canvasタブ順序 Live→DEM→KASC、日本語ボタン表示、clickでensure_dem_preset_layers(force=True)が1回呼ばれステータス更新を確認
+
 ### ui.GeoWebView.on_engine_combo_changed — on_engine_combo_changed
 
-- kind: `ui_control` / source: `plugin.py:2475`
+- kind: `ui_control` / source: `plugin.py:2441`
 - signature: `on_engine_combo_changed(index)`
 - 要約: Web配信パネルのエンジン選択を QSettings に保存する。
 - needs_runtime=True / standalone_ok=False
@@ -610,7 +610,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_engine_distribution_toggled — on_engine_distribution_toggled
 
-- kind: `ui_control` / source: `plugin.py:2705`
+- kind: `ui_control` / source: `plugin.py:2671`
 - signature: `on_engine_distribution_toggled(checked)`
 - 要約: パネルの「Engine distribution」チェックを
 - needs_runtime=True / standalone_ok=False
@@ -627,7 +627,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_generate_clicked_panel — on_generate_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:1927`
+- kind: `ui_control` / source: `plugin.py:1842`
 - signature: `on_generate_clicked_panel()`
 - 要約: パネル版：パーマリンク生成ボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -644,7 +644,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_hosted_browse_clicked — on_hosted_browse_clicked
 
-- kind: `ui_control` / source: `plugin.py:2488`
+- kind: `ui_control` / source: `plugin.py:2454`
 - signature: `on_hosted_browse_clicked()`
 - 要約: CDN コンボ横「…」: web/ フォルダを選択して FILE モードにする。
 - needs_runtime=True / standalone_ok=False
@@ -661,7 +661,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_hosted_combo_changed — on_hosted_combo_changed
 
-- kind: `ui_control` / source: `plugin.py:2565`
+- kind: `ui_control` / source: `plugin.py:2531`
 - signature: `on_hosted_combo_changed(text)`
 - 要約: Web配信パネルのCDN(エンジン供給元モード)選択を QSettings に保存する。
 - needs_runtime=True / standalone_ok=False
@@ -678,7 +678,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_hosted_value_changed — on_hosted_value_changed
 
-- kind: `ui_control` / source: `plugin.py:2639`
+- kind: `ui_control` / source: `plugin.py:2605`
 - signature: `on_hosted_value_changed(edit=…)`
 - 要約: URL/パス表示欄の確定を kasugai_hosted_value に保存する。
 - needs_runtime=True / standalone_ok=False
@@ -695,7 +695,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasc_import_browse_clicked — on_kasc_import_browse_clicked
 
-- kind: `ui_control` / source: `plugin.py:2110`
+- kind: `ui_control` / source: `plugin.py:2076`
 - signature: `on_kasc_import_browse_clicked()`
 - 要約: KASC Import の「…」— ローカル .kasc を選んで入力欄へ入れる。
 - needs_runtime=True / standalone_ok=False
@@ -712,7 +712,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasc_import_clicked — on_kasc_import_clicked
 
-- kind: `ui_control` / source: `plugin.py:2172`
+- kind: `ui_control` / source: `plugin.py:2138`
 - signature: `on_kasc_import_clicked()`
 - 要約: KASC Import の Import — backend(kasc_import.py)で QGIS へ再構成。
 - needs_runtime=True / standalone_ok=False
@@ -729,7 +729,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasc_inspect_clicked — on_kasc_inspect_clicked
 
-- kind: `ui_control` / source: `plugin.py:2137`
+- kind: `ui_control` / source: `plugin.py:2103`
 - signature: `on_kasc_inspect_clicked()`
 - 要約: KASC Import の Inspect — プロジェクトを変えずに解析する。
 - needs_runtime=True / standalone_ok=False
@@ -746,7 +746,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_admin_clicked — on_kasugai_admin_clicked
 
-- kind: `ui_control` / source: `plugin.py:2430`
+- kind: `ui_control` / source: `plugin.py:2396`
 - signature: `on_kasugai_admin_clicked()`
 - 要約: KASUGAI Canvas の UI 設定管理画面をブラウザで開く。
 - needs_runtime=True / standalone_ok=False
@@ -763,7 +763,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_export_clicked — on_kasugai_export_clicked
 
-- kind: `ui_control` / source: `plugin.py:2345`
+- kind: `ui_control` / source: `plugin.py:2311`
 - signature: `on_kasugai_export_clicked()`
 - 要約: パネル版：KASUGAI エクスポートボタン — 表示中レイヤを
 - needs_runtime=True / standalone_ok=False
@@ -780,7 +780,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_help_clicked — on_kasugai_help_clicked
 
-- kind: `ui_control` / source: `plugin.py:2426`
+- kind: `ui_control` / source: `plugin.py:2392`
 - signature: `on_kasugai_help_clicked()`
 - 要約: ドキュメントサイト(GitHub Pages の docs/)をブラウザで開く。
 - needs_runtime=True / standalone_ok=False
@@ -797,7 +797,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_install_clicked — on_kasugai_install_clicked
 
-- kind: `ui_control` / source: `plugin.py:2982`
+- kind: `ui_control` / source: `plugin.py:2948`
 - signature: `on_kasugai_install_clicked()`
 - 要約: Install ボタン: Canvas アプリのインストール導線を開く。
 - needs_runtime=True / standalone_ok=False
@@ -814,7 +814,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_launch_clicked — on_kasugai_launch_clicked
 
-- kind: `ui_control` / source: `plugin.py:2852`
+- kind: `ui_control` / source: `plugin.py:2818`
 - signature: `on_kasugai_launch_clicked(route=…)`
 - 要約: パネル版：選択エンジンで エクスポート→登録→ブラウザ起動 まで
 - needs_runtime=True / standalone_ok=False
@@ -831,7 +831,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_open_folder — on_kasugai_open_folder
 
-- kind: `ui_control` / source: `plugin.py:2234`
+- kind: `ui_control` / source: `plugin.py:2200`
 - signature: `on_kasugai_open_folder()`
 - 要約: KASUGAI 出力フォルダ(.kasc/canvas_data/<engine>.html/index.html が
 - needs_runtime=True / standalone_ok=False
@@ -848,7 +848,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_outdir_browse — on_kasugai_outdir_browse
 
-- kind: `ui_control` / source: `plugin.py:2259`
+- kind: `ui_control` / source: `plugin.py:2225`
 - signature: `on_kasugai_outdir_browse()`
 - 要約: 保存先表示のクリック — フォルダ選択でエクスポート出力先を変更。
 - needs_runtime=True / standalone_ok=False
@@ -865,7 +865,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_outdir_reset — on_kasugai_outdir_reset
 
-- kind: `ui_control` / source: `plugin.py:2284`
+- kind: `ui_control` / source: `plugin.py:2250`
 - signature: `on_kasugai_outdir_reset()`
 - 要約: 保存先を既定(Canvasインストール先/<ドキュメント>)に戻す。
 - needs_runtime=True / standalone_ok=False
@@ -882,7 +882,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_kasugai_zip_clicked — on_kasugai_zip_clicked
 
-- kind: `ui_control` / source: `plugin.py:2399`
+- kind: `ui_control` / source: `plugin.py:2365`
 - signature: `on_kasugai_zip_clicked()`
 - 要約: エクスポート物一式を kasugai_canvas.zip としてブラウザで
 - needs_runtime=True / standalone_ok=False
@@ -899,7 +899,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_navigate_clicked_panel — on_navigate_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:1968`
+- kind: `ui_control` / source: `plugin.py:1883`
 - signature: `on_navigate_clicked_panel()`
 - 要約: パネル版：ナビゲートボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -916,7 +916,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_present_clicked_panel — on_present_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:3198`
+- kind: `ui_control` / source: `plugin.py:3164`
 - signature: `on_present_clicked_panel()`
 - 要約: プレゼンテーション共有ページ(/present)をブラウザで開く。
 - needs_runtime=True / standalone_ok=False
@@ -933,7 +933,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_received_selected — on_received_selected
 
-- kind: `ui_control` / source: `plugin.py:3228`
+- kind: `ui_control` / source: `plugin.py:3194`
 - signature: `on_received_selected(index)`
 - 要約: 受領履歴コンボの選択をナビゲート欄へコピーする。
 - needs_runtime=True / standalone_ok=False
@@ -950,7 +950,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_save_theme_clicked_panel — on_save_theme_clicked_panel
 
-- kind: `ui_control` / source: `plugin.py:3601`
+- kind: `ui_control` / source: `plugin.py:3567`
 - signature: `on_save_theme_clicked_panel()`
 - 要約: テーマ保存ボタン: 現在の表示状態をマップテーマとして保存
 - needs_runtime=True / standalone_ok=False
@@ -967,7 +967,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_site_control_toggled — on_site_control_toggled
 
-- kind: `ui_control` / source: `plugin.py:2715`
+- kind: `ui_control` / source: `plugin.py:2681`
 - signature: `on_site_control_toggled(checked)`
 - 要約: パネルの「カスタムレイヤタブ」チェックを kasugai_site_control
 - needs_runtime=True / standalone_ok=False
@@ -984,7 +984,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_standard_port_clicked — on_standard_port_clicked
 
-- kind: `ui_control` / source: `plugin.py:3432`
+- kind: `ui_control` / source: `plugin.py:3398`
 - signature: `on_standard_port_clicked(port)`
 - 要約: 標準ポートボタンがクリックされた時の処理
 - needs_runtime=True / standalone_ok=False
@@ -1001,7 +1001,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_vector_format_changed — on_vector_format_changed
 
-- kind: `ui_control` / source: `plugin.py:2668`
+- kind: `ui_control` / source: `plugin.py:2634`
 - signature: `on_vector_format_changed(index)`
 - 要約: パネルのベクター出力形式コンボを kasugai_vector_format へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -1018,7 +1018,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_visible_only_toggled — on_visible_only_toggled
 
-- kind: `ui_control` / source: `plugin.py:2685`
+- kind: `ui_control` / source: `plugin.py:2651`
 - signature: `on_visible_only_toggled(checked)`
 - 要約: パネルの「表示中のみ変換」チェックを kasugai_visible_data_only
 - needs_runtime=True / standalone_ok=False
@@ -1035,7 +1035,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_xyz_export_clicked — on_xyz_export_clicked
 
-- kind: `ui_control` / source: `plugin.py:2780`
+- kind: `ui_control` / source: `plugin.py:2746`
 - signature: `on_xyz_export_clicked()`
 - 要約: XYZ タブ: レイヤパネルで選択中のレイヤだけを XYZ タイルへ
 - needs_runtime=True / standalone_ok=False
@@ -1052,7 +1052,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_xyz_open_clicked — on_xyz_open_clicked
 
-- kind: `ui_control` / source: `plugin.py:2838`
+- kind: `ui_control` / source: `plugin.py:2804`
 - signature: `on_xyz_open_clicked()`
 - 要約: XYZ タブ: 独立出力のルート(xyz_tiles/)をエクスプローラで開く。
 - needs_runtime=True / standalone_ok=False
@@ -1069,7 +1069,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_xyz_tiles_toggled — on_xyz_tiles_toggled
 
-- kind: `ui_control` / source: `plugin.py:2725`
+- kind: `ui_control` / source: `plugin.py:2691`
 - signature: `on_xyz_tiles_toggled(checked)`
 - 要約: パネルの「XYZ tiles」チェックを kasugai_xyz_tiles へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -1086,7 +1086,7 @@ flowchart LR
 
 ### ui.GeoWebView.on_xyz_zooms_changed — on_xyz_zooms_changed
 
-- kind: `ui_control` / source: `plugin.py:2753`
+- kind: `ui_control` / source: `plugin.py:2719`
 - signature: `on_xyz_zooms_changed(_value=…)`
 - 要約: パネルの XYZ 焼き付けズーム範囲スピンを QSettings へ保存する。
 - needs_runtime=True / standalone_ok=False
@@ -1103,7 +1103,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_copy_permalink_to_clipboard — _on_copy_permalink_to_clipboard
 
-- kind: `ui_control` / source: `panel.py:2298`
+- kind: `ui_control` / source: `panel.py:2414`
 - signature: `_on_copy_permalink_to_clipboard()`
 - 要約: lineEdit_permalink の内容をシステムクリップボードにコピーする
 - needs_runtime=True / standalone_ok=False
@@ -1120,7 +1120,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_kasugai_layer_item_changed — _on_kasugai_layer_item_changed
 
-- kind: `ui_control` / source: `panel.py:1889`
+- kind: `ui_control` / source: `panel.py:1914`
 - signature: `_on_kasugai_layer_item_changed(item, col)`
 - 要約: セル編集をレイヤ customProperty へ反映する。
 - needs_runtime=True / standalone_ok=False
@@ -1137,7 +1137,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_kasugai_view_item_checked — _on_kasugai_view_item_checked
 
-- kind: `ui_control` / source: `panel.py:1836`
+- kind: `ui_control` / source: `panel.py:1861`
 - signature: `_on_kasugai_view_item_checked(item)`
 - 要約: VIEW のチェックボックス → レイヤツリーの表示/非表示に反映。
 - needs_runtime=True / standalone_ok=False
@@ -1154,7 +1154,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_live_add_clicked — _on_live_add_clicked
 
-- kind: `ui_control` / source: `panel.py:2550`
+- kind: `ui_control` / source: `panel.py:2688`
 - signature: `_on_live_add_clicked()`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -1171,7 +1171,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_live_cdn_browse — _on_live_cdn_browse
 
-- kind: `ui_control` / source: `panel.py:2506`
+- kind: `ui_control` / source: `panel.py:2644`
 - signature: `_on_live_cdn_browse()`
 - 要約: CDN 値欄の参照ボタン: ローカル web/ フォルダを選び custom モードへ。
 - needs_runtime=True / standalone_ok=False
@@ -1188,7 +1188,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_live_open_clicked — _on_live_open_clicked
 
-- kind: `ui_control` / source: `panel.py:2540`
+- kind: `ui_control` / source: `panel.py:2678`
 - signature: `_on_live_open_clicked()`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -1205,7 +1205,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_main_tab_changed — _on_main_tab_changed
 
-- kind: `ui_control` / source: `panel.py:2560`
+- kind: `ui_control` / source: `panel.py:2698`
 - signature: `_on_main_tab_changed(index)`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -1222,7 +1222,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_paste_from_clipboard — _on_paste_from_clipboard
 
-- kind: `ui_control` / source: `panel.py:2308`
+- kind: `ui_control` / source: `panel.py:2424`
 - signature: `_on_paste_from_clipboard()`
 - 要約: クリップボードからテキストを取得して lineEdit_navigate に貼り付ける
 - needs_runtime=True / standalone_ok=False
@@ -1239,7 +1239,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_visibility_changed — _on_visibility_changed
 
-- kind: `ui_control` / source: `panel.py:733`
+- kind: `ui_control` / source: `panel.py:758`
 - signature: `_on_visibility_changed(visible)`
 - 要約: 
 - needs_runtime=True / standalone_ok=False
@@ -1256,7 +1256,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel._on_xyz_tab_shown — _on_xyz_tab_shown
 
-- kind: `ui_control` / source: `panel.py:828`
+- kind: `ui_control` / source: `panel.py:853`
 - signature: `_on_xyz_tab_shown()`
 - 要約: XYZ タブ表示時に対象表示と設定値を最新へ(設定ダイアログ側での
 - needs_runtime=True / standalone_ok=False
@@ -1273,7 +1273,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_external_control_handler — set_external_control_handler
 
-- kind: `ui_control` / source: `panel.py:2273`
+- kind: `ui_control` / source: `panel.py:2389`
 - signature: `set_external_control_handler(handler)`
 - 要約: 外部制御トグルのハンドラを設定する
 - needs_runtime=True / standalone_ok=False
@@ -1290,7 +1290,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_live_add_handler — set_live_add_handler
 
-- kind: `ui_control` / source: `panel.py:2578`
+- kind: `ui_control` / source: `panel.py:2716`
 - signature: `set_live_add_handler(handler)`
 - 要約: レイヤ追加ハンドラ: handler(title: str)
 - needs_runtime=True / standalone_ok=False
@@ -1307,7 +1307,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_live_control_handler — set_live_control_handler
 
-- kind: `ui_control` / source: `panel.py:2570`
+- kind: `ui_control` / source: `panel.py:2708`
 - signature: `set_live_control_handler(handler)`
 - 要約: 制御フラグ変更ハンドラ: handler(name: str, on: bool)
 - needs_runtime=True / standalone_ok=False
@@ -1324,7 +1324,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_live_view_handler — set_live_view_handler
 
-- kind: `ui_control` / source: `panel.py:2574`
+- kind: `ui_control` / source: `panel.py:2712`
 - signature: `set_live_view_handler(handler)`
 - 要約: Live View 起動ハンドラ: handler(engine: str)
 - needs_runtime=True / standalone_ok=False
@@ -1341,7 +1341,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_port_change_handler — set_port_change_handler
 
-- kind: `ui_control` / source: `panel.py:2285`
+- kind: `ui_control` / source: `panel.py:2401`
 - signature: `set_port_change_handler(handler)`
 - 要約: ポート番号変更のハンドラを設定する
 - needs_runtime=True / standalone_ok=False
@@ -1358,7 +1358,7 @@ flowchart LR
 
 ### ui.GeoWebViewPanel.set_server_toggle_handler — set_server_toggle_handler
 
-- kind: `ui_control` / source: `panel.py:2260`
+- kind: `ui_control` / source: `panel.py:2376`
 - signature: `set_server_toggle_handler(handler)`
 - 要約: 外部からトグルのハンドラを設定する
 - needs_runtime=True / standalone_ok=False
@@ -2529,137 +2529,137 @@ flowchart LR
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:1287 — QDesktopServices.openUrl
+### integration.plugin.py:1213 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:1287`
+- kind: `integration` / source: `plugin.py:1213`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_1287["呼出元"] --> H_integration_plugin_py_1287["QDesktopServices.openUrl"]
-  H_integration_plugin_py_1287 --> R_integration_plugin_py_1287["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_1287 --> OUT["結果"]
+  E_integration_plugin_py_1213["呼出元"] --> H_integration_plugin_py_1213["QDesktopServices.openUrl"]
+  H_integration_plugin_py_1213 --> R_integration_plugin_py_1213["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_1213 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:1314 — subprocess.Popen
+### integration.plugin.py:1240 — subprocess.Popen
 
-- kind: `integration` / source: `plugin.py:1314`
+- kind: `integration` / source: `plugin.py:1240`
 - signature: `subprocess.Popen(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_1314["呼出元"] --> H_integration_plugin_py_1314["subprocess.Popen"]
-  H_integration_plugin_py_1314 --> R_integration_plugin_py_1314["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_1314 --> OUT["結果"]
+  E_integration_plugin_py_1240["呼出元"] --> H_integration_plugin_py_1240["subprocess.Popen"]
+  H_integration_plugin_py_1240 --> R_integration_plugin_py_1240["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_1240 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2241 — QDesktopServices.openUrl
+### integration.plugin.py:2207 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2241`
+- kind: `integration` / source: `plugin.py:2207`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2241["呼出元"] --> H_integration_plugin_py_2241["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2241 --> R_integration_plugin_py_2241["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2241 --> OUT["結果"]
+  E_integration_plugin_py_2207["呼出元"] --> H_integration_plugin_py_2207["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2207 --> R_integration_plugin_py_2207["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2207 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2413 — QDesktopServices.openUrl
+### integration.plugin.py:2379 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2413`
+- kind: `integration` / source: `plugin.py:2379`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2413["呼出元"] --> H_integration_plugin_py_2413["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2413 --> R_integration_plugin_py_2413["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2413 --> OUT["結果"]
+  E_integration_plugin_py_2379["呼出元"] --> H_integration_plugin_py_2379["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2379 --> R_integration_plugin_py_2379["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2379 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2428 — QDesktopServices.openUrl
+### integration.plugin.py:2394 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2428`
+- kind: `integration` / source: `plugin.py:2394`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2428["呼出元"] --> H_integration_plugin_py_2428["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2428 --> R_integration_plugin_py_2428["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2428 --> OUT["結果"]
+  E_integration_plugin_py_2394["呼出元"] --> H_integration_plugin_py_2394["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2394 --> R_integration_plugin_py_2394["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2394 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2473 — QDesktopServices.openUrl
+### integration.plugin.py:2439 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2473`
+- kind: `integration` / source: `plugin.py:2439`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2473["呼出元"] --> H_integration_plugin_py_2473["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2473 --> R_integration_plugin_py_2473["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2473 --> OUT["結果"]
+  E_integration_plugin_py_2439["呼出元"] --> H_integration_plugin_py_2439["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2439 --> R_integration_plugin_py_2439["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2439 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:2845 — QDesktopServices.openUrl
+### integration.plugin.py:2811 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:2845`
+- kind: `integration` / source: `plugin.py:2811`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_2845["呼出元"] --> H_integration_plugin_py_2845["QDesktopServices.openUrl"]
-  H_integration_plugin_py_2845 --> R_integration_plugin_py_2845["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_2845 --> OUT["結果"]
+  E_integration_plugin_py_2811["呼出元"] --> H_integration_plugin_py_2811["QDesktopServices.openUrl"]
+  H_integration_plugin_py_2811 --> R_integration_plugin_py_2811["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_2811 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
 - 結果: **untested**  — auto-added
 
-### integration.plugin.py:3214 — QDesktopServices.openUrl
+### integration.plugin.py:3180 — QDesktopServices.openUrl
 
-- kind: `integration` / source: `plugin.py:3214`
+- kind: `integration` / source: `plugin.py:3180`
 - signature: `QDesktopServices.openUrl(…)`
 - 要約: 外部連携呼出
 - needs_runtime=True / standalone_ok=False
 
 ```mermaid
 flowchart LR
-  E_integration_plugin_py_3214["呼出元"] --> H_integration_plugin_py_3214["QDesktopServices.openUrl"]
-  H_integration_plugin_py_3214 --> R_integration_plugin_py_3214["QGIS/ランタイムAPI"]
-  R_integration_plugin_py_3214 --> OUT["結果"]
+  E_integration_plugin_py_3180["呼出元"] --> H_integration_plugin_py_3180["QDesktopServices.openUrl"]
+  H_integration_plugin_py_3180 --> R_integration_plugin_py_3180["QGIS/ランタイムAPI"]
+  R_integration_plugin_py_3180 --> OUT["結果"]
 ```
 
 - 検証: 単独= / 連携=連携先の実在/生成物を確認
@@ -3135,7 +3135,7 @@ flowchart LR
 
 ### logic_fn.kasc_import.py:dem_preset_state — dem_preset_state
 
-- kind: `logic_fn` / source: `kasc_import.py:2234`
+- kind: `logic_fn` / source: `kasc_import.py:2235`
 - signature: `dem_preset_state(project=…)`
 - 要約: レイヤツリーの ``DEM`` グループ状態を返す(QGIS依存)。
 - needs_runtime=True / standalone_ok=False
@@ -3152,7 +3152,7 @@ flowchart LR
 
 ### logic_fn.kasc_import.py:ensure_dem_preset_layers — ensure_dem_preset_layers
 
-- kind: `logic_fn` / source: `kasc_import.py:2270`
+- kind: `logic_fn` / source: `kasc_import.py:2271`
 - signature: `ensure_dem_preset_layers(project=…, force=…)`
 - 要約: DEM が無いプロジェクトへ Canvas DEM プリセット群を追加する。
 - needs_runtime=True / standalone_ok=False
@@ -3169,7 +3169,7 @@ flowchart LR
 
 ### logic_fn.kasc_import.py:import_kasc — import_kasc
 
-- kind: `logic_fn` / source: `kasc_import.py:2304`
+- kind: `logic_fn` / source: `kasc_import.py:2306`
 - signature: `import_kasc(source, iface=…, add_to_project=…, only_visible=…, apply_camera=…, group_prefix=…, replace=…, timeout=…, register_dem=…)`
 - 要約: .kasc を QGIS プロジェクトへ再構成する(GUIスレッド前提)。
 - needs_runtime=True / standalone_ok=False
@@ -3186,7 +3186,7 @@ flowchart LR
 
 ### logic_fn.kasc_import.py:inspect_kasc — inspect_kasc
 
-- kind: `logic_fn` / source: `kasc_import.py:491`
+- kind: `logic_fn` / source: `kasc_import.py:492`
 - signature: `inspect_kasc(source, timeout=…)`
 - 要約: .kasc を解析し参照を解決した一覧を返す(QGIS副作用なし)。
 - needs_runtime=True / standalone_ok=False
@@ -3203,7 +3203,7 @@ flowchart LR
 
 ### logic_fn.kasc_import.py:parse_kasc — parse_kasc
 
-- kind: `logic_fn` / source: `kasc_import.py:131`
+- kind: `logic_fn` / source: `kasc_import.py:132`
 - signature: `parse_kasc(text)`
 - 要約: .kasc テキストを構造化 dict へ変換する(stdlib のみ)。
 - needs_runtime=True / standalone_ok=False
@@ -3220,7 +3220,7 @@ flowchart LR
 
 ### logic_fn.kasc_import.py:resolve_ref — resolve_ref
 
-- kind: `logic_fn` / source: `kasc_import.py:327`
+- kind: `logic_fn` / source: `kasc_import.py:328`
 - signature: `resolve_ref(ref, base)`
 - 要約: canvas_data/x.gpkg 等の相対参照を base(.kasc の所在)から絶対化する。
 - needs_runtime=True / standalone_ok=False
@@ -4784,7 +4784,6 @@ flowchart LR
 | action.GeoWebView.unload | action | - | ○ | pass |
 | dialog.GeoWebViewPanel | dialog | - | ○ | pass |
 | dialog.SettingsDialog | dialog | - | ○ | pass |
-| ui.GeoWebView._on_dem_project_event | ui_control | - | ○ | pass |
 | ui.GeoWebView._on_hosted_browse_clicked | ui_control | - | ○ | untested |
 | ui.GeoWebView._on_live_add_to_canvas | ui_control | - | ○ | pass |
 | ui.GeoWebView._on_live_control_changed | ui_control | - | ○ | pass |
@@ -4795,6 +4794,7 @@ flowchart LR
 | ui.GeoWebView.on_basemap_groups_changed | ui_control | - | ○ | pass |
 | ui.GeoWebView.on_check_access_clicked | ui_control | - | ○ | pass |
 | ui.GeoWebView.on_copy_clicked_panel | ui_control | - | ○ | pass |
+| ui.GeoWebView.on_dem_add_clicked | ui_control | - | ○ | pass |
 | ui.GeoWebView.on_engine_combo_changed | ui_control | - | ○ | pass |
 | ui.GeoWebView.on_engine_distribution_toggled | ui_control | - | ○ | untested |
 | ui.GeoWebView.on_generate_clicked_panel | ui_control | - | ○ | pass |
@@ -4909,14 +4909,14 @@ flowchart LR
 | integration.canvas_embedded.py:172 | integration | - | ○ | untested |
 | integration.kasugai_export.py:7980 | integration | - | ○ | untested |
 | integration.kasugai_export.py:8217 | integration | - | ○ | untested |
-| integration.plugin.py:1287 | integration | - | ○ | untested |
-| integration.plugin.py:1314 | integration | - | ○ | untested |
-| integration.plugin.py:2241 | integration | - | ○ | untested |
-| integration.plugin.py:2413 | integration | - | ○ | untested |
-| integration.plugin.py:2428 | integration | - | ○ | untested |
-| integration.plugin.py:2473 | integration | - | ○ | untested |
-| integration.plugin.py:2845 | integration | - | ○ | untested |
-| integration.plugin.py:3214 | integration | - | ○ | untested |
+| integration.plugin.py:1213 | integration | - | ○ | untested |
+| integration.plugin.py:1240 | integration | - | ○ | untested |
+| integration.plugin.py:2207 | integration | - | ○ | untested |
+| integration.plugin.py:2379 | integration | - | ○ | untested |
+| integration.plugin.py:2394 | integration | - | ○ | untested |
+| integration.plugin.py:2439 | integration | - | ○ | untested |
+| integration.plugin.py:2811 | integration | - | ○ | untested |
+| integration.plugin.py:3180 | integration | - | ○ | untested |
 | integration.server_manager.py:1293 | integration | - | ○ | untested |
 | integration.server_manager.py:1322 | integration | - | ○ | untested |
 | integration.server_manager.py:1326 | integration | - | ○ | untested |

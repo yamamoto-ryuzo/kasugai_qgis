@@ -168,11 +168,6 @@ class GeoWebView:
         # 外部プロセス埋め込み Canvas ビューア(lazy import/init)
         self._embedded_canvas = None
 
-        self._dem_signal_connections = []
-        self._dem_ensure_pending = False
-        self._dem_initialization_completed = False
-        self._dem_dirty_guard_releases = []
-
     def handle_request_origin_changed(self, origin):
         """サーバから受け取った完全URLをパネルのlineEdit_navigateにセットする
 
@@ -425,137 +420,6 @@ class GeoWebView:
         except Exception:  # nosec B110  # 設計上の許容
             self._live_sync = None
 
-        try:
-            self._connect_dem_autostart()
-        except Exception:  # nosec B110  # 自動補完失敗はプラグイン全体を止めない
-            pass
-
-    def _connect_dem_autostart(self):
-        """DEM 自動補完をプロジェクトイベントへ接続する。"""
-        self._dem_signal_connections = []
-        for signal_name in ('projectRead', 'newProjectCreated'):
-            try:
-                sig = getattr(self.iface, signal_name, None)
-                if sig is not None:
-                    sig.connect(self._on_dem_project_event)
-                    self._dem_signal_connections.append(
-                        (sig, self._on_dem_project_event))
-            except Exception:  # nosec B110  # iface signal 非搭載の許容
-                pass
-        try:
-            sig = getattr(self.iface, 'initializationCompleted', None)
-            if sig is not None:
-                sig.connect(self._on_dem_initialization_completed)
-                self._dem_signal_connections.append(
-                    (sig, self._on_dem_initialization_completed))
-        except Exception:  # nosec B110  # iface signal 非搭載の許容
-            pass
-
-    def _on_dem_initialization_completed(self, *args):
-        self._dem_initialization_completed = True
-        self._on_dem_project_event(*args)
-
-    def _on_dem_project_event(self, *args):
-        """プロジェクト読込/新規作成後に DEM 補完を予約する。"""
-        self._schedule_dem_preset_ensure(800)
-
-    def _schedule_dem_preset_ensure(self, delay_ms=800):
-        """DEM 補完をイベントループ後段へ遅延予約する。"""
-        if self._dem_ensure_pending:
-            return
-        self._dem_ensure_pending = True
-        try:
-            from qgis.PyQt.QtCore import QTimer
-            QTimer.singleShot(delay_ms, self._ensure_dem_presets)
-        except Exception:  # nosec B110  # 遅延不能時は自動補完を諦める
-            self._dem_ensure_pending = False
-
-    def _defer_dem_dirty_guard_release(self, project, guard, clear_dirty):
-        entry = {"guard": guard}
-
-        def _release():
-            try:
-                guard.__exit__(None, None, None)
-            except Exception:  # nosec B110  # 解放済み/破棄済みを許容
-                pass
-            if clear_dirty:
-                try:
-                    project.setDirty(False)
-                except Exception:  # nosec B110  # 破棄済みプロジェクトを許容
-                    pass
-            try:
-                self._dem_dirty_guard_releases.remove(entry)
-            except ValueError:
-                pass
-
-        entry["release"] = _release
-        self._dem_dirty_guard_releases.append(entry)
-        try:
-            from qgis.PyQt.QtCore import QTimer
-            QTimer.singleShot(0, _release)
-        except Exception:  # nosec B110  # 遅延不能時は即時解放
-            _release()
-
-    def _ensure_dem_presets(self):
-        """DEM グループが無ければ公開プリセット群を追加する。"""
-        self._dem_ensure_pending = False
-        try:
-            from qgis.PyQt.QtCore import QSettings
-            enabled = QSettings('GeoWebView', 'geo_webview').value(
-                'kasugai_auto_dem', True)
-            if str(enabled).lower() in ('false', '0', 'no', 'off'):
-                return
-        except Exception:  # nosec B110  # 設定読込失敗時は既定ON
-            pass
-        try:
-            from qgis.core import QgsProject as _QgsProject
-            from .kasc_import import (
-                ensure_dem_preset_layers, is_kasugai_qgis_launch,
-                should_auto_backfill_dem_presets)
-            if not is_kasugai_qgis_launch():
-                return
-            project = _QgsProject.instance()
-            if (not self._dem_initialization_completed
-                    and not should_auto_backfill_dem_presets(project)):
-                return
-            # 自動追加による dirty 化を検出するため追加前の状態を記録する。
-            # DEM プリセットの自動追加はシステム側の自動処理でありユーザーの
-            # 編集意図ではないため、追加前が clean なプロジェクトでは追加後に
-            # dirty フラグをクリアする。これが無いと空プロジェクト起動直後から
-            # dirty になり、プロジェクトを開き直すたび・終了のたびに
-            # 「保存しますか?」が毎回出る。
-            _was_dirty = project.isDirty()
-            block_dirtying = getattr(_QgsProject, 'blockDirtying', None)
-            dirty_guard = None
-            if callable(block_dirtying):
-                dirty_guard = block_dirtying(project)
-                dirty_guard.__enter__()
-            try:
-                rep = ensure_dem_preset_layers(project=project)
-            except Exception:
-                if dirty_guard is not None:
-                    dirty_guard.__exit__(None, None, None)
-                raise
-            if rep.get('added'):
-                self._qgis_log(
-                    'DEM preset layers added automatically: {0}'.format(
-                        rep.get('added')))
-                if dirty_guard is not None:
-                    self._defer_dem_dirty_guard_release(
-                        project, dirty_guard, not _was_dirty)
-                elif not _was_dirty:
-                    project.setDirty(False)
-            elif dirty_guard is not None:
-                dirty_guard.__exit__(None, None, None)
-            for warning in rep.get('warnings') or []:
-                self._qgis_log(
-                    'DEM preset registration warning: {0}'.format(warning),
-                    level='WARNING')
-        except Exception as e:
-            self._qgis_log(
-                'DEM preset auto registration failed: {0}'.format(e),
-                level='WARNING')
-
     def _on_project_saved(self):
         """projectSaved フック。自動再エクスポートが有効なら再出力する。"""
         try:
@@ -658,6 +522,12 @@ class GeoWebView:
                     _kasc_import_btn.clicked.connect(
                         lambda checked=False: QTimer.singleShot(
                             0, self.on_kasc_import_clicked))
+                _dem_add_btn = getattr(
+                    self.panel, 'pushButton_dem_add', None)
+                if _dem_add_btn is not None:
+                    _dem_add_btn.clicked.connect(
+                        lambda checked=False: QTimer.singleShot(
+                            0, self.on_dem_add_clicked))
 
                 # 出力フォルダ(.kasc/canvas_data/<engine>.html)を開くボタン
                 _folder_btn = getattr(
@@ -1549,17 +1419,6 @@ class GeoWebView:
             pass
         self._live_sync = None
 
-        try:
-            for sig, slot in list(getattr(
-                    self, '_dem_signal_connections', []) or []):
-                try:
-                    sig.disconnect(slot)
-                except Exception:  # nosec B110  # 既切断を許容
-                    pass
-        except Exception:  # nosec B110  # 設計上の許容
-            pass
-        self._dem_signal_connections = []
-
         # AI/外部制御用ブリッジを解除
         self.bridge = None
 
@@ -2147,6 +2006,16 @@ class GeoWebView:
         except Exception:  # nosec B110  # 設計上の許容
             pass
 
+    def _set_dem_status(self, msg):
+        """パネルの DEM ステータス行を更新する。"""
+        try:
+            setter = (getattr(self.panel, 'set_dem_status', None)
+                      if self.panel is not None else None)
+            if setter is not None:
+                setter(msg)
+        except Exception:  # nosec B110  # 設計上の許容
+            pass
+
     def _kasc_parent_widget(self):
         return self.panel if self.panel is not None else self.iface.mainWindow()
 
@@ -2162,6 +2031,47 @@ class GeoWebView:
             box.exec()
         except Exception:  # nosec B110  # 詳細表示失敗のみ許容
             pass
+
+    def on_dem_add_clicked(self):
+        """DEM プリセット追加ボタン — 公開プリセットの不足分を手動補完する。"""
+        report = None
+        try:
+            from . import kasc_import
+            self._set_dem_status(self.tr('Adding DEM presets...'))
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            try:
+                report = kasc_import.ensure_dem_preset_layers(force=True)
+            finally:
+                QApplication.restoreOverrideCursor()
+        except Exception as e:
+            msg = self.tr(
+                'DEM preset registration failed: {0}').format(e)
+            self._set_dem_status(msg)
+            self._push_message(
+                "geo_webview", msg, level=2, duration=6)
+            return
+        added = int(report.get('added') or 0)
+        warnings = report.get('warnings') or []
+        state = report.get('state') or {}
+        if added:
+            msg = self.tr(
+                'DEM presets added: {0} layer(s)').format(added)
+        elif state.get('has_dem'):
+            msg = self.tr('DEM presets are already registered')
+        else:
+            msg = self.tr('No DEM preset layers could be registered')
+        if warnings:
+            msg += ' / ' + self.tr('{0} warning(s)').format(
+                len(warnings))
+        self._set_dem_status(msg)
+        self._push_message(
+            "geo_webview", msg,
+            level=1 if warnings else 0,
+            duration=7)
+        for warning in warnings:
+            self._qgis_log(
+                'DEM preset registration warning: {0}'.format(warning),
+                level='WARNING')
 
     def on_kasc_import_browse_clicked(self):
         """KASC Import の「…」— ローカル .kasc を選んで入力欄へ入れる。"""

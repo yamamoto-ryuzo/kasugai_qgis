@@ -428,7 +428,17 @@
     "✅ Server is running on port {0}": "✅ 服务器正在端口 {0} 上运行",
     "🌐 Network: {0}": "🌐 网络: {0}",
     "🏠 Local: {0}": "🏠 本地: {0}",
-    "📡 Available IPs: {0}": "📡 可用 IP: {0}"
+    "📡 Available IPs: {0}": "📡 可用 IP: {0}",
+    "DEM / 3D Terrain": "DEM / 3D 地形",
+    "Register hidden DEM preset layers used as terrain sources in QGIS 3D and Canvas.": "注册在 QGIS 3D 和 Canvas 中用作地形源的隐藏 DEM 预设图层。",
+    "Add DEM Presets": "添加 DEM 预设",
+    "Add Re:Earth Terrain and GSI reference DEM tiles as hidden layers under the DEM group. Existing layers are reused.": "将 Re:Earth Terrain 和 GSI 参考 DEM 瓦片作为隐藏图层添加到 DEM 组下。现有图层会被复用。",
+    "Adding DEM presets...": "正在添加 DEM 预设...",
+    "DEM preset registration failed: {0}": "DEM 预设注册失败：{0}",
+    "DEM presets added: {0} layer(s)": "已添加 DEM 预设：{0} 个图层",
+    "DEM presets are already registered": "DEM 预设已注册",
+    "No DEM preset layers could be registered": "无法注册任何 DEM 预设图层",
+    "{0} warning(s)": "{0} 个警告"
   },
   "geo_webview.page": {
     "  rotation: ": "  旋转：",

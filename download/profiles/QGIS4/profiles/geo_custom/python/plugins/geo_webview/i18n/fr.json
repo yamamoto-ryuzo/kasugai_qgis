@@ -428,7 +428,17 @@
     "✅ Server is running on port {0}": "✅ Le serveur est en cours d'exécution sur le port {0}",
     "🌐 Network: {0}": "🌐 Réseau : {0}",
     "🏠 Local: {0}": "🏠 Local : {0}",
-    "📡 Available IPs: {0}": "📡 IP disponibles : {0}"
+    "📡 Available IPs: {0}": "📡 IP disponibles : {0}",
+    "DEM / 3D Terrain": "MNT / Terrain 3D",
+    "Register hidden DEM preset layers used as terrain sources in QGIS 3D and Canvas.": "Enregistre des couches MNT prédéfinies masquées utilisées comme sources de terrain dans QGIS 3D et Canvas.",
+    "Add DEM Presets": "Ajouter les préréglages MNT",
+    "Add Re:Earth Terrain and GSI reference DEM tiles as hidden layers under the DEM group. Existing layers are reused.": "Ajoute Re:Earth Terrain et les tuiles MNT de référence du GSI comme couches masquées sous le groupe DEM. Les couches existantes sont réutilisées.",
+    "Adding DEM presets...": "Ajout des préréglages MNT...",
+    "DEM preset registration failed: {0}": "Échec de l’enregistrement des préréglages MNT : {0}",
+    "DEM presets added: {0} layer(s)": "Préréglages MNT ajoutés : {0} couche(s)",
+    "DEM presets are already registered": "Les préréglages MNT sont déjà enregistrés",
+    "No DEM preset layers could be registered": "Aucune couche MNT prédéfinie n’a pu être enregistrée",
+    "{0} warning(s)": "{0} avertissement(s)"
   },
   "geo_webview.page": {
     "  rotation: ": "  rotation : ",

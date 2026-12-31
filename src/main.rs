@@ -1896,7 +1896,6 @@ fn launch_qgis(profile_name: &str, project_paths: &[String], project_root: &str,
             }
         }
         cmd.creation_flags(CREATE_NO_WINDOW);
-        cmd.env("KASUGAI_QGIS_LAUNCH", "1");
         cmd.env("PORTAL_USERROLE", role);
         match cmd.spawn() {
             Ok(_) => { println!("QGISの起動リクエストに成功しました。"); true }

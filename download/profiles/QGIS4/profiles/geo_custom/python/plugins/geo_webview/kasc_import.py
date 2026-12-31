@@ -49,55 +49,6 @@ _BOOL_RE = re.compile(r"^(on|off|true|false)$", re.IGNORECASE)
 _KV_RE = re.compile(r"^([A-Za-z_][\w.-]*)\s*=\s*(.*)$")
 
 
-def is_kasugai_qgis_launch(environ=None):
-    """kasugai_qgis ランチャー経由の QGIS プロセスかを返す。
-
-    現在のランチャーは明示マーカー ``KASUGAI_QGIS_LAUNCH=1`` を
-    子プロセスへ設定する。従来のランチャーはロール制御用の
-    ``PORTAL_USERROLE`` だけを設定していたため、後方互換の検出に使う。
-    どちらも通常の QGIS 直接起動では設定されない。
-    """
-    env = os.environ if environ is None else environ
-
-    def _truthy(value):
-        value = str(value or "").strip().lower()
-        return value not in ("", "0", "false", "no", "off")
-
-    marker = env.get("KASUGAI_QGIS_LAUNCH")
-    if marker is not None:
-        return _truthy(marker)
-    return bool(str(env.get("PORTAL_USERROLE", "") or "").strip())
-
-
-def should_auto_backfill_dem_presets(project=None):
-    """初期化完了前の自動 DEM 補完を現在プロジェクトへ行ってよいかを返す。
-
-    QGIS をプロジェクト付きで起動した場合でも、プラグイン初期化直後の
-    プロジェクトは一時的な「無題かつ空」の scratch project であることがある。
-    ここへ DEM プリセットを先に追加すると、起動対象プロジェクトを開く前に
-    scratch project の保存確認が出てしまう。初期化完了前の自動補完はファイルを持つ
-    プロジェクト、またはユーザーが既にレイヤを入れた無題プロジェクトに限定し、
-    無題かつ空の起動直後プロジェクトへは追加しない。初期化完了後に
-    明示的に作成された空の新規プロジェクトは、この起動時 scratch 判定を
-    適用せず補完対象にする。
-    """
-    if project is None:
-        from qgis.core import QgsProject
-        proj = QgsProject.instance()
-    else:
-        proj = project
-    try:
-        file_name = str(proj.fileName() or "").strip()
-    except Exception:  # nosec B110  # 非QGISテスト double を許容
-        file_name = ""
-    if file_name:
-        return True
-    try:
-        return bool(proj.mapLayers())
-    except Exception:  # nosec B110  # 非QGISテスト double を許容
-        return False
-
-
 # http(s)/プロトコル参照とみなす接頭辞(相対解決しない)
 _ABS_RE = re.compile(
     r"^(https?://|file://|/vsicurl/|data:|cloud:|localfs:|pmtiles://|"
@@ -2320,7 +2271,8 @@ def dem_preset_state(project=None):
 def ensure_dem_preset_layers(project=None, force=False):
     """DEM が無いプロジェクトへ Canvas DEM プリセット群を追加する。
 
-    起動時/プロジェクト読込時の自動補完用。``DEM`` グループ内に
+    パネルの DEM 追加ボタン、bridge ``demPresets(force=True)``、または
+    KASC Import の明示的な登録経路から呼び出す。``DEM`` グループ内に
     既にレイヤがある場合は追加しないが、``背景図``/``DEM`` の末尾固定順
     だけは正規化する(``force=True`` でも既存レイヤの削除・再配置は
     行わない)。追加は全て非表示レイヤで、QGIS 3D View の terrain elevation

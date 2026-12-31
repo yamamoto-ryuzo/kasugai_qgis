@@ -428,7 +428,17 @@
     "✅ Server is running on port {0}": "✅ サーバーはポート {0} で稼働中",
     "🌐 Network: {0}": "🌐 ネットワーク: {0}",
     "🏠 Local: {0}": "🏠 ローカル: {0}",
-    "📡 Available IPs: {0}": "📡 利用可能なIP: {0}"
+    "📡 Available IPs: {0}": "📡 利用可能なIP: {0}",
+    "DEM / 3D Terrain": "DEM / 3D地形",
+    "Register hidden DEM preset layers used as terrain sources in QGIS 3D and Canvas.": "QGIS 3D と Canvas の地形ソースとして使う非表示の DEM プリセットレイヤを登録します。",
+    "Add DEM Presets": "DEMプリセットを追加",
+    "Add Re:Earth Terrain and GSI reference DEM tiles as hidden layers under the DEM group. Existing layers are reused.": "Re:Earth Terrain と地理院の参考 DEM タイルを DEM グループ配下に非表示レイヤとして追加します。既存レイヤは再利用されます。",
+    "Adding DEM presets...": "DEMプリセットを追加しています...",
+    "DEM preset registration failed: {0}": "DEMプリセットの登録に失敗しました: {0}",
+    "DEM presets added: {0} layer(s)": "DEMプリセットを追加しました: {0} レイヤ",
+    "DEM presets are already registered": "DEMプリセットは既に登録されています",
+    "No DEM preset layers could be registered": "DEMプリセットレイヤを登録できませんでした",
+    "{0} warning(s)": "警告 {0} 件"
   },
   "geo_webview.page": {
     "  rotation: ": "  回転: ",

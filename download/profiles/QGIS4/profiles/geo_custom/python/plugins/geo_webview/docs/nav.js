@@ -71,7 +71,8 @@
           { href: 'use/1-2-Liveタブ.html#cdn-select', text: '2-3 CDN（エンジン供給元の選択）' },
           { href: 'use/1-2-Liveタブ.html#双方向連携', text: '2-4 双方向連携（追従・選択）' },
           { href: 'use/1-2-Liveタブ.html#add-to-canvas', text: '2-5 Add to Canvas' },
-          { href: 'use/1-2-Liveタブ.html#kasc-import', text: '2-6 KASC Import（.kasc → QGIS）' },
+          { href: 'use/1-2-Liveタブ.html#dem-presets', text: '2-6 DEM / 3D Terrain（DEMプリセット追加）' },
+          { href: 'use/1-2-Liveタブ.html#kasc-import', text: '2-7 KASC Import（.kasc → QGIS）' },
         ]
       },
       { href: 'use/1-3-Layersタブ.html', text: '3. Layers タブ',

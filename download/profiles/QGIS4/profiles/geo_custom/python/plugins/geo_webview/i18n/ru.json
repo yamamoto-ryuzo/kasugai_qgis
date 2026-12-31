@@ -424,7 +424,17 @@
     "✅ Server is running on port {0}": "✅ Сервер работает на порту {0}",
     "🌐 Network: {0}": "🌐 Сеть: {0}",
     "🏠 Local: {0}": "🏠 Локально: {0}",
-    "📡 Available IPs: {0}": "📡 Доступные IP: {0}"
+    "📡 Available IPs: {0}": "📡 Доступные IP: {0}",
+    "DEM / 3D Terrain": "DEM / 3D-рельеф",
+    "Register hidden DEM preset layers used as terrain sources in QGIS 3D and Canvas.": "Регистрирует скрытые предварительно заданные слои DEM, используемые в качестве источников рельефа в QGIS 3D и Canvas.",
+    "Add DEM Presets": "Добавить пресеты ЦМР",
+    "Add Re:Earth Terrain and GSI reference DEM tiles as hidden layers under the DEM group. Existing layers are reused.": "Добавляет Re:Earth Terrain и опорные плитки GSI DEM в качестве скрытых слоев в группе DEM. Существующие слои используются повторно.",
+    "Adding DEM presets...": "Добавление пресетов ЦМР...",
+    "DEM preset registration failed: {0}": "Не удалось зарегистрировать пресеты ЦМР: {0}",
+    "DEM presets added: {0} layer(s)": "Добавлены пресеты ЦМР: {0} слой(и)",
+    "DEM presets are already registered": "Пресеты ЦМР уже зарегистрированы.",
+    "No DEM preset layers could be registered": "Не удалось зарегистрировать слои пресетов ЦМР.",
+    "{0} warning(s)": "{0} предупреждение(я)"
   },
   "geo_webview.page": {
     "  rotation: ": "  поворот: ",
